@@ -10,6 +10,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { helperStrings, overlayLocale } from '../mcp/overlay-strings.mjs';
+
+assert.equal(overlayLocale('ja-JP'), 'ja');
+assert.equal(helperStrings('ja').indicatorDefault, 'DSH がコンピューターを操作しています');
+assert.equal(helperStrings('ja').stopHint, '停止');
 const checkout = fileURLToPath(new URL('../', import.meta.url));
 const powershell = process.env.WINDOWS_CU_POWERSHELL || 'powershell.exe';
 // The overlay is compiled by Windows PowerShell 5.1 in production; PS7 needs
@@ -133,9 +138,7 @@ Add-Type -AssemblyName System.Web.Extensions
 $source = [IO.File]::ReadAllText('${path.join(checkout, 'scripts', 'windows-takeover.cs').replace(/'/g, "''")}', [Text.Encoding]::UTF8)
 Add-Type -TypeDefinition $source -ReferencedAssemblies System.Windows.Forms,System.Drawing,System.Web.Extensions
 function Check { param([string]$Message, [bool]$Condition) if (-not $Condition) { throw "FAILED: $Message" } }
-Check 'Japanese banner' ([DshTakeover.UiText]::Banner() -eq 'DSH がコンピューターを操作しています')
-Check 'Japanese Esc hint' ([DshTakeover.UiText]::StopHint() -eq '停止')
-$font = [DshTakeover.UiText]::Pick([DshTakeover.UiText]::Banner(), 10.5, [System.Drawing.FontStyle]::Regular)
+$font = [DshTakeover.UiText]::Pick('DSH がコンピューターを操作しています', 10.5, [System.Drawing.FontStyle]::Regular)
 Check 'a Japanese-capable font family' ($font.Name -match '^(Yu Gothic UI|Meiryo UI|Yu Gothic|Meiryo|MS UI Gothic|Microsoft YaHei UI)$')
 $latin = [DshTakeover.UiText]::Pick('DSH is controlling your computer', 10.5, [System.Drawing.FontStyle]::Regular)
 Check 'Latin text stays in Segoe UI' ($latin.Name -eq 'Segoe UI')

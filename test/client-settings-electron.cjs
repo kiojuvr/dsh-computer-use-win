@@ -10,7 +10,11 @@ app.whenReady().then(async()=>{
   // fail with UnknownVizError now and then, which must not fail the suite.
   const savePicture=async name=>{for(let attempt=1;;attempt++){try{fs.writeFileSync(path.join(process.env.WCU_SETTINGS_TEST_ROOT,name),(await win.webContents.capturePage()).toPNG());return;}catch(error){if(attempt===3){console.error('capturePage failed for '+name+': '+error.message);return;}await new Promise(r=>setTimeout(r,200));}}};
   // A save waits for the host's reconnect; 7 s timed out once while other suites ran.
-  const until=async code=>{const end=Date.now()+15000;const settled='!!(('+code+') && (!window.snapshot?.writable || document.querySelector("[data-recording=true]") || !document.getElementById("wincu-page-remoteIndicatorVisible")?.disabled))';while(!await evaluate(settled)){if(Date.now()>end)throw Error('Settings condition timed out: '+code);await new Promise(r=>setTimeout(r,20))}};
+  const until=async code=>{const end=Date.now()+15000;const settled='!!(('+code+') && (!window.snapshot?.writable || document.querySelector("[data-recording=true]") || !document.getElementById("wincu-page-remoteIndicatorVisible")?.disabled))';while(!await evaluate(settled)){if(Date.now()>end)throw Error('Settings condition timed out: '+code);await new Promise(r=>setTimeout(r,20))}
+    // The fixture publishes its snapshot before React's passive draft-sync
+    // effect runs. Let that render commit before simulating another user click.
+    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  };
   await win.loadURL('data:text/html,<html><meta charset="utf-8"><body style="font-family:Arial;padding:24px;background:white;color:%23203040"><div id="app"></div></body></html>');
   await evaluate(
     'const nativeRequire=window.require;'+
@@ -33,12 +37,66 @@ app.whenReady().then(async()=>{
     "window.clickButton=text=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent===text).click();void 0;"
   );
   await until("!!document.getElementById('wincu-page-tool-screenshot')");
+  assert.equal(await evaluate("document.getElementById('wincu-page-progressOverlayEnabled').checked"),true,'Overlay is on by default');
+  assert.ok(await evaluate("!!document.querySelector('[data-wincu-open-progress]')"));
+  assert.equal(await evaluate("document.querySelector('[data-wincu-progress-details]').open"),false,'Detailed overlay settings must start collapsed');
+  // Enable/open must work immediately while unrelated settings remain unsaved.
+  await evaluate("document.getElementById('wincu-page-browserVisible').click()");
+  await evaluate("document.getElementById('wincu-page-progressOverlayEnabled').click()");
+  await until("window.snapshot.value.progressOverlayEnabled===false");
+  assert.notEqual(await evaluate("window.snapshot.value.browserVisible"),false,'Do not auto-save the browser draft');
+  assert.equal(await evaluate("document.querySelector('[data-wincu-open-progress]').disabled"),false);
+  await evaluate("document.querySelector('[data-wincu-open-progress]').click()");
+  await until("window.snapshot.value.progressPreviewToken>0&&window.snapshot.value.progressOverlayEnabled===true");
+  assert.equal(await evaluate("document.getElementById('wincu-page-browserVisible').checked"),false,'Keep the unrelated draft visible');
+  assert.notEqual(await evaluate("window.snapshot.value.browserVisible"),false,'Opening applies overlay fields only');
+  await evaluate("window.clickButton('放弃更改')");
+  await evaluate("document.getElementById('wincu-page-progressOverlayEnabled').click()");
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayEnabled===false");
+  await evaluate("document.getElementById('wincu-page-progressOverlayEnabled').click()");
+  // The overlay switches save at once and the form waits for that save; act after it settles.
+  await until("window.snapshot.value.progressOverlayEnabled===true");
+  await evaluate("document.getElementById('wincu-page-browserAttachUser').click()");
+  await until("!!document.querySelector('[data-wincu-attach-notice]')");
+  assert.ok(await evaluate("document.querySelector('[data-wincu-attach-notice]').textContent.includes('允许远程调试')"));
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayEnabled===true&&window.snapshot.value.browserAttachUser===true");
+  // One click per tick, as a person clicks: the next switch reads the rendered draft.
+  await evaluate("document.getElementById('wincu-page-browserAttachUser').click()");
+  await until("!document.getElementById('wincu-page-browserAttachUser').checked");
+  await evaluate("document.getElementById('wincu-page-progressOverlayLocked').click()");
+  await until("window.snapshot.value.progressOverlayLocked===false");
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.browserAttachUser===false&&window.snapshot.value.progressOverlayLocked===false");
+  await evaluate("document.getElementById('wincu-page-progressOverlayLocked').click()");
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayLocked===true");
+  await evaluate("document.querySelector('[data-wincu-progress-details]>summary').click()");
+  await until("document.querySelector('[data-wincu-progress-details]').open");
+  assert.equal(await evaluate("document.getElementById('wincu-page-progressOverlayMode').value"),'source');
+  assert.ok(await evaluate("document.getElementById('wincu-page-progressOverlayMode').textContent.includes('额外消耗 token')"));
+  await evaluate("window.setOverlayMode=value=>{const element=document.getElementById('wincu-page-progressOverlayMode');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(element,value);element.dispatchEvent(new Event('change',{bubbles:true}))};window.setOverlayMode('summary')");
+  await until("document.getElementById('wincu-page-progressOverlayMode').value==='summary'");
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayMode==='summary'");
+  await evaluate("window.setOverlayMode('source')");
+  await until("document.getElementById('wincu-page-progressOverlayMode').value==='source'");
+  await evaluate("window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayMode==='source'");
+  await evaluate("window.setOverlayInput=(key,value)=>{const element=document.getElementById('wincu-page-'+key);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(element,String(value));element.dispatchEvent(new Event('input',{bubbles:true}))};window.setOverlayInput('progressOverlayOpacity',65);window.setOverlayInput('progressOverlayWidth',570);window.setOverlayInput('progressOverlayHeight',410);window.setOverlayInput('progressLockShortcut','Ctrl+Alt+P')");
+  await evaluate("const element=document.getElementById('wincu-page-progressOverlayPosition');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(element,'custom');element.dispatchEvent(new Event('change',{bubbles:true}))");
+  await until("!document.getElementById('wincu-page-progressOverlayX').disabled");
+  await evaluate("window.setOverlayInput('progressOverlayX',-500);window.setOverlayInput('progressOverlayY',200);window.clickButton('保存更改')");
+  await until("window.snapshot.value.progressOverlayWidth===570&&window.snapshot.value.progressOverlayX===-500");
+  assert.deepEqual(await evaluate("['progressOverlayOpacity','progressOverlayWidth','progressOverlayHeight','progressOverlayPosition','progressOverlayX','progressOverlayY','progressLockShortcut'].map(key=>window.snapshot.value[key])"),[65,570,410,'custom',-500,200,'Ctrl+Alt+P']);
+
   assert.equal(await evaluate("document.querySelector('[data-wincu-tools]').open"),false,'Tool checklist must be collapsed by default');
-  assert.equal(await evaluate("[...document.querySelectorAll('[data-wincu-tool]')].filter(x=>x.checked).length"),25,'All tools must be selected by default, including in an older lite profile');
+  assert.equal(await evaluate("[...document.querySelectorAll('[data-wincu-tool]')].filter(x=>x.checked).length"),26,'All tools must be selected by default, including in an older lite profile');
   assert.equal(await evaluate("document.getElementById('wincu-page-toolPreset-full').checked"),true);
   assert.equal(await evaluate("document.querySelector('[data-wincu-tools]').hidden"),true,'Custom list belongs inside the Custom preset');
   await evaluate("document.getElementById('wincu-page-toolPreset-lite').click()");
-  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('11 / 25')");
+  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('12 / 26')");
   await evaluate("window.clickButton('放弃更改')");
   await until("document.getElementById('wincu-page-toolPreset-full').checked");
   assert.equal(await evaluate("document.getElementById('wincu-page-browserFirst').checked"),true);
@@ -86,7 +144,11 @@ app.whenReady().then(async()=>{
   await until("window.snapshot.value.browserSignIn===true&&window.snapshot.value.browserApp==='edge'");
   await evaluate("window.renderPage('en')");
   await until("(document.querySelector('[data-wincu-signin-notice]')?.textContent||'').includes('Risks')");
+  // #74: an unchanged banner text shows in the interface language.
+  assert.equal(await evaluate("window.snapshot.value.indicatorText==='DSH 正在控制电脑'&&document.getElementById('wincu-page-text').value"),'DSH is controlling your computer');
   await evaluate("window.renderPage('zh')");
+  await until("document.getElementById('wincu-page-text').value==='DSH 正在控制电脑'");
+  assert.equal(await evaluate("document.getElementById('wincu-page-text').value"),'DSH 正在控制电脑');
   await evaluate("document.getElementById('wincu-page-browserSignIn').click()");
   await until("!document.querySelector('[data-wincu-signin-notice]')");
   await chooseApp('default');
@@ -140,6 +202,9 @@ app.whenReady().then(async()=>{
   assert.deepEqual({mine:nav.mine,other:nav.other,gear:nav.gear,width:nav.width},{mine:true,other:false,gear:'none',width:'16px'});
   assert.match(nav.mask,/^url\("data:image\/svg\+xml,/);
   assert.equal(await evaluate("window.entries.some(x=>x.entry.name==='settings.plugin.item')"),true);
+  // DSH 0.1.x declares settings.plugin.item as a keyed slot and shows the card
+  // registered under the namespace it edits; an id is rejected there (#76).
+  assert.deepEqual(await evaluate("(()=>{const e=window.entries.find(x=>x.entry.name==='settings.plugin.item').entry;return {key:e.key===window.namespace,id:'id' in e};})()"),{key:true,id:false});
   await evaluate("document.getElementById('wincu-page-indicatorEnabled').click()");
   await until("!document.getElementById('wincu-page-indicatorEnabled').checked");
   assert.equal(await evaluate("document.getElementById('wincu-page-cursorIndicatorEnabled').disabled"),false,'Pointer control must remain independent of the screen indicator');
@@ -163,7 +228,7 @@ app.whenReady().then(async()=>{
   await until("document.body.textContent.includes('已保存')");
   assert.equal(await evaluate('window.writes.length'),1,'Save all changed fields in a single host transaction');
   assert.equal(await evaluate("window.snapshot.value.enabledTools.includes('drag')"),false);
-  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),24);
+  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),25);
   assert.equal(await evaluate('window.snapshot.value.indicatorPosition'),'bottom');
   assert.equal(await evaluate('window.snapshot.value.cursorIndicatorEnabled'),false,'Pointer switch must persist in the same atomic save');
   assert.equal(await evaluate("document.getElementById('wincu-page-remoteIndicatorVisible').checked"),true);
@@ -194,18 +259,18 @@ app.whenReady().then(async()=>{
   await evaluate("window.clickButton('全选')");
   await until("[...document.querySelectorAll('[data-wincu-tool]')].every(x=>x.checked)");
   await evaluate("window.clickButton('保存更改')");
-  await until("window.snapshot.value.enabledTools.length===25");
+  await until("window.snapshot.value.enabledTools.length===26");
   await evaluate("window.chooseTool('drag')");
   await until("!Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='保存更改').disabled");
   await evaluate("window.clickButton('保存更改')");
-  await until("window.snapshot.value.enabledTools.length===24");
+  await until("window.snapshot.value.enabledTools.length===25");
   await evaluate("document.getElementById('wincu-page-toolPreset-full').click()");
-  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('25 / 25')");
+  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('26 / 26')");
   await evaluate("window.clickButton('保存更改')");
   await until("window.snapshot.value.toolPreset==='full'");
-  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),24,'Presets must keep the custom selection');
+  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),25,'Presets must keep the custom selection');
   await evaluate("document.getElementById('wincu-page-toolPreset-lite').click()");
-  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('11 / 25')");
+  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('12 / 26')");
   await evaluate("window.clickButton('保存更改')");
   await until("window.snapshot.value.toolPreset==='lite'");
   await evaluate("document.getElementById('wincu-page-toolPreset-lazy').click()");
@@ -214,7 +279,7 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate('window.snapshot.value.toolPreset'),'lite','Lazy stays a draft until saved');
   await evaluate("window.clickButton('保存更改')");
   await until("window.snapshot.value.toolPreset==='lazy'");
-  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),24,'Lazy preserves custom restrictions for a later Custom selection');
+  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),25,'Lazy preserves custom restrictions for a later Custom selection');
   await evaluate("window.renderPage('en')");
   await until("document.getElementById('wincu-page-toolPreset-lazy').checked&&document.body.textContent.includes('1 at startup')");
   // A Japanese Windows renders the same card in Japanese: every key resolves,
@@ -223,18 +288,19 @@ app.whenReady().then(async()=>{
   await until("document.getElementById('wincu-page-toolPreset-lazy').checked&&document.body.textContent.includes('操作中の表示')");
   assert.equal(await evaluate("window.dictionary.ja.nav"),'コンピューター操作','The Japanese tab keeps its own name');
   assert.equal(await evaluate("document.body.textContent.includes('変更を保存')&&document.body.textContent.includes('ツール')"),true,'The Japanese card shows Japanese controls');
+  assert.ok(await evaluate("document.body.textContent.includes('思考と進捗')&&document.body.textContent.includes('起動済みのブラウザを使う')"),'New upstream settings must also render in Japanese');
   assert.equal(await evaluate("!!document.querySelector('[data-wincu-settings] [data-wincu-tool]')"),true,'The Japanese card still renders the tool list');
   await evaluate("window.renderPage('zh')");
   await until("document.getElementById('wincu-page-toolPreset-lazy').checked&&document.body.textContent.includes('懒启动')");
   await new Promise(resolve=>setTimeout(resolve,100));
   await savePicture('settings-lazy.png');
   await evaluate("document.getElementById('wincu-page-toolPreset-custom').click()");
-  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('24 / 25')");
+  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('25 / 26')");
   assert.equal(await evaluate("document.getElementById('wincu-page-tool-drag').checked"),false);
   await evaluate("window.clickButton('全选')");
-  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('25 / 25')");
+  await until("document.querySelector('[data-wincu-tool-count]').textContent.includes('26 / 26')");
   await evaluate("window.clickButton('保存更改')");
-  await until("window.snapshot.value.toolPreset==='custom'&&window.snapshot.value.enabledTools.length===25");
+  await until("window.snapshot.value.toolPreset==='custom'&&window.snapshot.value.enabledTools.length===26");
   await evaluate("window.clickButton('预览')");
   await until("window.snapshot.value.previewToken>0");
   assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='恢复桌面控制')"),false,'A new task resumes automatically; no settings resume button is needed');
@@ -275,7 +341,7 @@ app.whenReady().then(async()=>{
   await evaluate("window.clickButton('保存更改')");
   await until("window.snapshot.value.stopShortcut===''");
   assert.equal(await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='恢复默认（Esc）').disabled"),true,'Default reset must remain visible and disabled when already using Esc');
-  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),25,'Restoring the stop shortcut must preserve selected tools');
+  assert.equal(await evaluate('window.snapshot.value.enabledTools.length'),26,'Restoring the stop shortcut must preserve selected tools');
   // The support note collapses to one project link. The choice saves at once
   // and leaves a pending draft alone.
   await evaluate("document.getElementById('wincu-page-indicatorEnabled').click()");
@@ -334,6 +400,15 @@ app.whenReady().then(async()=>{
    return {same:JSON.stringify(node)===JSON.stringify(reopened),count:node.data.calls.length,ended:node.data.ended};
   })()`);
   assert.deepEqual(activity,{same:true,count:3,ended:true});
+  // One start per turn, from turn/start only, as DSH's own turn-tail Definition
+  // does: DSH 0.1.5 throws on a second start and history paging stops (#76).
+  // test/host-conversation-replay.mjs replays this through real DSH assemblers.
+  const roles=await evaluate(`(()=>{
+   const def=window.definitions.find(d=>d.kind==='wincu-series');
+   const other={seq:8,type:'tool/call',data:{turn:1,callId:'x',name:'read_file',arguments:{}}};
+   return [...window.events,other].map(event=>{const match=def.match(event);return match.id+':'+match.role;});
+  })()`);
+  assert.deepEqual(roles,['1:start','1:update','1:update','1:update','1:update','1:update','1:update','1:update','1:update']);
   await until("!!document.querySelector('[data-wincu-series]')");
   assert.equal(await evaluate("document.body.textContent.includes('在浏览器中搜索了「测试」')&&!!document.querySelector('[data-wincu-series] svg')"),true);
   await evaluate("document.querySelector('[data-wincu-series]').open=true");
@@ -364,6 +439,13 @@ app.whenReady().then(async()=>{
   while(paintCount<=before){if(Date.now()>paintDeadline)throw Error('Settings page did not repaint');await new Promise(r=>setTimeout(r,20))}
   assert.ok(paintedImage&&!paintedImage.isEmpty());
   await savePicture('settings-page.png');
+  await evaluate("document.querySelector('[data-wincu-progress-settings]').scrollIntoView({block:'start'});window.scrollBy(0,-12)");
+  await savePicture('settings-progress.png');
+  assert.equal(await evaluate("document.querySelector('[data-wincu-progress-details]').open"),false);
+  await evaluate("document.querySelector('[data-wincu-progress-details]>summary').click()");
+  await evaluate("document.querySelector('[data-wincu-progress-settings]').scrollIntoView({block:'start'});window.scrollBy(0,-12)");
+  await new Promise(r=>setTimeout(r,100));
+  await savePicture('settings-progress-expanded.png');
   await evaluate("window.renderPage('en')");
   await until("document.body.textContent.includes('Press Esc to stop')");
   await evaluate("window.snapshot={...window.snapshot,writable:false};for(const fn of window.listeners)fn()");

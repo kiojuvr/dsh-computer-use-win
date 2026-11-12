@@ -24,7 +24,7 @@ Prefer scoped UIA observations. find supplements an empty sparse (at most 20 nod
 
 Chromium-based windows (Electron, Chrome/Edge, CEF, WebView2) build a page's accessibility tree only after a UIA client reads a property of the page root, the first child of each Chrome_RenderWidgetHostHWND window. The control view skips that empty root, so a tree walk alone can leave such a window at its frame and layout panes. Before a window-scoped snapshot, accessibility_tree, find or element wait_for, the backend reads that root for each visible renderer window and waits for the page tree: at most 1.5 seconds and half of treeTimeoutMs per call. The result then carries webContent with renderers, ready, waitedMs and state: ready, partial, starting (observe again shortly) or unavailable (no page tree after 30 seconds of observations, or an unresponsive renderer). element_info by point and OCR resolveControl warm the window the same way before hit-testing. In window-scoped trees, unnamed Chromium layout panes do not count toward maxDepth, so the default depths reach the page; reported depth values stay structural. Desktop-scoped trees neither warm pages nor change depth counting, so they remain an overview of every window.
 
-screenshot and default OCR do not resolve UIA. An unobstructed foreground window uses a screen crop checked before and after capture; background/covered windows use window-capture fallbacks. OCR resolveControl:true opts into hit-testing; its control may represent the whole page. includeScreenshot:true returns MCP image content. Map image pixels to screen = imageBounds origin + image / imageScale. Screen-region captures report occludedPossible:false only when the foreground, Z-order and geometry checks passed; the last-resort screen fallback reports true.
+screenshot and default OCR do not resolve UIA. An unobstructed foreground window uses a screen crop checked before and after capture; background/covered windows use window-capture fallbacks. OCR resolveControl:true opts into hit-testing; its control may represent the whole page. includeScreenshot:true returns MCP image content for standalone clients. The DSH adapter sets `WCU_IMAGE_MODE=file`: screenshot metadata contains an absolute PNG `path`, `delivery:"file"` and a `readHint`, with no base64 or image block in the tool result. This also covers browser screenshots and supplemental screenshots after a UIA timeout. Use an image-viewing tool to inspect the PNG, or attach that path with an IM tool when sending it; do not read the file as text or base64. Browser PNGs are removed after 30 minutes on a subsequent browser capture; desktop PNGs retain their existing cleanup. Standalone servers keep inline MCP images by default, and can opt into file mode with the same environment variable. Map image pixels to screen = imageBounds origin + image / imageScale. Screen-region captures report occludedPossible:false only when the foreground, Z-order and geometry checks passed; the last-resort screen fallback reports true.
 
 After a coordinate click, type_text preserves focus. Explicit focusMode:main requests heuristic main-control focus. Input actions only report verification:sent; use wait_for for an expected window, UIA element or literal visible text. A confirmed condition reports verification:observed; truncated UIA absence and occluded OCR are inconclusive. Confirm text that exists only after the desired effect, rather than the same text just typed.
 
@@ -46,7 +46,7 @@ Reads, list_windows, wait, background dispatch and element actions that start in
 
 ### tools — discovery and on-demand loading
 
-DSH defaults to All (24 desktop tools plus management). Lite includes ten common tools plus management; Custom loads the user's selection. Standalone MCP also defaults to All. `windows_computer_use_tools` accepts `operation: list | describe | enable | disable | reset` and optional `names`, an array of short or complete tool names. `describe` requires exactly one name and returns its original full description and schema. `enable`/`disable` require names and send a tool-list change notification on changes. `reset` takes no names and restores the user's startup set. Invalid names never partially change the list. Discovery does not start PowerShell.
+DSH defaults to All (25 desktop/action tools plus management). Lite includes eleven common tools plus management; Custom loads the user's selection. Standalone MCP also defaults to All. `windows_computer_use_tools` accepts `operation: list | describe | enable | disable | reset` and optional `names`, an array of short or complete tool names. `describe` requires exactly one name and returns its original full description and schema. `enable`/`disable` require names and send a tool-list change notification on changes. `reset` takes no names and restores the user's startup set. Invalid names never partially change the list. Discovery does not start PowerShell.
 
 When the startup set is the management entry alone and at least one desktop tool is allowed (Lazy startup), `initialize` returns `instructions` describing the desktop capability and the requirement to enable tools first; that entry's own description states the capability too. A management-only start otherwise leaves no desktop tool name from which a model can infer what this server does. Other startup sets omit `instructions`, including a Custom checklist that allows no desktop tool: enabling one there is refused, so the capability must not be claimed.
 
@@ -230,7 +230,7 @@ Scroll at a screen coordinate or an element. An element scrolls in the backgroun
 
 ### type_text
 
-Type text into the focused control of the target (or active) window. method:'auto' (default) = a focused Win32 edit takes the text in the background (EM_REPLACESEL at the caret: no clipboard, keyboard or foreground; text with line breaks is pasted instead); any other control gets a clipboard paste with the window borrowed for it (reliable for CJK; the clipboard is restored and the paste kept out of clipboard history); method:'clipboard' always pastes; method:'sendinput' sends each character as a KEYEVENTF_UNICODE SendInput event (no clipboard, best for ASCII/short text); method:'background' posts WM_CHAR straight into the target window's message queue — no clipboard, no foreground steal, delivery unverified. After a background write, or with a window target and focusMode:'main', the result includes verifyValue (the text control's value after typing, truncated to 200 chars).
+Type text into the focused control of the target (or active) window. method:'auto' (default) = a focused Win32 edit takes the text in the background (EM_REPLACESEL at the caret: no clipboard, keyboard or foreground; text with line breaks is pasted instead); any other control gets a clipboard paste with the window borrowed for it (reliable for CJK; the clipboard is restored and the paste kept out of clipboard history); method:'clipboard' always pastes; method:'sendinput' sends each character as a KEYEVENTF_UNICODE SendInput event (no clipboard, best for ASCII/short text); method:'background' posts WM_CHAR to the control with the keyboard focus in the target window — no clipboard, no foreground steal; checked on Win32 edits, unverified elsewhere, refused when nothing in the window has the focus. After a background write, or with a window target and focusMode:'main', the result includes verifyValue (the text control's value after typing, truncated to 200 chars).
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -245,7 +245,7 @@ Type text into the focused control of the target (or active) window. method:'aut
 
 ### keypress
 
-Press a key or key chord, such as Ctrl+L, Enter, Alt+F4, or Shift+Tab. The Windows key is blocked by design. The keys go to the target (or active) window, which comes forward for them and then gives the foreground back, unless a menu or dialog they opened is showing. dispatch:'background' supports only a single printable character (posted as WM_CHAR into the target window, no foreground steal); chords and functional keys must use dispatch:'foreground' (SendKeys).
+Press a key or key chord, such as Ctrl+L, Enter, Alt+F4, or Shift+Tab. The Windows key is blocked by design. The keys go to the target (or active) window, which comes forward for them and then gives the foreground back, unless a menu or dialog they opened is showing. dispatch:'background' supports only a single printable character (posted as WM_CHAR to the focused control of the target window, no foreground steal); chords and functional keys must use dispatch:'foreground' (SendKeys).
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -324,7 +324,7 @@ Wait for a short period before observing the UI again.
 
 ### ocr
 
-Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns text, lines and word boxes in SCREEN coordinates. The OCR pack follows the Windows display language (Japanese on a Japanese Windows); pass `language` to read another script better, and check `language` and `availableLanguages` in the result. query is literal text matching, not semantic recognition; inspect lines if 'search' misses a placeholder. Click matched.word.x/y using foreground dispatch, then type_text with focusMode:'preserve'. Optional resolveControl performs a potentially blocking UIA hit-test; its control may be the whole page rather than the text input.
+Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns text, lines and word boxes in SCREEN coordinates. Best effort: small or faint text can still be misread and there is no confidence score, so prefer UIA names and values when the app exposes them. Pass `language` to select an installed pack, and check `language` and `availableLanguages` in the result. An unavailable language fails with the installed languages listed. query is literal text matching, not semantic recognition; inspect lines if 'search' misses a placeholder. Click matched.word.x/y using foreground dispatch, then type_text with focusMode:'preserve'. Optional resolveControl performs a potentially blocking UIA hit-test; its control may be the whole page rather than the text input.
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -333,11 +333,13 @@ Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns
 | nativeWindowHandle | integer | min: 1 |
 | activate | boolean | default: false |
 | scope | string | active_window/desktop; default: "active_window" |
-| maxWidth | integer | default: 1920; min: 0; max: 7680 |
+| maxWidth | integer | default: 0; min: 0; max: 7680 |
 | resolveControl | boolean | default: false |
 | includeScreenshot | boolean | default: false |
 | language | string | BCP 47 tag of an installed OCR pack, e.g. ja, ja-JP, en-US, zh-Hans-CN; empty = the Windows display language |
 | query | string | literal; case-insensitive, whitespace- and character-width-insensitive (NFKC) |
+
+The capture is read at full size unless maxWidth shrinks it. Windows OCR misreads small text, so when the median word is under 30 px tall the image is read a second time enlarged toward 36 px, at most 3x (`ocrScale` in the result; word boxes stay in SCREEN coordinates). `language` picks an installed recognizer by tag or prefix (`zh-Hans` reads with zh-Hans-CN); without it the Windows user languages decide, and the result names the recognizer in `language`. Chinese and Japanese lines come back without spaces between characters; Latin words and digits keep theirs. Windows OCR gives no confidence score, so a misread cannot be detected here: when the app exposes the text through UIA (find or accessibility_tree names and values), that text is exact.
 
 ### screenshot
 
@@ -468,3 +470,19 @@ The outline header reminds the model that page content is untrusted. Content ins
 | `WCU_BROWSER_CDP_URL` | Connect to this DevTools endpoint as well. |
 
 `health` reports the lane: whether it is enabled, the chosen and resolved browser, whether sign-ins are on, the agent browser executable, the endpoints found and the browsers connected.
+
+## batch — guarded action sequences
+
+`windows_computer_use_batch` accepts one explicit native window (`nativeWindowHandle`, or an unambiguous `windowTitle`/`processId`) or a connected Chromium `browserTab`, and `steps` containing 1–20 `{action, arguments}` objects. Actions: click, double_click, move, drag, scroll, type_text, keypress, focus, invoke, set_value and wait. Each step uses its usual argument schema and semantic validation; the entire plan is checked before the first action. Per-action settings restrictions still apply even when batch itself is allowed. New-tab/connect operations and target changes are refused inside a batch. Chromium coordinate actions cannot fall through to desktop input; unsupported BiDi batch requests fail explicitly.
+
+Actions execute sequentially with their existing cancellation, stale-element, foreground, stop-key and input checks. A batch holds the server lease so other MCP calls cannot interleave. It stops after an error, cancellation or uncertain dispatch. Detected navigation, a dialog/chooser, a closed target or a new window stops it before the next action, retaining the completed prefix (`ok: false`, `isError`, `stopReason` names the change). The same change caused by the last action completes the plan: `ok` is true, `stopReason` is `completed` and `afterLastStep` names the change, so a fill-and-submit plan whose submit navigates is not reported as a failure. `timeoutMs` is checked between actions; the current action keeps its own bounded deadline. UI changes scheduled for later are not predictable: do not batch an unseen decision. Native guards compare window identity/title, ignoring an unsaved-changes mark (`*`, `●` or `•`) at either end of the title, and top-level windows; another `#32770` dialog of the target's process blocks the plan, while the target itself may be a dialog. Use Chromium routing for reliable page navigation detection.
+
+Intermediate Chromium outlines are suppressed. At the end the server returns compact per-step status plus one observation using an allowed tree or screenshot tool. If no observer is allowed it does not bypass the restriction. An unavailable final observation is reported without discarding completed steps. Results marked `sent` require the caller to inspect the final observation; they do not declare the task successful.
+
+```json
+{"browserTab":"t<current-tab>","steps":[{"action":"set_value","arguments":{"elementId":"t<current-tab>:<observed-input>","value":"text"}},{"action":"click","arguments":{"elementId":"t<current-tab>:<observed-button>"}}]}
+```
+
+## Opt-in attachment to the selected user browser
+
+`WCU_BROWSER_ATTACH_USER=1` is set by the off-by-default DSH `browserAttachUser` setting. Discovery only reads the selected browser's `DevToolsActivePort`. The available entry exposes a stable `<browser id>:connect` handle; use `set_value` with that handle and value `connect` after asking the user to click Allow. Only that explicit request starts a handshake. Listings show available/waitingForPermission/timedOut/notAllowed/cancelled, and never retry a user connection. A connected browser is kept until disconnect or server shutdown; shutdown leaves the user's browser alive. URLs of user-opened tabs omit query/fragment in listings, `tab` and `openedTabs` metadata, page headers and the `BROWSER_INTERNAL_PAGE` error, also after the agent navigates such a tab, while tabs created through `new-tab` retain their complete URLs. Not covered: page content such as a link's `href`, page titles, download URLs, and an address the agent passed to `:address`, which `navigatingTo` and `BROWSER_NAVIGATION_FAILED` repeat. Explicit `WCU_BROWSER_CDP_URL` remains the operator-configured standalone route and takes precedence.

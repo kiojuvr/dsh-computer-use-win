@@ -84,7 +84,7 @@ foreach ($name in 'WcuCs', 'WcuOcrCs', 'WgcCs') {
   if ($null -eq $assignment) { throw "Missing helper source $name" }
   . ([scriptblock]::Create($assignment.Extent.Text))
 }
-foreach ($name in 'Write-BackendStage', 'Get-CsHash', 'Import-HelperAssembly', 'Load-Assemblies', 'Set-DpiAware', 'Get-OcrHelper', 'Get-WgcHelper') {
+foreach ($name in 'Write-BackendStage', 'Get-CsHash', 'Remove-TempFile', 'Remove-StaleHelperParts', 'Import-HelperAssembly', 'Load-Assemblies', 'Set-DpiAware', 'Get-OcrHelper', 'Get-WgcHelper') {
   $function = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
   if ($null -eq $function) { throw "Missing backend function $name" }
   . ([scriptblock]::Create($function.Extent.Text))
@@ -128,8 +128,8 @@ if ($result.ocr -and $isDesktop) {
     $font.Dispose()
   } finally { $graphics.Dispose() }
   $bitmap.Save($png, [System.Drawing.Imaging.ImageFormat]::Png); $bitmap.Dispose()
-  $raw = [WindowsComputerUseOcr]::Recognize($png)
-  $text = ($raw -split "`r?`n" | Where-Object { $_ -like "TEXT`t*" } | Select-Object -First 1)
-  $result.ocrText = if ($text) { $text.Substring(5) } else { '' }
+  $raw = [WindowsComputerUseOcr]::Recognize($png, '')
+  # The helper writes one LINE row per recognized line: LINE<tab>text<tab>words.
+  $result.ocrText = (@($raw -split "`r?`n" | Where-Object { $_ -like "LINE`t*" } | ForEach-Object { ($_ -split "`t")[1] }) -join ' ')
 }
 $result | ConvertTo-Json -Compress

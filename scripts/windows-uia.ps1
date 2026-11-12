@@ -54,19 +54,12 @@ function Get-Prop {
   return $prop.Value
 }
 
-# Japanese (and other CJK) UIs spell the same label in more than one width:
-# "ﾌｧｲﾙ" and "ファイル", "OK" and "ＯＫ", or the ideographic space U+3000 the
-# IME inserts. Match on the compatibility-normalized form so a query typed in
-# either width still finds the control, and a window title copied from the
-# screen still matches the real title. NFKC also folds width variants of Latin
-# letters and digits, so "Ｔｅｓｔ" matches "Test".
+# Match Japanese/CJK labels independently of character width (NFKC).
 function Convert-MatchText {
   param([string]$Text)
   if ([string]::IsNullOrEmpty($Text)) { return "" }
-  $value = $Text
-  try { $value = $Text.Normalize([System.Text.NormalizationForm]::FormKC) }
-  catch { $value = $Text }
-  return $value
+  try { return $Text.Normalize([System.Text.NormalizationForm]::FormKC) }
+  catch { return $Text }
 }
 
 function Get-ViewMode {
@@ -433,20 +426,47 @@ function Get-CsHash {
 # "Backend process exited" on some machines (#54). The compiler writes a
 # file of its own and only a complete one is moved into place, because another
 # backend may be reading the cache at the same time.
+#
+# TEMP is often an 8.3 short path. Windows PowerShell's FileSystemProvider
+# rejects a short name that is longer than the name it stands for, such as
+# C:\Users\LIHUA~1 for "Li Hua", with "An object at the specified path ...
+# does not exist" (#78). Remove-Item met that on every OCR compile, so
+# temporary files are handled with .NET calls only, never with Remove-Item,
+# Get-ChildItem or Test-Path.
+function Remove-TempFile {
+  param([string]$Path)
+  try { [System.IO.File]::Delete($Path) } catch { }
+}
+
+# A compile that failed or was cut off leaves <helper>.<pid>.<guid>.dll and
+# its .cs source behind (one pair per OCR call on the machines of #78). Those
+# an hour old are removed before a helper is compiled.
+function Remove-StaleHelperParts {
+  param([string]$Directory)
+  $cutoff = [DateTime]::UtcNow.AddHours(-1)
+  try {
+    foreach ($file in [System.IO.Directory]::EnumerateFiles($Directory, 'wcu-*.dll*')) {
+      if ([System.IO.Path]::GetFileName($file) -cmatch '^wcu-(native|ocr|wgc)-[a-z0-9-]+\.\d+\.[0-9a-f]{32}\.dll(\.cs)?$' -and [System.IO.File]::GetLastWriteTimeUtc($file) -lt $cutoff) { Remove-TempFile $file }
+    }
+  } catch { }
+}
+
 function Import-HelperAssembly {
   param([string]$Path, [scriptblock]$Compile)
-  if (-not (Test-Path -LiteralPath $Path)) {
+  if (-not [System.IO.File]::Exists($Path)) {
+    Remove-StaleHelperParts ([System.IO.Path]::GetDirectoryName($Path))
     $partial = $Path -replace '\.dll$', (".$PID." + [Guid]::NewGuid().ToString('N') + '.dll')
     try {
       & $Compile $partial
       try { [System.IO.File]::Move($partial, $Path) }
-      catch { if (-not (Test-Path -LiteralPath $Path)) { throw } }
-      if (Test-Path -LiteralPath $partial) {
+      catch { if (-not [System.IO.File]::Exists($Path)) { throw } }
+      if ([System.IO.File]::Exists($partial)) {
         [void][System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($partial))
         return
       }
     } finally {
-      if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue }
+      Remove-TempFile $partial
+      Remove-TempFile "$partial.cs"
     }
   }
   [void][System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($Path))
@@ -1216,8 +1236,51 @@ function Post-BackgroundClick {
   return $ok
 }
 
+# Posted keyboard messages go to the control with the keyboard focus in the
+# target window. Each thread keeps its own focus while its windows are in the
+# background. A top-level window does not pass characters posted to it on to
+# its edit control, so posting to the window itself typed nothing. The focus
+# may be the window itself (Chromium), but never a window outside the target.
+function Get-BackgroundKeyTarget {
+  param([long]$Hwnd)
+  $focus = [WindowsComputerUseNative]::FocusedWindow([IntPtr]$Hwnd).ToInt64()
+  if (-not $focus -or (Get-RootWindow $focus) -ne (Get-RootWindow $Hwnd)) {
+    throw "background_unavailable: no control in the target window has the keyboard focus, so posted characters would reach nothing. Focus a field first (focus or click), or use method:'auto' / dispatch:'foreground'."
+  }
+  return $focus
+}
+
+# The text length of a Win32 edit, else $null: other controls answer
+# WM_GETTEXTLENGTH with their caption, not their content.
+function Get-EditTextLength {
+  param([long]$Hwnd)
+  $class = New-Object System.Text.StringBuilder 128
+  [void][WindowsComputerUseNative]::GetClassName([IntPtr]$Hwnd, $class, 128)
+  if ($class.ToString() -notmatch $script:NativeEditClass) { return $null }
+  $reply = [UIntPtr]::Zero
+  if ([WindowsComputerUseNative]::SendMessageTimeout([IntPtr]$Hwnd, [WindowsComputerUseNative]::WM_GETTEXTLENGTH, [UIntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$reply) -eq [IntPtr]::Zero) { return $null }
+  return [int64]$reply.ToUInt64()
+}
+
+# Posted characters arrive after the post returns. For a Win32 edit, wait up
+# to a second until its length grew by the text; when it did not (typing over
+# a selection), the text is still found in its value. $null when the control
+# is no Win32 edit and cannot be checked.
+function Test-BackgroundTyped {
+  param([long]$Hwnd, $Before, [string]$Text)
+  if ($null -eq $Before) { return $null }
+  $deadline = [DateTime]::UtcNow.AddMilliseconds(1000)
+  do {
+    Start-Sleep -Milliseconds 40
+    $now = Get-EditTextLength $Hwnd
+    if ($null -ne $now -and $now - $Before -eq $Text.Length) { return $true }
+  } while ([DateTime]::UtcNow -lt $deadline)
+  $value = Get-ValueText (Invoke-Safe { [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$Hwnd) } $null)
+  return ($null -ne $value -and $value.Contains($Text))
+}
+
 function Post-BackgroundText {
-  # Post WM_CHAR per UTF-16 code unit into the target window. No clipboard,
+  # Post WM_CHAR per UTF-16 code unit to the given control. No clipboard,
   # no foreground, no system input queue. Works on controls that accept char
   # input (Edit, RichEdit, most Win32 dialogs).
   param([long]$Hwnd, [string]$Text)
@@ -1245,13 +1308,15 @@ function Post-BackgroundText {
 $script:WcuOcrCs = @'
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Threading.Tasks;
+using Windows.Foundation;
 using Windows.Globalization;
+using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage;
-using Windows.Graphics.Imaging;
-using Windows.Foundation;
+using Windows.Storage.Streams;
 
 public static class WindowsComputerUseOcr {
   private static T WaitOp<T>(IAsyncOperation<T> op) {
@@ -1266,56 +1331,161 @@ public static class WindowsComputerUseOcr {
     return tcs.Task.GetAwaiter().GetResult();
   }
 
-  // Language tags the installed OCR packs can read, one per line. A Japanese
-  // Windows usually offers only "ja"; English text then reads through the
-  // Japanese pack, which also covers Latin letters and digits.
+  // No tag: the Windows user languages, as before. A tag picks the installed
+  // recognizer it names or that extends it ("zh-Hans" reads with zh-Hans-CN).
+  public static OcrEngine CreateEngine(string tag) {
+    if (String.IsNullOrWhiteSpace(tag)) {
+      OcrEngine profile = OcrEngine.TryCreateFromUserProfileLanguages();
+      if (profile == null) throw new Exception("No OCR language is installed for this user. " + InstalledLanguages());
+      return profile;
+    }
+    string wanted = tag.Trim();
+    foreach (Language language in OcrEngine.AvailableRecognizerLanguages)
+      if (String.Equals(language.LanguageTag, wanted, StringComparison.OrdinalIgnoreCase)) return OcrEngine.TryCreateFromLanguage(language);
+    foreach (Language language in OcrEngine.AvailableRecognizerLanguages)
+      if (language.LanguageTag.StartsWith(wanted + "-", StringComparison.OrdinalIgnoreCase)) return OcrEngine.TryCreateFromLanguage(language);
+    throw new Exception("OCR language '" + wanted + "' is not installed. " + InstalledLanguages());
+  }
+
   public static string Languages() {
     var tags = new List<string>();
     foreach (Language language in OcrEngine.AvailableRecognizerLanguages) tags.Add(language.LanguageTag);
     return String.Join("\n", tags.ToArray());
   }
 
-  // Returns tab-separated lines:
-  //   LANG\t<language tag actually used>
-  //   TEXT\t<full text, newlines as \n>
-  //   LINE\t<line text>\t<word>@x,y,w,h;<word>@x,y,w,h;...
-  public static string Recognize(string pngPath) { return Recognize(pngPath, null); }
+  public static string InstalledLanguages() {
+    var tags = new List<string>();
+    foreach (Language language in OcrEngine.AvailableRecognizerLanguages) tags.Add(language.LanguageTag);
+    return "Installed OCR languages: " + (tags.Count == 0 ? "none" : String.Join(", ", tags.ToArray())) + ". Windows adds one with a language's optical character recognition feature (Settings > Time & language > Language & region).";
+  }
 
-  // languageTag selects the OCR pack ("ja", "ja-JP", "en-US"); null or empty
-  // keeps the user-profile order Windows picks for the display language.
+  // Windows OCR misreads small text (#75). As in Text-Grab, a first pass
+  // measures the words; when the median word is under 30 px tall the image is
+  // read again enlarged toward 36 px, at most 3x and within the engine's
+  // maximum image size and a 36-megapixel budget. On rendered 9-20 px UI text
+  // this halved the character error rate; enlarging 4x did worse than 3x.
+  public const double TargetWordHeight = 36, MaxUpscale = 3, PixelBudget = 36e6;
+  public static double Fit(int width, int height, double maxDimension) {
+    return Math.Min(maxDimension / Math.Max(width, height), Math.Sqrt(PixelBudget / ((double)width * height)));
+  }
+  public static double ReadScale(double[] wordHeights, int width, int height, double maxDimension) {
+    double scale = MaxUpscale;
+    if (wordHeights.Length > 0) {
+      var sorted = (double[])wordHeights.Clone();
+      Array.Sort(sorted);
+      double median = sorted[sorted.Length / 2];
+      if (median > 0) scale = Math.Min(MaxUpscale, TargetWordHeight / median);
+    }
+    return Math.Min(scale, Fit(width, height, maxDimension));
+  }
+
+  // Chinese and Japanese lines come back with a space between characters.
+  // Their words are joined the way PowerToys Text Extractor does it
+  // (OcrTextFormatter): a space only next to a word holding Latin letters or
+  // digits, never after opening or before closing punctuation.
+  public static bool UsesSpaces(string languageTag) {
+    return !(languageTag.StartsWith("zh", StringComparison.OrdinalIgnoreCase) || languageTag.StartsWith("ja", StringComparison.OrdinalIgnoreCase));
+  }
+  private static bool Punctuation(UnicodeCategory c) {
+    return c == UnicodeCategory.ConnectorPunctuation || c == UnicodeCategory.DashPunctuation || c == UnicodeCategory.OpenPunctuation || c == UnicodeCategory.ClosePunctuation
+      || c == UnicodeCategory.InitialQuotePunctuation || c == UnicodeCategory.FinalQuotePunctuation || c == UnicodeCategory.OtherPunctuation;
+  }
+  private static bool TightPunctuation(int point) {
+    switch (point) {
+      case 0x3001: case 0x3002: case 0x30FB: case 0xFF01: case 0xFF05: case 0xFF0C: case 0xFF0E:
+      case 0xFF1A: case 0xFF1B: case 0xFF1F: case 0xFF61: case 0xFF64: case 0xFF65: return true;
+    }
+    return false;
+  }
+  public static string JoinWords(IList<string> words) {
+    var sb = new StringBuilder();
+    bool started = false, leftSpaces = false;
+    int leftLast = 0;
+    UnicodeCategory leftCategory = UnicodeCategory.OtherNotAssigned;
+    foreach (string word in words) {
+      if (String.IsNullOrEmpty(word)) continue;
+      int first = -1, last = 0;
+      UnicodeCategory firstCategory = UnicodeCategory.OtherNotAssigned, lastCategory = UnicodeCategory.OtherNotAssigned;
+      bool spaces = false, punctuationOnly = true;
+      for (int i = 0; i < word.Length; i += Char.IsSurrogatePair(word, i) ? 2 : 1) {
+        int point = Char.IsSurrogatePair(word, i) ? Char.ConvertToUtf32(word, i) : word[i];
+        UnicodeCategory category = CharUnicodeInfo.GetUnicodeCategory(word, i);
+        if (first < 0) { first = point; firstCategory = category; }
+        last = point; lastCategory = category;
+        spaces |= category == UnicodeCategory.UppercaseLetter || category == UnicodeCategory.LowercaseLetter || category == UnicodeCategory.TitlecaseLetter || category == UnicodeCategory.DecimalDigitNumber;
+        punctuationOnly &= Punctuation(category);
+      }
+      bool space = started && (leftSpaces || spaces)
+        && leftCategory != UnicodeCategory.OpenPunctuation && leftCategory != UnicodeCategory.InitialQuotePunctuation
+        && firstCategory != UnicodeCategory.ClosePunctuation && firstCategory != UnicodeCategory.FinalQuotePunctuation
+        && !(punctuationOnly && first < 0x10000 && ",.:;!?%‥…".IndexOf((char)first) >= 0)
+        && !TightPunctuation(leftLast) && !TightPunctuation(first)
+        && firstCategory != UnicodeCategory.NonSpacingMark && firstCategory != UnicodeCategory.SpacingCombiningMark && firstCategory != UnicodeCategory.EnclosingMark;
+      if (space) sb.Append(' ');
+      sb.Append(word);
+      started = true; leftSpaces = spaces; leftLast = last; leftCategory = lastCategory;
+    }
+    return sb.ToString();
+  }
+
+  private static SoftwareBitmap Decode(BitmapDecoder decoder, int width, int height, double scale) {
+    if (scale == 1) return WaitOp(decoder.GetSoftwareBitmapAsync());
+    var transform = new BitmapTransform();
+    transform.ScaledWidth = (uint)Math.Max(1, Math.Round(width * scale));
+    transform.ScaledHeight = (uint)Math.Max(1, Math.Round(height * scale));
+    transform.InterpolationMode = scale > 1 ? BitmapInterpolationMode.Cubic : BitmapInterpolationMode.Fant;
+    return WaitOp(decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage));
+  }
+
+  private static string Clean(string text) {
+    return (text ?? "").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ').Replace('\u001E', ' ').Replace('\u001F', ' ');
+  }
+
+  // Returns tab-separated lines; word boxes are in the PNG's own pixels:
+  //   LANG\t<recognizer language tag>
+  //   SCALE\t<factor the image was read at>
+  //   LINE\t<line text>\t<word>\x1E<x>,<y>,<w>,<h>\x1F<word>\x1E...
   public static string Recognize(string pngPath, string languageTag) {
     try {
+      OcrEngine engine = CreateEngine(languageTag);
       StorageFile file = WaitOp(StorageFile.GetFileFromPathAsync(pngPath));
-      var stream = WaitOp(file.OpenAsync(FileAccessMode.Read));
-      var decoder = WaitOp(BitmapDecoder.CreateAsync(stream));
-      var bitmap = WaitOp(decoder.GetSoftwareBitmapAsync());
-      OcrEngine engine = null;
-      if (!String.IsNullOrEmpty(languageTag) && Language.IsWellFormed(languageTag)) {
-        engine = OcrEngine.TryCreateFromLanguage(new Language(languageTag));
-      }
-      if (engine == null) engine = OcrEngine.TryCreateFromUserProfileLanguages();
-      if (engine == null) {
-        string available = Languages();
-        throw new Exception("No OCR engine available (no OCR language installed for this system)."
-          + (available.Length == 0 ? "" : " Installed OCR languages: " + available.Replace("\n", ", ") + "."));
-      }
-      OcrResult result = WaitOp(engine.RecognizeAsync(bitmap));
-      var sb = new StringBuilder();
-      sb.Append("LANG\t").AppendLine(engine.RecognizerLanguage.LanguageTag);
-      sb.Append("TEXT\t").AppendLine(result.Text.Replace("\r", "").Replace("\n", "\\n"));
-      foreach (OcrLine line in result.Lines) {
-        var ws = new StringBuilder();
-        foreach (OcrWord word in line.Words) {
-          var r = word.BoundingRect;
-          ws.Append(word.Text.Replace("\t", " ")).Append('@')
-            .Append((int)Math.Round(r.Left)).Append(',')
-            .Append((int)Math.Round(r.Top)).Append(',')
-            .Append((int)Math.Round(r.Width)).Append(',')
-            .Append((int)Math.Round(r.Height)).Append(';');
+      using (IRandomAccessStream stream = WaitOp(file.OpenAsync(FileAccessMode.Read))) {
+        BitmapDecoder decoder = WaitOp(BitmapDecoder.CreateAsync(stream));
+        int width = (int)decoder.PixelWidth, height = (int)decoder.PixelHeight;
+        double maxDimension = OcrEngine.MaxImageDimension;
+        double scale = Math.Min(1, Fit(width, height, maxDimension));
+        OcrResult result = WaitOp(engine.RecognizeAsync(Decode(decoder, width, height, scale)));
+        var heights = new List<double>();
+        foreach (OcrLine line in result.Lines)
+          foreach (OcrWord word in line.Words)
+            if (word.BoundingRect.Height > 0) heights.Add(word.BoundingRect.Height / scale);
+        double larger = ReadScale(heights.ToArray(), width, height, maxDimension);
+        if (larger > scale * 1.2) {
+          scale = larger;
+          result = WaitOp(engine.RecognizeAsync(Decode(decoder, width, height, scale)));
         }
-        sb.Append("LINE\t").Append(line.Text.Replace("\r", "").Replace("\n", "\\n")).Append('\t').AppendLine(ws.ToString());
+        string tag = engine.RecognizerLanguage.LanguageTag;
+        bool spaced = UsesSpaces(tag);
+        var sb = new StringBuilder();
+        sb.Append("LANG\t").AppendLine(tag);
+        sb.Append("SCALE\t").AppendLine(scale.ToString("0.###", CultureInfo.InvariantCulture));
+        foreach (OcrLine line in result.Lines) {
+          var texts = new List<string>();
+          var ws = new StringBuilder();
+          foreach (OcrWord word in line.Words) {
+            var r = word.BoundingRect;
+            string text = Clean(word.Text);
+            texts.Add(text);
+            ws.Append(text).Append('\u001E')
+              .Append((int)Math.Round(r.Left / scale)).Append(',')
+              .Append((int)Math.Round(r.Top / scale)).Append(',')
+              .Append((int)Math.Round(r.Width / scale)).Append(',')
+              .Append((int)Math.Round(r.Height / scale)).Append('\u001F');
+          }
+          sb.Append("LINE\t").Append(spaced ? Clean(line.Text) : JoinWords(texts)).Append('\t').AppendLine(ws.ToString());
+        }
+        return sb.ToString();
       }
-      return sb.ToString();
     } catch (Exception ex) {
       throw new Exception("OCR failed: " + ex.Message, ex);
     }
@@ -1333,7 +1503,7 @@ function Get-OcrHelper {
     # Only the winmds the C# code touches (plus the framework facades csc
     # needs for WinRT binding). Keeping the set small also keeps the command
     # line short.
-    $need = @("Windows.Media.winmd", "Windows.Storage.winmd", "Windows.Graphics.winmd", "Windows.Globalization.winmd", "Windows.Foundation.winmd")
+    $need = @("Windows.Media.winmd", "Windows.Storage.winmd", "Windows.Graphics.winmd", "Windows.Foundation.winmd", "Windows.Globalization.winmd")
     $winmdRefs = @()
     foreach ($n in $need) {
       $p = Join-Path $wd $n
@@ -1355,7 +1525,7 @@ function Get-OcrHelper {
     $refArgs = ($winmdRefs + @((Join-Path $fw "System.Runtime.dll"), (Join-Path $fw "System.dll"), (Join-Path $fw "System.Runtime.WindowsRuntime.dll"))) | ForEach-Object { "/r:$_" }
     $cscArgList = @("/nologo", "/target:library", "/out:$target") + $refArgs + @($src)
     $out = & $csc @cscArgList 2>&1
-    Remove-Item -LiteralPath $src -Force -ErrorAction SilentlyContinue
+    Remove-TempFile $src
     if ($LASTEXITCODE -ne 0) {
       $msg = (($out | Out-String).Trim())
       throw "OCR helper compile failed: " + $msg.Substring(0, [Math]::Min(300, $msg.Length))
@@ -1365,24 +1535,24 @@ function Get-OcrHelper {
 
 function Invoke-Ocr {
   # OCR a PNG file; word boxes come back in the image's pixel coordinates.
-  # Language selects an installed OCR pack ("ja", "ja-JP", "en-US"); an empty
-  # value keeps the user-profile order Windows uses for the display language,
-  # which is Japanese on a Japanese Windows.
+  # Language: an installed recognizer tag or its prefix; empty = Windows user languages.
   param([string]$PngPath, [string]$Language = '')
   Get-OcrHelper
-  $raw = if ([string]::IsNullOrWhiteSpace($Language)) { [WindowsComputerUseOcr]::Recognize($PngPath) } else { [WindowsComputerUseOcr]::Recognize($PngPath, $Language) }
+  $raw = [WindowsComputerUseOcr]::Recognize($PngPath, $Language)
   $linesOut = @()
-  $fullText = ""
   $lang = ""
+  $readScale = 1.0
   foreach ($line in ($raw -split "`r?`n")) {
     if ($line -match '^LANG\t(.*)$') { $lang = $Matches[1]; continue }
-    if ($line -match '^TEXT\t(.*)$') { $fullText = $Matches[1]; continue }
+    if ($line -match '^SCALE\t(.*)$') { $readScale = [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture); continue }
     if ($line -match '^LINE\t(.*)\t(.*)$') {
       $lineText = $Matches[1]
       $words = @()
-      foreach ($w in ($Matches[2] -split ';')) {
+      # Words are separated by U+001F and text from its box by U+001E, so OCR
+      # text may hold any printable character.
+      foreach ($w in $Matches[2].Split([char]0x1F)) {
         if ($w -eq '') { continue }
-        $at = $w.LastIndexOf('@')
+        $at = $w.LastIndexOf([char]0x1E)
         if ($at -lt 0) { continue }
         $wtext = $w.Substring(0, $at)
         $coords = $w.Substring($at + 1) -split ','
@@ -1392,8 +1562,7 @@ function Invoke-Ocr {
       $linesOut += [ordered]@{ text = $lineText; words = $words }
     }
   }
-  $available = @([WindowsComputerUseOcr]::Languages() -split "`n" | Where-Object { $_ })
-  return [ordered]@{ text = $fullText.Replace("\\n", "`n"); lines = $linesOut; language = $lang; availableLanguages = $available }
+  return [ordered]@{ text = (@($linesOut | ForEach-Object { $_.text }) -join "`n"); lines = $linesOut; language = $lang; readScale = $readScale; availableLanguages = @([WindowsComputerUseOcr]::Languages() -split "`n" | Where-Object { $_ }) }
 }
 
 function Get-OcrWordBounds {
@@ -1615,7 +1784,7 @@ function Get-WgcHelper {
     }
     $cscArgs = @("/nologo", "/target:library", "/out:$target") + $refArgs + @($src)
     $out = & $csc $cscArgs 2>&1
-    Remove-Item -LiteralPath $src -Force -ErrorAction SilentlyContinue
+    Remove-TempFile $src
     if ($LASTEXITCODE -ne 0) {
       $msg = (($out | Out-String).Trim())
       $script:WgcCompileFailed = $true
@@ -2264,13 +2433,21 @@ function Try-PrintWindowCapture {
   }
 }
 
+# Our own screenshot PNGs older than 30 minutes. Times compare in UTC: a
+# local write time against a UTC cutoff kept files for hours east of UTC and
+# deleted fresh ones west of it.
+function Remove-OldScreenshots {
+  $cutoff = [DateTime]::UtcNow.AddMinutes(-30)
+  try {
+    foreach ($file in [System.IO.Directory]::EnumerateFiles($env:TEMP, 'windows-computer-use-*.png')) {
+      if ([System.IO.File]::GetLastWriteTimeUtc($file) -lt $cutoff) { Remove-TempFile $file }
+    }
+  } catch { }
+}
+
 function Capture-Screenshot {
   param([object]$WindowElement = $null, [int]$MaxWidth = 1600)
-  # GC: drop our own screenshot PNGs older than 30 minutes.
-  $cutoff = [DateTimeOffset]::Now.AddMinutes(-30).UtcDateTime
-  Get-ChildItem -Path $env:TEMP -Filter "windows-computer-use-*.png" -ErrorAction SilentlyContinue |
-    Where-Object { $_.LastWriteTime -lt $cutoff } |
-    Remove-Item -Force -ErrorAction SilentlyContinue
+  Remove-OldScreenshots
   $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bmp = $null
   $method = "screen"
@@ -2317,7 +2494,7 @@ function Capture-Screenshot {
         # frame from DWM, so it works even when the window is occluded.
         $wgcPng = Join-Path $env:TEMP ("wcu-wgc-" + [Guid]::NewGuid().ToString("N") + ".png")
         $wgc = Invoke-Safe { Invoke-WgcCapture -Hwnd $hwnd -Width $rect.width -Height $rect.height -OutPng $wgcPng -TimeoutMs 4000 } $null
-        if ($null -ne $wgc -and (Test-Path $wgcPng)) {
+        if ($null -ne $wgc -and [System.IO.File]::Exists($wgcPng)) {
           try {
             $src = New-Object System.Drawing.Bitmap($wgcPng)
             $dst = New-Object System.Drawing.Bitmap($src.Width, $src.Height)
@@ -2330,8 +2507,8 @@ function Capture-Screenshot {
           } catch {
             $bmp = $null
           }
-          Remove-Item $wgcPng -Force -ErrorAction SilentlyContinue
         }
+        Remove-TempFile $wgcPng
         if ($null -eq $bmp) {
           # Last resort: the on-screen part of the window rect. This may show
           # whatever is covering the window — flagged, not hidden.
@@ -2601,9 +2778,7 @@ function Resolve-LaunchTarget {
     if ([IO.Path]::GetExtension($file) -notin @('.exe', '.com', '.lnk')) { throw 'LAUNCH_INVALID_TARGET: only .exe, .com and .lnk files are supported.' }
     return @{ target=$file; kind='file' }
   }
-  # Exact matching prevents an ambiguous display name from launching the wrong
-  # app. The name is compared in its compatibility form, so a Japanese app
-  # name typed with the IME in either width ("メモ帳", "ﾒﾓ帳") still matches.
+  # Exact matching prevents an ambiguous display name from launching the wrong app.
   $wanted = Convert-MatchText $targetValue
   $apps = @(Get-StartApps -ErrorAction Stop | Where-Object { $_.AppID -ieq $targetValue -or $_.Name -ieq $targetValue -or (Convert-MatchText ([string]$_.Name)) -ieq $wanted })
   if ($apps.Count -eq 0) { throw "LAUNCH_NOT_FOUND: '$targetValue'. Supply a full executable path or an installed AppUserModelID." }
@@ -3050,17 +3225,24 @@ function Invoke-Action {
         $method = 'clipboard'
       }
 
-      # Background path: post WM_CHAR straight into the target window's
-      # message queue — no clipboard, no foreground, no system input queue.
+      # Background path: post WM_CHAR to the control with the keyboard focus
+      # in the target window — no clipboard, no foreground, no system input
+      # queue.
       if ($method -eq "background") {
         if (-not (Has-WindowTarget $inputObject)) {
           throw "method:'background' requires a window target (windowTitle / processId / nativeWindowHandle)."
         }
         $hwnd = Resolve-TargetHwnd $inputObject
         if (-not ($hwnd -and $hwnd -ne 0)) { throw "No window handle found for the target." }
-        $ok = Post-BackgroundText -Hwnd $hwnd -Text $text
+        $focus = Get-BackgroundKeyTarget $hwnd
+        $before = Get-EditTextLength $focus
+        $ok = Post-BackgroundText -Hwnd $focus -Text $text
         if (-not $ok) { throw "background_unavailable: some WM_CHAR messages were refused. Retry with method:'clipboard'." }
-        return ([ordered]@{ ok = $true; action = "type_text"; length = $text.Length; method = "postmessage-wmchar"; verified = $false; note = "Background text queued, delivery unverified; controls that reject WM_CHAR (some custom UIs) need method:'clipboard'." })
+        $typed = Test-BackgroundTyped $focus $before $text
+        $result = [ordered]@{ ok = $true; action = "type_text"; length = $text.Length; method = "postmessage-wmchar"; verified = ($typed -eq $true) }
+        if ($null -eq $typed) { $result["note"] = "Background text queued to the focused control, delivery unverified; controls that reject WM_CHAR (some custom UIs) need method:'clipboard'." }
+        elseif (-not $typed) { $result["note"] = "The focused field did not take the text within a second: it may reject WM_CHAR or limit its length. Check the field, or use method:'clipboard'." }
+        return $result
       }
 
       # Foreground path (clipboard or sendinput): the target must be
@@ -3132,9 +3314,15 @@ function Invoke-Action {
         }
         $hwnd = Resolve-TargetHwnd $inputObject
         if (-not ($hwnd -and $hwnd -ne 0)) { throw "No window handle found for the target." }
-        $ok = [WindowsComputerUseNative]::PostMessageW([IntPtr]$hwnd, [WindowsComputerUseNative]::WM_CHAR, [IntPtr][int][char]$ch, [IntPtr]1)
+        $focus = Get-BackgroundKeyTarget $hwnd
+        $before = Get-EditTextLength $focus
+        [void](Test-Failsafe)
+        $ok = [WindowsComputerUseNative]::PostMessageW([IntPtr]$focus, [WindowsComputerUseNative]::WM_CHAR, [IntPtr][int][char]$ch, [IntPtr]1)
         if (-not $ok) { throw "background_unavailable: WM_CHAR was refused. Use dispatch:'foreground'." }
-        return ([ordered]@{ ok = $true; action = "keypress"; keys = $keys; method = "postmessage-wmchar"; verified = $false; note = "Background key queued, delivery unverified." })
+        $typed = Test-BackgroundTyped $focus $before $ch
+        $result = [ordered]@{ ok = $true; action = "keypress"; keys = $keys; method = "postmessage-wmchar"; verified = ($typed -eq $true) }
+        if ($typed -ne $true) { $result["note"] = "Background key queued to the focused control, delivery unverified." }
+        return $result
       }
       $chord = Convert-KeyChord -Keys $keys
       $result = [ordered]@{ ok = $true; action = "keypress"; keys = $keys; sendKeys = $chord; method = "sendkeys" }
@@ -3276,8 +3464,6 @@ function Invoke-Action {
             if (Test-TargetMatch $info $inputObject) { $found=$true; break }
           }
         } elseif ($condition -eq 'text') {
-          # A Japanese Windows reads English text poorly with its "ja" pack, so
-          # a caller may name the pack to read this text with.
           $observationArgs = [pscustomobject]@{scope=(Get-Prop $inputObject 'scope' 'active_window');windowTitle=(Get-Prop $inputObject 'windowTitle' $null);processId=(Get-Prop $inputObject 'processId' $null);nativeWindowHandle=(Get-Prop $inputObject 'nativeWindowHandle' $null);query=$query;language=(Get-Prop $inputObject 'language' '');resolveControl=$false;activate=$false;_wcuSeries=$script:WcuSeries}
           $observation = Invoke-Action 'ocr' $observationArgs
           $found = $observation.matched.Count -gt 0
@@ -3355,11 +3541,11 @@ function Invoke-Action {
       # upgraded to the underlying UIA control (FromPoint), so the model can
       # then invoke/click the real control instead of the glyph.
       $scope = Get-Prop $inputObject "scope" "active_window"
-      $maxWidth = [int](Get-Prop $inputObject "maxWidth" 1920)
+      # Native pixels by default: shrinking a wide window first makes its text
+      # smaller than OCR reads well, and the helper enlarges small text itself.
+      $maxWidth = [int](Get-Prop $inputObject "maxWidth" 0)
+      $language = [string](Get-Prop $inputObject "language" "")
       $query = [string](Get-Prop $inputObject "query" "")
-      # A Japanese Windows reads Japanese through its "ja" OCR pack; an English
-      # or Chinese page is better read by requesting that pack here.
-      $language = ([string](Get-Prop $inputObject "language" "")).Trim()
       $winEl = $null
       $activationRefused = $false
       if (Has-WindowTarget $inputObject) {
@@ -3384,7 +3570,7 @@ function Invoke-Action {
       $origY = [int]$shot.bounds.y
       $scale = 1.0
       if ($null -ne $shot.imageScale) { $scale = [double]$shot.imageScale }
-      $ocr = if ($language) { Invoke-Ocr -PngPath $shot.path -Language $language } else { Invoke-Ocr -PngPath $shot.path }
+      $ocr = Invoke-Ocr -PngPath $shot.path -Language $language
       $lines = @()
       foreach ($line in $ocr.lines) {
         $words = @()
@@ -3439,15 +3625,13 @@ function Invoke-Action {
       }
       $result['coordinateSpace'] = 'screen'
       $result['imageScale'] = $scale
+      # The recognizer that read the text, and how much the capture was
+      # enlarged for it (1 = read at capture size).
+      $result['language'] = $ocr.language
+      $result['ocrScale'] = $ocr.readScale
+      $result['availableLanguages'] = @($ocr.availableLanguages)
       $result['captureMethod'] = $shot.method
       $result['occludedPossible'] = $shot.occludedPossible
-      # Which installed OCR pack read the image, and which packs exist here.
-      $result['language'] = [string]$ocr.language
-      $availableLanguages = @($ocr.availableLanguages | Where-Object { $_ })
-      if ($availableLanguages.Count -gt 0) { $result['availableLanguages'] = $availableLanguages }
-      if ($language -and $result.language -and $result.language -ne $language -and $result.language.Split('-')[0] -ne $language.Split('-')[0]) {
-        $result['warning'] = "OCR language '$language' is not installed, so '$($result.language)' read the image instead. Installed OCR languages: $($availableLanguages -join ', ')."
-      }
       if ([bool](Get-Prop $inputObject 'includeScreenshot' $false)) { $result['screenshot'] = $shot }
       if ($query.Length -gt 0) {
         $result["query"] = $query
