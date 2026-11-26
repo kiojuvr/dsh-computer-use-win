@@ -1,8 +1,8 @@
 # 工具加载 / Tool loading
 
-外层提供“精简 / 全部 / 懒启动 / 自定义”四种加载方案，默认选“全部”。选择“自定义”后展开缩进的逐项清单，可按项或按组勾选。切换方案保留自定义清单；保存后在当前动作结束时生效，重启保留方案和清单。精简方案固定加载 12 项，全部方案加载 26 项；自定义按用户清单加载，允许全部关闭。
+外层提供“精简 / 全部 / 懒启动 / 自定义”四种加载方案。DSH 组合包默认懒启动。选择“自定义”后可按项或按组勾选。切换方案保留自定义清单，保存后在当前动作结束时生效。精简固定加载 12 项，全部加载 26 项，自定义可逐项选择或全部关闭。
 
-Choose Lite / All / Lazy / Custom in the outer preset selector; All is the default. Custom reveals the indented per-tool checklist. Switching presets preserves your custom selection. Save applies changes after the current action finishes; the preset and custom list survive restart. Lite loads 12 tools, All loads 26, and Custom loads the selected set, including an empty set.
+Choose Lite / All / Lazy / Custom in the preset selector. The DSH bundle defaults to Lazy. Custom reveals the per-tool checklist. Switching presets preserves your custom selection. Saved changes take effect after the current action finishes. Lite loads 12 tools, All loads 26, and Custom allows any selection, including an empty set.
 
 ## 懒启动 / Lazy startup
 
@@ -10,17 +10,17 @@ Choose Lite / All / Lazy / Custom in the outer preset selector; All is the defau
 
 `toolPreset: "lazy"` permits all 26 tools but starts with management only. Enable the tools needed for a task using a name array, or use `names: ["*"]` with enable/disable for all allowed desktop tools. Management stays loaded. The wildcard must stand alone and is rejected for list/describe/reset. Lite and Custom restrictions still apply. Reset and reconnect return Lazy to its single management entry.
 
-收益来自尚未加载的工具定义；加载后的定义仍占上下文，已有对话记录不会删除。桌面任务需要额外的加载调用。0.5.0 同口径列表为：全部 20,243、精简 9,030、懒启动 510 字符（较全部减少 97.5%），并非 token 数。
+收益来自尚未加载的工具定义；加载后的定义仍占上下文，已有对话记录不会删除。桌面任务需要额外的加载调用。0.6.3 同口径列表为：全部 28,270、精简 13,639、懒启动 703 字符（较全部减少 97.5%；初始化说明 3,353 字符），并非 token 数。精简方案的启动清单不含树、快照和控件详情工具，所以字符数不变。
 
 启动集合只剩管理入口、且至少允许一项桌面工具时（懒启动即属此类），服务器在 MCP `initialize` 返回 `instructions`，说明这台电脑能读取与操作真实 Windows 应用，并提示先 `enable` 再用。原因是这一状态下没有任何桌面工具名可供模型推断能力；`instructions` 会被支持它的客户端作为该服务的说明注入模型上下文，DSH 即把它发布成 `mcp:<serverName>` 系统提示词段落。其他启动集合不返回该字段：能力仍由工具名与其说明表达；若自定义清单不允许任何桌面工具，启用会被拒绝，此时不声明该能力。
 
-Savings apply to definitions not yet loaded. Loaded definitions and conversation history still use context, and desktop tasks need a loading call. Version 0.5.0 measures All / Lite / Lazy at 20,243 / 9,030 / 510 serialized characters (97.5% less for Lazy than All), not tokens.
+Savings apply to definitions not yet loaded. Loaded definitions and conversation history still use context, and desktop tasks need a loading call. Current 0.6.3 definitions are measured by `node test/measure-tool-context.mjs --write` (All: 28,270, Lite: 13,639, Lazy: 703 chars — 97.5% smaller; Lazy initialization `instructions`: 3,353 chars); see [tool-context-sizes.json](tool-context-sizes.json) for versioned sizes. These are serialized character counts, not token counts. The Lite startup list leaves out the tree, snapshot and element details tools, so its character count stays the same.
 
 When the startup set is the management entry alone and at least one desktop tool is allowed — which is what Lazy startup does — the server returns MCP `initialize` `instructions` stating that this machine's Windows applications can be read and operated, and that tools must be enabled first. In that state no desktop tool name remains for a model to infer capability from. Clients that surface server instructions add them as text attributed to this server; DSH publishes them as the `mcp:<serverName>` system-prompt section. Other startup sets omit the field: the tool names and their descriptions already carry the capability, and a Custom checklist that allows no desktop tool is excluded because enabling one is refused.
 
 ## 简体中文
 
-未保存过新方案字段时，包含全部工具的已有清单显示“全部”，其他已有清单显示“自定义”，保留先前选择。显式方案字段为 `toolPreset`，自定义清单为 `enabledTools`。
+已保存的 `toolPreset` 优先。旧配置中的非完整工具清单仍按“自定义”加载。组合包的默认方案用于没有这些设置的配置。
 
 DSH 0.2 使用插件条目 ID `mcp-dsh-computer-use-win` 的实时 Config 表单，旧宿主保留可配置插件卡片与 `windows-computer-use` 命名空间。适配器继续使用官方 `@deepseek-ai/dsh-mcp-client`，不需要手动新增第二个 `wincu` MCP 服务。
 
@@ -48,7 +48,7 @@ DSH 0.2 使用插件条目 ID `mcp-dsh-computer-use-win` 的实时 Config 表单
 
 ## English
 
-Choose Lite / All / Lazy / Custom in Settings → Computer Use. All is the default; only Custom reveals the indented checklist. Preset changes preserve custom selections, and Save persists the preset and list across restart. Lite loads 12 tools and All loads 26.
+Choose Lite / All / Lazy / Custom in Settings → Computer Use. Saved presets take precedence. A legacy list with fewer than all tools keeps its Custom selection. The bundle default applies when neither choice is saved.
 
 Unchecked tools are omitted from discovery, and direct calls return `TOOL_DISABLED_IN_SETTINGS`. The agent cannot re-enable user-disabled tools through management. Management itself can also be disabled. Its `list` response includes `enabled` and `available`; `describe` reads one full contract without starting PowerShell; `disable` temporarily unloads an allowed tool; `enable` reloads allowed tools only; `reset` restores the user's startup selection. Runtime management never overwrites the saved configuration.
 

@@ -10,13 +10,15 @@ if ($PSVersionTable.PSEdition -eq 'Core') {
   return
 }
 $source = [IO.File]::ReadAllText($BackendPath, [Text.Encoding]::UTF8)
+$env:WCU_DISABLE_PRECOMPILED = '1'
+. (Join-Path (Split-Path -Parent $BackendPath) 'native-loader.ps1')
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'Backend source did not parse.' }
 $helper = $ast.Find({param($node) $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$script:WcuOcrCs'}, $true)
 Invoke-Expression $helper.Extent.Text
-foreach ($name in @('Get-CsHash', 'Remove-TempFile', 'Remove-StaleHelperParts', 'Import-HelperAssembly', 'Get-OcrHelper', 'Invoke-Ocr')) {
+foreach ($name in @('Remove-TempFile', 'Get-OcrHelper', 'Invoke-Ocr')) {
   $function = $ast.Find({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name}, $true)
   Invoke-Expression $function.Extent.Text
 }
@@ -111,6 +113,8 @@ function Render { param([string[]]$Lines, [int]$Px, [string]$Path, [string]$Font
 $png = Join-Path $env:TEMP 'wcu-ocr-reading-latin.png'
 Render -Lines @('Settings', 'Display scale') -Px 12 -Path $png
 $read = Invoke-Ocr -PngPath $png
+$memoryRead = Invoke-Ocr -PngBytes ([IO.File]::ReadAllBytes($png))
+Assert-Equal ($memoryRead | ConvertTo-Json -Depth 20 -Compress) ($read | ConvertTo-Json -Depth 20 -Compress) 'In-memory OCR must return identical real text, language, scale and word boxes'
 $latinScale = $read.readScale
 Assert-Equal ($installed -contains $read.language) $true 'The recognizer language is reported'
 Assert-Equal (($read.availableLanguages | Sort-Object) -join ',') (($installed | Sort-Object) -join ',') 'Available recognizer languages are preserved by the Japanese fork'
