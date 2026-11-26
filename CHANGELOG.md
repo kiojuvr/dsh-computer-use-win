@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.4-ja — 2026-11-26
+
+日本語フォークを上流 v0.6.4 に追随させ、日本語ローカライズを 0.6.4 の構造に移植した。上流の 0.6.4 までの変更（作業モード、設定ページの更新と問題報告、ローカル背景デスクトップと Hyper-V、リモート Windows（WinRM、実験的）、ツールの「必要時」読み込みが既定、iframe 操作と承認フロー）をすべて取り込んでいる。 / The Japanese fork now follows upstream v0.6.4 and ports the Japanese localization onto the 0.6.4 structure. Everything up to 0.6.4 is merged (work modes, update and problem-report buttons, local background desktop and Hyper-V, Remote Windows over WinRM, Lazy tool loading by default, iframes and approvals).
+
+- 設定画面の日本語辞書を 0.6.4 の全 369 項目に更新した（作業モード、更新、問題報告、Hyper-V、リモート Windows を含む）。 / The settings dictionary covers all 369 keys of 0.6.4, including work modes, updates, problem reports, Hyper-V and Remote Windows.
+- オーバーレイの日本語辞書を 0.6.4 のキーに更新した（前面操作のバナー、複数形、承認プロンプト、プレビューのヒントを含む）。 / Overlay strings add the foreground banner, plurals, approval prompts and the preview hint.
+- 日本語 Windows の既定バナーと、DSH の言語設定に「日本語」を登録する処理を維持した。 / The Japanese banner default and the language-pack registration stay.
+- OCR の結果に `availableLanguages` を追加し、`wait_for` に `language` を追加した。`find`、`ocr` の `query`、`windowTitle`、アプリ名の照合は全角・半角を区別しない。 / OCR reports `availableLanguages`; `wait_for` takes `language`; matching in `find`, OCR queries, window titles and app names ignores character width.
+- バナーとオーバーレイの日本語を Yu Gothic UI / Meiryo 系フォントで描画する（中国語・ハングル・英数字は従来どおり最適なフォント）。 / The banner and overlay draw Japanese with Yu Gothic UI or Meiryo, keeping the best font for Chinese, Hangul and Latin.
+- 日本語 README を 0.6.4 向けに更新し、中国語 README を上流 0.6.4 の内容に差し替えた。 / The Japanese README is updated for 0.6.4 and the Chinese README now carries the upstream 0.6.4 text.
+
 ## 0.6.4 — 2026-11-25
 
 本版处理四个反馈：副屏上最大化的窗口不再被当成全屏（[#100](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/100)）；按 Esc 停止后 Esc 不会再一直算按着、让拖放失效，真实输入做到一半后端被结束时，插件按下的键和鼠标键也会被松开（[#99](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/99)）；虚拟机工作方式新增“远程 Windows（WinRM，实验）”，Windows 家庭版也能在 VMware、VirtualBox 里的 Windows 或另一台电脑上操作（[#101](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/101)）；插件更省上下文和内存：默认懒启动，接管助手只在需要时运行（[#102](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/102)）。/ This release handles four reports: a maximized window on a second monitor no longer counts as full screen ([#100](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/100)); stopping with Esc no longer leaves Esc down and drag and drop broken, and keys and mouse buttons the plugin pressed are released when a backend is stopped in the middle of real input ([#99](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/99)); Virtual machine mode adds Remote Windows (WinRM, experimental), so Windows Home can work in Windows on VMware, VirtualBox or another PC ([#101](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/101)); and the plugin takes less context and memory: Lazy loading by default, and the takeover helper runs only while it is needed ([#102](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/102)).

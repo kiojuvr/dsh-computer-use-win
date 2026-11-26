@@ -124,7 +124,7 @@ List top-level windows visible to Windows UI Automation, in Z order. Minimized w
 
 ### find
 
-Find UIA elements by name, automation id, class, value or type. When UIA is sparse or incomplete and no match is found, the default OCR fallback reads visible text. If a controlType was requested, ocrSkipped:'controlType' explains why the search kept the UIA type filter. OCR candidates have SCREEN coordinates and source:'ocr', not UIA element ids. If the literal query misses, inspect ocr.lines and reformulate using the visible text (a search box may say '大家都在搜').
+Find UIA elements by name, automation id, class, value or type. Matching is case-insensitive and ignores character width, so half-width katakana, full-width Latin and full-width digits match their normal forms. When UIA is sparse or incomplete and no match is found, the default OCR fallback reads visible text. If a controlType was requested, ocrSkipped:'controlType' explains why the search kept the UIA type filter. OCR candidates have SCREEN coordinates and source:'ocr', not UIA element ids. If the literal query misses, inspect ocr.lines and reformulate using the visible text (a search box may say '大家都在搜' or '検索').
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -353,7 +353,7 @@ Wait for a short period before observing the UI again.
 
 ### ocr
 
-Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns text, lines and word boxes in SCREEN coordinates. With query, only the lines with a match come back (lineCount counts all lines); without a match, every line's text and box but no word boxes. Best effort: small or faint text can still be misread and there is no confidence score, so prefer UIA names and values when the app exposes them. query is literal text matching, not semantic recognition; inspect lines if 'search' misses a placeholder. Click matched.word.x/y using foreground dispatch, then type_text with focusMode:'preserve'. Optional resolveControl performs a potentially blocking UIA hit-test; its control may be the whole page rather than the text input.
+Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns text, lines and word boxes in SCREEN coordinates. With query, only the lines with a match come back (lineCount counts all lines); without a match, every line's text and box but no word boxes. Best effort: small or faint text can still be misread and there is no confidence score, so prefer UIA names and values when the app exposes them. The OCR pack follows the Windows user languages; pass language (e.g. ja or en-US) to select another installed pack, and check language and availableLanguages in the result. query is literal text matching, not semantic recognition; inspect lines if 'search' misses a placeholder. Click matched.word.x/y using foreground dispatch, then type_text with focusMode:'preserve'. Optional resolveControl performs a potentially blocking UIA hit-test; its control may be the whole page rather than the text input.
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -363,13 +363,13 @@ Read visible text with Windows.Media.Ocr, independent of UIA by default. Returns
 | activate | boolean | default: false |
 | scope | string | active_window/desktop; default: "active_window" |
 | maxWidth | integer | default: 0; min: 0; max: 7680 |
-| language | string | pattern: BCP 47 tag |
+| language | string | pattern: BCP 47 tag; picks an installed OCR pack by tag or prefix; default: the Windows user languages |
 | resolveControl | boolean | default: false |
 | includeScreenshot | boolean | default: false |
 | maxBytes | integer | min: 2000; max: 2000000; byte budget: over it the word boxes go first, then the joined `text` (the lines carry it), then lines from the end, with the whole result saved to `budget.fullResultPath` |
 | query | string |  |
 
-The capture is read at full size unless maxWidth shrinks it. Windows OCR misreads small text, so when the median word is under 30 px tall the image is read a second time enlarged toward 36 px, at most 3x (`ocrScale` in the result; word boxes stay in SCREEN coordinates). `language` picks an installed recognizer by tag or prefix (`zh-Hans` reads with zh-Hans-CN); without it the Windows user languages decide, and the result names the recognizer in `language`. Chinese and Japanese lines come back without spaces between characters; Latin words and digits keep theirs. Windows OCR gives no confidence score, so a misread cannot be detected here: when the app exposes the text through UIA (find or accessibility_tree names and values), that text is exact.
+The capture is read at full size unless maxWidth shrinks it. Windows OCR misreads small text, so when the median word is under 30 px tall the image is read a second time enlarged toward 36 px, at most 3x (`ocrScale` in the result; word boxes stay in SCREEN coordinates). `language` picks an installed recognizer by tag or prefix (`zh-Hans` reads with zh-Hans-CN); without it the Windows user languages decide, and the result names the recognizer in `language` and lists every installed pack in `availableLanguages`. Query matching ignores whitespace and character width, so half-width katakana, full-width Latin and full-width digits match their normal forms. Chinese and Japanese lines come back without spaces between characters; Latin words and digits keep theirs. Windows OCR gives no confidence score, so a misread cannot be detected here: when the app exposes the text through UIA (find or accessibility_tree names and values), that text is exact.
 
 Word boxes are most of a full result: a 1500 × 900 window of text reads as about 50,000 characters. A query asks for one piece of text, so its result keeps the matching lines with their word boxes and leaves out `text`; when nothing matches, `lines` holds every line's text and box to reformulate from. A minimized window has nothing to read (Windows draws only its title strip), so OCR of one fails and says to restore it with activate_window.
 
@@ -388,7 +388,7 @@ Capture a window or desktop without querying UIA. Returns an image plus bounds a
 
 ### wait_for
 
-Wait for a window, a UIA element, or literal visible OCR text to appear/disappear. condition:'window' uses native window enumeration; 'element' uses a bounded UIA query; 'text' uses OCR without UIA. Returns verification:'observed' only when the condition was observed; truncated UIA absence is inconclusive. Text is literal, so use the actual expected text, not an inferred semantic label.
+Wait for a window, a UIA element, or literal visible OCR text to appear/disappear. condition:'window' uses native window enumeration; 'element' uses a bounded UIA query; 'text' uses OCR without UIA, in the Windows display language unless language names another installed OCR pack. Returns verification:'observed' only when the condition was observed; truncated UIA absence is inconclusive. Text is literal, so use the actual expected text, not an inferred semantic label.
 
 | Argument | Type | Default / bounds |
 |---|---|---|
@@ -398,6 +398,7 @@ Wait for a window, a UIA element, or literal visible OCR text to appear/disappea
 | activate | boolean | default: false |
 | condition | string | window/element/text; default: "window" |
 | query | string |  |
+| language | string | condition:'text' only: BCP 47 tag of an installed OCR pack (e.g. en-US on a Japanese Windows); omit for the Windows display language |
 | controlType | string |  |
 | scope | string | active_window/desktop; default: "active_window" |
 | viewMode | string | control/content/raw; default: "control" |
