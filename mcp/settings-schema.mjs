@@ -1,7 +1,7 @@
 // Shared setting metadata. No host dependency: Node validation, the host schema
 // and the client build all consume these definitions.
 import {TOOL_NAMES} from './catalog.mjs';
-import {OVERLAY_STRINGS} from './overlay-strings.mjs';
+import {OVERLAY_STRINGS,overlayLocale,systemLocale} from './overlay-strings.mjs';
 
 export const BROWSER_APPS = Object.freeze(['default', 'edge', 'chrome', 'firefox']);
 export const STOP_SHORTCUT_PATTERN = /^(?:(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:Win\+)?(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Space|Enter|Tab|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Up|Down|Left|Right|Pause|CapsLock|NumLock|ScrollLock))?$/;
@@ -38,7 +38,7 @@ export const SETTINGS_SCHEMA = Object.freeze(Object.fromEntries(Object.entries({
   indicatorEnabled: toggle(true,'接管提示 / Takeover indicator'),
   cursorIndicatorEnabled: toggle(true,'鼠标指示 / Pointer indicator'),
   remoteIndicatorVisible: toggle(true,'远程与录屏可见 / Visible in remote sessions and recordings'),
-  indicatorText: {type:'text',default:OVERLAY_STRINGS.zh.indicatorDefault,maxLength:120,description:'提示文字 / Banner text'},
+  indicatorText: {type:'text',default:OVERLAY_STRINGS[overlayLocale(systemLocale())].indicatorDefault,maxLength:120,description:'提示文字 / Banner text'},
   indicatorPosition: choice(['top','bottom'],'top','提示位置 / Banner position'),
   indicatorIdleMs: integer(200,3000,800,'结束后隐藏延时（毫秒） / Hide delay (ms)'),
   stopShortcut: shortcut('自定义停止快捷键 / Custom stop shortcut'),

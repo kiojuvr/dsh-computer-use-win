@@ -62,7 +62,7 @@ assert.deepEqual(listed,Object.values(OVERLAY_STRINGS).map(table=>table.indicato
 console.log('PASS the helper and the overlay modules carry no built-in Chinese text');
 
 // Languages: DSH and system tags map to a shipped dictionary, else English.
-for(const [tag,expected] of [['zh','zh'],['zh-CN','zh'],['zh-Hans-CN','zh'],['ZH_tw','zh'],['en','en'],['en-US','en'],['ru','ru'],['ru-RU','ru'],['RU-ru','ru'],['ja','en'],['',''+'en'],[undefined,'en']])
+for(const [tag,expected] of [['zh','zh'],['zh-CN','zh'],['zh-Hans-CN','zh'],['ZH_tw','zh'],['en','en'],['en-US','en'],['ru','ru'],['ru-RU','ru'],['RU-ru','ru'],['ja','ja'],['ja-JP','ja'],['',''+'en'],[undefined,'en']])
   assert.equal(overlayLocale(tag),expected,`locale ${tag}`);
 assert.ok(typeof systemLocale()==='string'&&systemLocale().length>=2);
 // The banner: an unchanged default follows the language; the user's own words stay.
