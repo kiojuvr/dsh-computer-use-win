@@ -67,9 +67,10 @@ for (const key of Object.keys(dictionaries.ja)) {
   // starPrefix is deliberately empty: "Star" is the link text itself.
   if (key !== 'starPrefix') assert.ok(value.trim().length > 0, `ja.${key} must not be empty`);
 }
-for (const key of ['nav', 'title', 'save', 'discard', 'stop', 'preview', 'record', 'browserTitle',
-  'indicatorTitle', 'toolsTitle', 'customTools', 'toolGroup_observe', 'tool_ocr', 'typeAction',
-  'searchObserved', 'seriesCount', 'escTitle']) {
+for (const key of ['nav', 'title', 'preview', 'record', 'browserTitle',
+  'toolsTitle', 'customTools', 'toolGroup_observe', 'tool_ocr', 'typeAction',
+  'searchObserved', 'seriesCount', 'escTitle', 'resetDefaults', 'learningMode',
+  'takeoverTitle', 'advancedTitle', 'updatesTitle', 'composerOn', 'extensionInstall']) {
   assert.notEqual(dictionaries.ja[key], dictionaries.en[key], `ja.${key} must be translated, not copied`);
 }
 assert.match(dictionaries.ja.nav, /^[^\x00-\x7F]+$/u, 'The Japanese tab label must not be English');

@@ -8,6 +8,7 @@ window.__ModuleLoader__.load({
     const allToolNames = __WCU_BUILD_allToolNames__;
     const toolGroups = __WCU_BUILD_toolGroups__;
     const liteToolNames = __WCU_BUILD_liteToolNames__;
+    const desktopOnlyToolNames = __WCU_BUILD_desktopOnlyToolNames__;
     const defaults = __WCU_BUILD_defaults__;
     const settingRules = __WCU_BUILD_settingRules__;
     const equal=(left,right)=>JSON.stringify(left)===JSON.stringify(right);
@@ -49,12 +50,12 @@ window.__ModuleLoader__.load({
       return parts.every(p=>SHORTCUT_MODS.includes(p))&&new Set(parts).size===parts.length&&SHORTCUT_KEY_RE.test(key);
     }
     const css=`
-      [data-wincu-settings]{--wcu-card:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2,Canvas));--wcu-card-stroke:var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l4,rgba(128,128,128,.34)));--wcu-sunken:var(--dsw-alias-bg-module-platform,color-mix(in srgb,var(--wcu-fg) 4%,var(--wcu-card)));--wcu-control:var(--dsw-alias-bg-layer-1,Canvas);--wcu-fg:var(--dsw-alias-label-primary,CanvasText);--wcu-muted:var(--dsw-alias-label-secondary,#61666b);--wcu-subtle:var(--dsw-alias-label-tertiary,#81858c);--wcu-line:var(--dsw-alias-border-l2,rgba(128,128,128,.2));--wcu-line-strong:var(--dsw-alias-border-l3,rgba(128,128,128,.3));--wcu-hover:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1));--wcu-accent:var(--dsw-alias-state-business-primary,#4176e6);--wcu-primary:var(--dsw-alias-button-primary-fill,#0f1115);--wcu-primary-fg:var(--dsw-alias-label-primary-foreground,#fff);--wcu-selected:var(--dsw-static-neutral-bluish-400,#adb2b8);--wcu-tip-bg:var(--dsw-alias-tooltip-bg,#2b2f36);--wcu-tip-fg:#fff;color:var(--wcu-fg);font:14px/1.55 var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Yu Gothic UI','Meiryo','Microsoft YaHei',sans-serif);max-width:720px;list-style:none;box-sizing:border-box;margin:0;padding:0 0 8px}
+      [data-wincu-settings]{--wcu-card:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2,Canvas));--wcu-card-stroke:var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l4,rgba(128,128,128,.34)));--wcu-sunken:var(--dsw-alias-bg-module-platform,color-mix(in srgb,var(--wcu-fg) 4%,var(--wcu-card)));--wcu-control:var(--dsw-alias-bg-layer-1,Canvas);--wcu-fg:var(--dsw-alias-label-primary,CanvasText);--wcu-muted:var(--dsw-alias-label-secondary,#61666b);--wcu-subtle:var(--dsw-alias-label-tertiary,#81858c);--wcu-line:var(--dsw-alias-border-l2,rgba(128,128,128,.2));--wcu-line-strong:var(--dsw-alias-border-l3,rgba(128,128,128,.3));--wcu-hover:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1));--wcu-accent:var(--dsw-alias-state-business-primary,#4176e6);--wcu-primary:var(--dsw-alias-button-primary-fill,#0f1115);--wcu-primary-fg:var(--dsw-alias-label-primary-foreground,#fff);--wcu-selected:var(--dsw-static-neutral-bluish-400,#adb2b8);--wcu-tip-bg:var(--dsw-alias-tooltip-bg,#2b2f36);--wcu-tip-fg:#fff;color:var(--wcu-fg);font:14px/1.55 var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Yu Gothic UI','Meiryo','Microsoft YaHei',sans-serif);max-width:560px;list-style:none;box-sizing:border-box;margin:0;padding:0 0 8px}
       [data-wincu-settings] *{box-sizing:border-box}
       [data-wincu-settings] h2{font-size:18px;line-height:1.4;font-weight:600;margin:0}
       [data-wincu-settings] h3{font-size:15px;line-height:22px;font-weight:600;margin:0}
       [data-wincu-settings] p{margin:4px 0 0;color:var(--wcu-muted);font-size:13px;line-height:1.55}
-      [data-wincu-settings] .wcu-header{padding:0 0 12px}
+      [data-wincu-settings] .wcu-header{padding:0 0 10px}
       [data-wincu-settings] .wcu-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
       [data-wincu-settings] .wcu-version{font-size:13px;font-weight:500;color:var(--wcu-muted);white-space:nowrap}
       [data-wincu-settings] .wcu-title-end{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -89,34 +90,25 @@ window.__ModuleLoader__.load({
       @keyframes wcu-indeterminate{from{left:-34%}to{left:100%}}
       @media (prefers-reduced-motion:reduce){[data-wincu-settings] .wcu-progress:not([data-determinate])>span{animation:none;width:100%;opacity:.45}}
       [data-wincu-settings] .wcu-update-progress-note{margin:8px 0 0;font-size:12px;line-height:1.5}
-      [data-wincu-settings] .wcu-link-button{padding:0;border:0;background:none;color:var(--dsw-alias-label-link,#71a7ff);font:inherit;cursor:pointer}
-      [data-wincu-settings] .wcu-link-button:hover{text-decoration:underline}
-      [data-wincu-settings] dialog.wcu-dialog.wcu-market-dialog{width:min(980px,calc(100vw - 32px));height:min(760px,calc(100vh - 48px));padding:0;display:flex;flex-direction:column;overflow:hidden}
-      [data-wincu-settings] dialog.wcu-dialog.wcu-market-dialog:not([open]){display:none}
-      [data-wincu-settings] .wcu-market-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:.5px solid var(--wcu-line)}
-      [data-wincu-settings] .wcu-market-body{flex:1;min-height:0;overflow:auto}
-      [data-wincu-settings] .wcu-header-actions{display:flex;gap:4px;align-items:center;margin-left:auto}
-      [data-wincu-settings] .wcu-header-actions[data-compact]{gap:0;padding:1px;border:.5px solid var(--wcu-line-strong);border-radius:8px;background:transparent}
-      [data-wincu-settings] .wcu-project-icon{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;height:28px;color:var(--wcu-muted);border-radius:6px;font-size:12px;text-decoration:none;white-space:nowrap}
+      [data-wincu-settings] .wcu-header-actions{display:flex;gap:0;align-items:center;margin-left:auto;padding:1px;border:.5px solid var(--wcu-line-strong);border-radius:8px;background:transparent}
+            [data-wincu-settings] .wcu-project-icon{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;height:28px;color:var(--wcu-muted);border-radius:6px;font-size:12px;text-decoration:none;white-space:nowrap}
       [data-wincu-settings] .wcu-project-icon svg{width:16px;height:16px}
-      [data-wincu-settings] .wcu-community{margin-top:10px!important;margin-bottom:4px!important}
       [data-wincu-settings] .wcu-header-actions .wcu-fold{min-width:32px;height:30px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--wcu-muted)}
-      [data-wincu-settings] .wcu-community .wcu-fold{float:right;margin-left:8px;border:0;background:transparent;height:24px;padding:0 4px;color:var(--wcu-muted)}
       [data-wincu-settings] .wcu-header>p{color:var(--wcu-subtle)}
-      [data-wincu-settings] .wcu-community{display:block;padding:9px 8px 9px 14px;margin:0 0 18px;border:.5px solid var(--wcu-card-stroke);border-radius:var(--dsw-radius-md,12px);background:var(--wcu-card)}
-      [data-wincu-settings] .wcu-community p{display:flow-root;min-width:0;margin:0;font-size:12.5px;line-height:1.95;color:var(--wcu-muted)}
-      [data-wincu-settings] .wcu-community a{display:inline-flex;align-items:center;gap:5px;vertical-align:baseline;white-space:nowrap;margin:0 3px;padding:1px 9px;border:.5px solid var(--wcu-line-strong);border-radius:999px;background:var(--wcu-control);color:var(--wcu-fg);font-size:12px;line-height:20px;font-weight:500;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+      [data-wincu-settings] .wcu-community{display:flex;align-items:flex-start;gap:2px;padding:6px 4px 6px 10px;margin:0 0 10px;border:.5px solid var(--wcu-card-stroke);border-radius:var(--dsw-radius-md,12px);background:var(--wcu-card)}
+      [data-wincu-settings] .wcu-community p{display:flow-root;flex:1 1 auto;min-width:0;margin:0;font-size:12px;line-height:2;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-community>.wcu-fold{display:inline-flex;align-items:center;height:24px;margin:0;padding:0 5px;white-space:nowrap}
+      [data-wincu-settings] .wcu-community .wcu-sentence{display:inline-block;max-width:100%}
+      [data-wincu-settings] .wcu-community a{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;white-space:nowrap;margin:0 1px;padding:1px 6px;border:.5px solid var(--wcu-line-strong);border-radius:999px;background:transparent;color:var(--wcu-fg);font-size:12px;line-height:20px;font-weight:500;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
       [data-wincu-settings] .wcu-community a:hover{background:var(--wcu-hover);border-color:var(--wcu-subtle)}
       [data-wincu-settings] .wcu-community a:focus-visible{outline:2px solid var(--wcu-accent);outline-offset:2px}
       [data-wincu-settings] .wcu-community svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-      [data-wincu-settings] .wcu-community a svg:last-child{width:11px;height:11px;opacity:.6}
       [data-wincu-settings] .wcu-community[data-compact]{align-items:center;gap:4px;padding:0;border:0;background:none;margin-bottom:14px}
       [data-wincu-settings] .wcu-community[data-compact] p{flex:none}
       [data-wincu-settings] .wcu-community[data-compact] a{margin-left:0}
       [data-wincu-settings] .wcu-fold{flex:none;gap:2px;height:26px;padding:0 8px 0 4px;border:0;border-radius:var(--dsw-radius-sm,8px);background:none;color:var(--wcu-subtle);font-size:12px}
       [data-wincu-settings] .wcu-fold:hover:enabled{background:var(--wcu-hover);color:var(--wcu-fg)}
-      [data-wincu-settings] .wcu-fold svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-      [data-wincu-settings] .wcu-fold[aria-expanded=false] svg{transform:rotate(180deg)}
+      [data-wincu-settings] .wcu-fold svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
       [data-wincu-settings] .wcu-tool-count[data-wincu-tool-count]{flex:none;font-size:12px;line-height:20px;color:var(--wcu-muted);padding:2px 10px;border-radius:999px;background:var(--wcu-sunken)}
       [data-wincu-settings] input[type=radio],[data-wincu-settings] input[type=checkbox]{accent-color:var(--wcu-accent);width:16px;height:16px;flex:none;margin:2px 0 0}
       [data-wincu-settings] summary{cursor:pointer;color:var(--wcu-fg);font-size:13px;font-weight:500;list-style:none;display:flex;align-items:center;gap:7px;padding:11px 0;width:fit-content}
@@ -138,7 +130,7 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-tool-item small{display:block;font-size:12px;color:var(--wcu-subtle);line-height:1.45}
       [data-wincu-settings] .wcu-tool-count{font-size:12px;color:var(--wcu-subtle);white-space:nowrap}
       [data-wincu-settings] .wcu-segment{display:inline-flex;width:fit-content;gap:2px;padding:2px;border-radius:10px;background:var(--wcu-control);border:.5px solid var(--wcu-line-strong)}
-      [data-wincu-settings] .wcu-segment label{position:relative;display:inline-flex;align-items:center;padding:4px 14px;border-radius:8px;font-size:13px;color:var(--wcu-muted);cursor:pointer;transition:background .15s,color .15s}
+      [data-wincu-settings] .wcu-segment label{position:relative;display:inline-flex;align-items:center;padding:4px 14px;border-radius:8px;font-size:13px;color:var(--wcu-muted);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
       [data-wincu-settings] .wcu-segment label:has(input:checked){background:color-mix(in srgb,var(--wcu-fg) 10%,var(--wcu-control));color:var(--wcu-fg)}
       [data-wincu-settings] .wcu-segment label:has(input:focus-visible){outline:2px solid var(--wcu-accent);outline-offset:1px}
       [data-wincu-settings] .wcu-segment label:has(input:disabled){opacity:.45;cursor:not-allowed}
@@ -147,7 +139,7 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-number{display:flex;gap:8px;align-items:center;color:var(--wcu-subtle);font-size:12px}
       [data-wincu-settings] .wcu-number input{width:100px}
       [data-wincu-settings] .wcu-key{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:26px;padding:0 8px;font:600 12px/1 'Segoe UI',sans-serif;color:var(--wcu-fg);border:.5px solid var(--wcu-line-strong);border-bottom-width:2px;border-radius:6px;background:var(--wcu-control)}
-      [data-wincu-settings] .wcu-shortcut-value[data-recording=true]{border-color:var(--wcu-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--wcu-accent) 22%,transparent)}
+      [data-wincu-settings] .wcu-shortcut-value[data-recording=true]{padding:2px;font-size:12px;line-height:1.3;white-space:pre-line;word-break:keep-all;border-color:var(--wcu-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--wcu-accent) 22%,transparent)}
       [data-wincu-settings] button{font:inherit;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border:.5px solid var(--wcu-line-strong);border-radius:var(--dsw-radius-md,12px);background:transparent;color:var(--wcu-fg);cursor:pointer;white-space:nowrap;transition:background .15s,opacity .15s}
       [data-wincu-settings] button:hover:enabled{background:var(--wcu-hover)}
       [data-wincu-settings] button.wcu-primary{background:var(--wcu-primary);border-color:transparent;color:var(--wcu-primary-fg)}
@@ -155,18 +147,63 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] button.wcu-small{height:28px;padding:0 10px;font-size:12px;border-radius:var(--dsw-radius-sm,8px)}
       [data-wincu-settings] button:disabled,[data-wincu-settings] input:disabled,[data-wincu-settings] fieldset:disabled{opacity:.4;cursor:not-allowed}
       [data-wincu-settings] .wcu-control:focus-visible,[data-wincu-settings] button:focus-visible,[data-wincu-settings] input:focus-visible,[data-wincu-settings] summary:focus-visible{outline:2px solid var(--wcu-accent);outline-offset:2px}
-      [data-wincu-settings] .wcu-footer{position:sticky;bottom:12px;z-index:1;display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:4px;padding:10px 10px 10px 16px;border:.5px solid var(--wcu-card-stroke);border-radius:var(--dsw-radius-lg,16px);background:var(--wcu-card);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-      [data-wincu-settings] .wcu-actions{display:flex;gap:8px}
-      [data-wincu-settings] .wcu-status{font-size:12px;color:var(--wcu-subtle)}
+      [data-wincu-settings] .wcu-reset-row{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:12px;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-reset-row button{height:26px;padding:0 8px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--wcu-subtle);font-size:12px;cursor:pointer}
+      [data-wincu-settings] .wcu-reset-row button:hover:enabled{background:var(--wcu-hover);color:var(--wcu-fg)}
+      [data-wincu-settings] .wcu-reset-row button:disabled{cursor:default;opacity:.55}
+      [data-wincu-settings] .wcu-reset-row button[data-wincu-reset-confirm]{border:.5px solid var(--wcu-line-strong);color:var(--wcu-fg)}
+      [data-wincu-settings] .wcu-toast{position:sticky;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:10px auto 0;padding:7px 14px;border:.5px solid var(--wcu-card-stroke);border-radius:999px;background:var(--wcu-card);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:12.5px;line-height:18px;color:var(--wcu-muted);cursor:default}
+      [data-wincu-settings] .wcu-toast[data-tone=error]{border-radius:var(--dsw-radius-md,12px)}
+      [data-wincu-settings] .wcu-item-main .wcu-caption{display:block}
+      [data-wincu-settings] :is(.wcu-stop-actions,.wcu-case-actions){display:flex;flex-wrap:wrap;gap:0 14px;font-size:12px;line-height:18px}
+      [data-wincu-settings] :is(.wcu-stop-actions,.wcu-case-actions) button{height:18px;padding:0;border:0;border-radius:0;background:none;color:var(--dsw-alias-label-link,#71a7ff);font-size:12px;line-height:18px}
+      [data-wincu-settings] :is(.wcu-stop-actions,.wcu-case-actions) button:hover:enabled{background:none;text-decoration:underline}
+      [data-wincu-settings] .wcu-ask{margin:0 0 10px;padding:0 0 10px;border-bottom:.5px solid var(--wcu-line)}
+      [data-wincu-settings] .wcu-ask>p{margin:2px 0 0}
+      [data-wincu-settings] .wcu-ask .wcu-address code{font:12.5px/1.6 var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif);padding:4px 8px}
+      [data-wincu-settings] .wcu-vision-tools{margin:8px 0 0 76px}
+      [data-wincu-settings] select[id$="-learningFrequency"]:disabled{opacity:.4;cursor:not-allowed}
+      [data-wincu-settings] .wcu-item:has(select[id$="-learningFrequency"]:disabled) .wcu-art{opacity:.55}
+      [data-wincu-settings] .wcu-learned{margin:6px 0 0 76px;font-size:12px;line-height:18px;color:var(--wcu-subtle)}
+      [data-wincu-settings] .wcu-learned-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+      [data-wincu-settings] :is(.wcu-learned-line,.wcu-notes li) button{height:18px;padding:0;border:0;border-radius:0;background:none;color:var(--dsw-alias-label-link,#71a7ff);font-size:12px;line-height:18px}
+      [data-wincu-settings] :is(.wcu-learned-line,.wcu-notes li) button:hover:enabled{background:none;text-decoration:underline}
+      [data-wincu-settings] .wcu-learned .wcu-hint{margin:2px 0 0}
+      [data-wincu-settings] .wcu-notes{margin:6px 0 0;padding:4px 10px 8px;border:.5px solid var(--wcu-line-strong);border-radius:var(--dsw-radius-sm,8px)}
+      [data-wincu-settings] .wcu-notes-head{display:flex;align-items:center;justify-content:space-between;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-notes h4{margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-notes ul{list-style:none;margin:0;padding:0}
+      [data-wincu-settings] .wcu-notes li{display:flex;align-items:baseline;gap:10px;padding:2px 0;font-size:12.5px;line-height:18px;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-notes li>span{flex:1;min-width:0}
+      [data-wincu-settings] .wcu-notes li small{display:block;font-size:11.5px;color:var(--wcu-subtle)}
+      [data-wincu-settings] .wcu-notes li[data-off]>span{opacity:.6}
+      [data-wincu-settings] .wcu-field .wcu-path{flex:1;width:auto;min-width:200px}
+      [data-wincu-settings] .wcu-check{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.7;color:var(--wcu-muted)}
+      [data-wincu-settings] .wcu-check li{display:flex;align-items:baseline;gap:7px}
+      [data-wincu-settings] .wcu-check li:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--wcu-subtle);transform:translateY(-1px)}
+      [data-wincu-settings] .wcu-check li[data-check=success]:before{background:var(--dsw-alias-state-success-primary,#2f9e5b)}
+      [data-wincu-settings] .wcu-check li[data-check=warning]:before{background:var(--dsw-alias-state-warning-primary,#b26a00)}
+      [data-wincu-settings] .wcu-check li[data-check=error]{color:var(--wcu-fg)}
+      [data-wincu-settings] .wcu-check li[data-check=error]:before{background:var(--dsw-alias-state-error-primary,#d93f3f)}
+      [data-wincu-settings] .wcu-notice a,[data-wincu-settings] .wcu-detail a{color:var(--dsw-alias-label-link,#71a7ff)}
       [data-wincu-settings] [data-tone=error]{color:var(--dsw-alias-state-error-primary,#d93f3f)}
       [data-wincu-settings] [data-tone=success]{color:var(--dsw-alias-state-success-primary,#2f9e5b)}
-      [data-wincu-settings] .wcu-section{border:.5px solid var(--wcu-card-stroke);border-radius:var(--dsw-radius-xl,20px);background:var(--wcu-card);padding:8px 14px 12px;margin-bottom:10px}
-      [data-wincu-settings] .wcu-section-head{display:flex;align-items:center;gap:4px;min-height:34px;margin-bottom:6px}
+      [data-wincu-settings] .wcu-section{border:.5px solid var(--wcu-card-stroke);border-radius:var(--dsw-radius-xl,20px);background:var(--wcu-card);padding:10px 16px 14px;margin-bottom:12px}
+      [data-wincu-settings] .wcu-section-head{display:flex;align-items:center;gap:4px;min-height:30px;margin-bottom:8px}
       [data-wincu-settings] .wcu-end{margin-left:auto}
       [data-wincu-settings] .wcu-section-head>.wcu-end{display:flex;align-items:center;gap:8px}
-      [data-wincu-settings] .wcu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 16px}
+      [data-wincu-settings] .wcu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(220px,calc(50% - 10px)),1fr));gap:12px 20px}
       [data-wincu-settings] .wcu-item{display:flex;align-items:center;gap:12px;min-width:0}
-      [data-wincu-settings] .wcu-item-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      [data-wincu-settings] .wcu-item-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+      [data-wincu-settings] .wcu-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;align-self:stretch}
+      [data-wincu-settings] .wcu-item-head>.wcu-item-title{min-width:0}
+      [data-wincu-settings] .wcu-item-head>input[role=switch]{margin-top:1px}
+      [data-wincu-settings] .wcu-grid>.wcu-item:has(>.wcu-item-main>:nth-child(2)),[data-wincu-settings] .wcu-grid>.wcu-item:nth-child(odd):has(+.wcu-item>.wcu-item-main>:nth-child(2)),[data-wincu-settings] .wcu-grid>.wcu-item:nth-child(odd):has(>.wcu-item-main>:nth-child(2))+.wcu-item{align-items:flex-start}
+      [data-wincu-settings] .wcu-item-head:has(>select){align-items:center;flex-wrap:wrap;row-gap:4px}
+      [data-wincu-settings] .wcu-item-head>select.wcu-control{flex:none;min-width:76px;min-height:26px;height:26px;padding:0 6px;font-size:12px}
+      [data-wincu-settings] .wcu-item-main>.wcu-segment+.wcu-hint{margin-top:4px}
+      [data-wincu-settings] .wcu-item-main>details{align-self:stretch}
+      [data-wincu-settings] .wcu-tag{display:inline-block;margin-right:6px;padding:0 5px;border:.5px solid var(--wcu-line-strong);border-radius:4px;font-size:11px;line-height:16px;color:var(--wcu-muted);vertical-align:1px}
       [data-wincu-settings] .wcu-item-title{display:block;font-size:14px;line-height:22px;color:var(--wcu-fg)}
       [data-wincu-settings] label.wcu-item-title{cursor:pointer}
       [data-wincu-settings] .wcu-nowrap{white-space:nowrap}
@@ -174,7 +211,7 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-caption{font-size:12px;line-height:18px;color:var(--wcu-subtle)}
       [data-wincu-settings] .wcu-hint{margin:6px 0 10px;font-size:12px;color:var(--wcu-subtle)}
       [data-wincu-settings] .wcu-item-main .wcu-hint{margin:0}
-      [data-wincu-settings] .wcu-art{flex:none;display:flex;align-items:center;justify-content:center;width:96px;height:60px;border-radius:var(--dsw-radius-md,12px);background:var(--wcu-sunken);border:.5px solid var(--wcu-line);overflow:hidden;transition:border-color .15s,opacity .15s;--wcu-desk:color-mix(in srgb,var(--wcu-accent) 13%,var(--wcu-control));--wcu-bar:color-mix(in srgb,var(--wcu-fg) 7%,var(--wcu-control));--wcu-ink:color-mix(in srgb,var(--wcu-fg) 16%,transparent);--wcu-ink-strong:color-mix(in srgb,var(--wcu-fg) 34%,transparent)}
+      [data-wincu-settings] .wcu-art{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:40px;border-radius:var(--dsw-radius-sm,8px);background:var(--wcu-sunken);border:.5px solid var(--wcu-line);overflow:hidden;transition:border-color .15s,opacity .15s;--wcu-desk:color-mix(in srgb,var(--wcu-accent) 13%,var(--wcu-control));--wcu-bar:color-mix(in srgb,var(--wcu-fg) 7%,var(--wcu-control));--wcu-ink:color-mix(in srgb,var(--wcu-fg) 16%,transparent);--wcu-ink-strong:color-mix(in srgb,var(--wcu-fg) 34%,transparent)}
       [data-wincu-settings] .wcu-art>svg{display:block;width:100%;height:100%}
       [data-wincu-settings] label.wcu-art{cursor:pointer}
       [data-wincu-settings] label.wcu-art:hover{border-color:var(--wcu-line-strong)}
@@ -189,6 +226,7 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-art .a-acc{fill:var(--wcu-accent)}
       [data-wincu-settings] .wcu-art .a-edge{stroke:var(--wcu-accent);stroke-width:1.2}
       [data-wincu-settings] .wcu-art .a-caret{fill:none;stroke:var(--wcu-accent);stroke-width:1}
+      [data-wincu-settings] .wcu-art .a-caret-off{fill:none;stroke:var(--wcu-ink-strong);stroke-width:1}
       [data-wincu-settings] .wcu-art .a-glow{fill:none;stroke:var(--wcu-accent);stroke-width:1.3}
       [data-wincu-settings] .wcu-art .a-soft{stroke-width:4;stroke-opacity:.22}
       [data-wincu-settings] .wcu-art .a-pill{fill:#23262d;stroke:rgba(255,255,255,.24);stroke-width:.6}
@@ -206,15 +244,24 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-art .a-spot1{stop-color:var(--wcu-accent);stop-opacity:0}
       [data-wincu-settings] .wcu-art .a-tag{fill:#fff;font:700 7px/1 'Segoe UI',sans-serif}
       [data-wincu-settings] .wcu-art .a-cap{fill:var(--wcu-fg);font:600 12px/1 'Segoe UI',sans-serif}
+      [data-wincu-settings] .wcu-item:has(.wcu-presets){align-items:flex-start}
       [data-wincu-settings] .wcu-item:has(.wcu-presets)>.wcu-item-main{flex:1}
-      [data-wincu-settings] .wcu-segment.wcu-presets{display:flex;width:auto;align-self:stretch}
-      [data-wincu-settings] .wcu-presets>label{flex:1;justify-content:center}
-      [data-wincu-settings] .wcu-desktops>label{flex:1 1 auto;padding:4px 8px;text-align:center}
+      [data-wincu-settings] .wcu-segment.wcu-presets{display:inline-flex;max-width:100%}
+      [data-wincu-settings] .wcu-presets>label{justify-content:center;padding:4px 16px;white-space:nowrap}
+      [data-wincu-settings] .wcu-vm-backends{flex-wrap:wrap;max-width:100%}
+      [data-wincu-settings] .wcu-vm-caps{font-size:12px;color:var(--wcu-subtle);margin:0 0 8px}
       [data-wincu-settings] [data-tone=warning]{color:var(--dsw-alias-state-warning-primary,#b26a00)}
       [data-wincu-settings] .wcu-notice li[data-tone]{font-weight:600}
       [data-wincu-settings] .wcu-notice li>.wcu-control{display:block;max-width:320px;margin:4px 0 2px}
       [data-wincu-settings] .wcu-hyperv-action{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:4px 0 2px}
-      [data-wincu-settings] .wcu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;padding:0 0 6px}
+      [data-wincu-settings] .wcu-fields{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);align-items:center;gap:8px 12px;padding:2px 0 8px}
+      [data-wincu-settings][data-narrow] .wcu-fields{grid-template-columns:max-content minmax(0,1fr)}
+      [data-wincu-settings] .wcu-fields>.wcu-field{display:contents}
+      [data-wincu-settings] .wcu-fields>.wcu-field:nth-child(even)>:first-child{padding-left:16px}
+      [data-wincu-settings][data-narrow] .wcu-fields>.wcu-field:nth-child(even)>:first-child{padding-left:0}
+      [data-wincu-settings] .wcu-fields>.wcu-field>:last-child{justify-self:start;max-width:100%}
+      [data-wincu-settings] .wcu-fields :is(.wcu-text,select.wcu-control){min-width:0;width:min(190px,100%)}
+      [data-wincu-settings] .wcu-fields .wcu-number input{width:76px}
       [data-wincu-settings] .wcu-field{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:36px;font-size:13px;color:var(--wcu-muted)}
       [data-wincu-settings] .wcu-field>.wcu-item-title{font-size:13px;line-height:22px;color:var(--wcu-muted)}
       [data-wincu-settings] .wcu-info{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;color:var(--wcu-subtle);cursor:help;outline:none}
@@ -233,7 +280,7 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] input[role=switch]:checked{background:var(--wcu-accent)}
       [data-wincu-settings] input[role=switch]:checked:after{transform:translateX(16px)}
       [data-wincu-settings] .wcu-field .wcu-text{width:min(190px,100%)}
-      [data-wincu-settings] .wcu-detail>summary{padding:10px 0 8px}
+      [data-wincu-settings] .wcu-detail>summary{padding:6px 0 2px}
       [data-wincu-settings] .wcu-detail>.wcu-notice{margin-top:2px}
       [data-wincu-settings] .wcu-tool-detail{margin:12px 0 0;border:.5px solid var(--wcu-line-strong);border-radius:var(--dsw-radius-md,12px);padding:0 14px}
       [data-wincu-settings] .wcu-shortcut-value{flex-wrap:wrap;align-content:center;gap:2px;padding:4px;font-size:12px;line-height:1.4;color:var(--wcu-muted);text-align:center}
@@ -241,17 +288,19 @@ window.__ModuleLoader__.load({
       [data-wincu-settings] .wcu-shortcut-value small{font-size:11px;color:var(--wcu-subtle)}
       [data-wincu-settings] .wcu-plus{font-size:9px;color:var(--wcu-subtle)}
       [data-wincu-settings] .wcu-shortcut-value:is([data-keys='3'],[data-keys='4']) .wcu-key{min-width:18px;padding:0 3px;font-size:9.5px}
-      [data-wincu-settings] .wcu-shortcut-value[data-recording=true] small{flex-basis:100%}
       [data-wincu-settings] select.wcu-control{width:auto;min-width:132px;min-height:30px;padding:4px 8px;cursor:pointer}
       [data-wincu-settings] .wcu-notice{margin:12px 0 2px;padding:10px 14px 4px;border-radius:var(--dsw-radius-md,12px);background:var(--wcu-sunken);border:.5px solid var(--wcu-line);font-size:12.5px;line-height:1.6;color:var(--wcu-muted)}
       [data-wincu-settings] .wcu-notice strong{display:block;margin:0 0 2px;font-size:13px;font-weight:600;color:var(--wcu-fg)}
       [data-wincu-settings] .wcu-notice ol,[data-wincu-settings] .wcu-notice ul{margin:0 0 8px;padding-left:20px}
       [data-wincu-settings] .wcu-notice li{margin:2px 0}
       [data-wincu-settings] .wcu-notice p{margin:0 0 8px}
+      [data-wincu-settings] .wcu-guide-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+      [data-wincu-settings] .wcu-guide-head>strong{flex:1;margin:0}
+      [data-wincu-settings] .wcu-guide-head>.wcu-segment label{padding:2px 10px;font-size:12px}
       [data-wincu-settings] .wcu-address{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0}
       [data-wincu-settings] .wcu-address code{font:12px/1.5 Consolas,'Cascadia Mono',monospace;color:var(--wcu-fg);background:var(--wcu-control);border:.5px solid var(--wcu-line-strong);border-radius:6px;padding:1px 6px;user-select:all;overflow-wrap:anywhere}
       [data-wincu-settings] .wcu-address button.wcu-small{height:24px;padding:0 8px;border-radius:6px}
-      @media(max-width:640px){[data-wincu-settings] .wcu-tool-grid{grid-template-columns:1fr}[data-wincu-settings] .wcu-section{padding:8px 14px 12px}[data-wincu-settings] .wcu-footer{flex-wrap:wrap}}
+      @media(max-width:640px){[data-wincu-settings] .wcu-tool-grid{grid-template-columns:1fr}[data-wincu-settings] .wcu-section{padding:8px 14px 12px}[data-wincu-settings] .wcu-vision-tools{margin-left:0}}
     `;
 
 
@@ -302,35 +351,50 @@ window.__ModuleLoader__.load({
     }
     // Where the DSH browser keeps its profiles (kept-edge, kept-chrome), in the
     // form File Explorer's address bar accepts.
-    const KEPT_FOLDER='%LOCALAPPDATA%\\dsh-computer-use-win\\agent-browser';
     // Hyper-V Administrators by its SID, so the line works in every Windows language.
     const HYPERV_GROUP_COMMAND='Add-LocalGroupMember -SID S-1-5-32-578 -Member (whoami)';
     const WINRM_GUEST_COMMAND='Enable-PSRemoting -Force -SkipNetworkProfileCheck';
     // A connection result names the setup step that fixes it: [message, step].
     const HYPERV_ISSUES={WCU_HYPERV_UNAVAILABLE:['hypervErrUnavailable',1],WCU_HYPERV_PERMISSION:['hypervErrPermission',2],WCU_HYPERV_VM_UNAVAILABLE:['hypervErrVmState',3],WCU_HYPERV_NODE_REQUIRED:['hypervMissingNode',3],
       WCU_HYPERV_DESKTOP_REQUIRED:['hypervMissingDesktop',4],WCU_HYPERV_VM_UNKNOWN:['hypervErrVmUnknown',5],WCU_HYPERV_VM_REQUIRED:['hypervVmRequired',5],WCU_HYPERV_SIGNIN_FAILED:['hypervErrSignIn',6]};
-    const WINRM_ISSUES={WCU_REMOTE_UNREACHABLE:['winrmErrUnreachable',1],WCU_HYPERV_NODE_REQUIRED:['hypervMissingNodeRemote',2],WCU_HYPERV_DESKTOP_REQUIRED:['hypervMissingDesktopRemote',2],
+    const WINRM_ISSUES={WCU_REMOTE_UNREACHABLE:['winrmErrUnreachable',1],WCU_REMOTE_UNAVAILABLE:['winrmErrUnreachable',1],WCU_HYPERV_NODE_REQUIRED:['hypervMissingNodeRemote',2],WCU_HYPERV_DESKTOP_REQUIRED:['hypervMissingDesktopRemote',2],
       WCU_REMOTE_HOST_REQUIRED:['winrmHostRequired',3],WCU_REMOTE_TRUST:['winrmErrTrust',4],WCU_REMOTE_CLIENT:['winrmErrClient',4],
       WCU_REMOTE_SIGNIN_FAILED:['winrmErrSignIn',5],WCU_REMOTE_ACCESS_DENIED:['winrmErrAccessDenied',5]};
+    const VBOX_ISSUES={WCU_VBOX_SERVICE_BUSY:['vboxServiceBusy'],WCU_VBOX_VM_REQUIRED:['vboxChoose'],WCU_VBOX_ADDITIONS:['vboxAdditions'],WCU_VBOX_NOT_RUNNING:['vboxNotRunning'],WCU_VBOX_SIGNIN:['vboxSignIn'],WCU_HYPERV_DESKTOP_REQUIRED:['vboxDesktop'],WCU_HYPERV_NODE_REQUIRED:['vboxNode'],WCU_VBOX_VERSION:['vboxMissing'],WCU_VBOX_UNAVAILABLE:['vboxMissing']};
+    const WSB_ISSUES={WCU_WSB_HOME_EDITION:['wsbErrHomeEdition',1],WCU_WSB_UNAVAILABLE:['wsbErrUnavailable',1],WCU_WSB_PLATFORM:['wsbErrUnavailable',1],WCU_WSB_NODE_REQUIRED:['wsbErrNodeRequired',2],WCU_WSB_ALREADY_RUNNING:['wsbErrAlreadyRunning',3]};
+    const VM_CAPABILITIES={
+      virtualbox:['vmCapIsolated','vmCapNeedsSignIn','vmCapGuestNode'],
+      hyperv:['vmCapIsolated','vmCapNeedsSignIn','vmCapGuestNode'],
+      wsb:['vmCapIsolated','vmCapNoCredentials','vmCapEphemeral','vmCapSingleInstance','vmCapHostNode'],
+      winrm:['vmCapIsolated','vmCapNeedsSignIn','vmCapGuestNode','vmCapNetwork']
+    };
+    const capabilityKeysFor=(backend,caps)=>{
+      if(!caps)return VM_CAPABILITIES[backend]||[];
+      const keys=[];
+      if(caps.isolatedDesktop)keys.push('vmCapIsolated');
+      if(caps.needsSignedInDesktop)keys.push('vmCapNeedsSignIn');
+      else if(backend==='wsb')keys.push('vmCapNoCredentials');
+      if(caps.ephemeral)keys.push('vmCapEphemeral');
+      if(backend==='wsb')keys.push('vmCapSingleInstance');
+      if(caps.requiresHostNode)keys.push('vmCapHostNode');
+      else if(caps.guestNodeMajor)keys.push('vmCapGuestNode');
+      if(caps.network)keys.push('vmCapNetwork');
+      return keys.length?keys:(VM_CAPABILITIES[backend]||[]);
+    };
     function isValidRemoteHost(text){
       const s=String(text||'').trim();
       if(!s||s.startsWith('-')||/[\u0000-\u001f\s]/.test(s))return false;
       let h,p;const b=s.match(/^\[([0-9A-Fa-f:]+)\](?::(\d+))?$/);
-      if(b){h=b[1];p=b[2];if(!h.includes(':'))return false;}
+      if(b){h=b[1];p=b[2];try{const u=new URL('http://['+h+']');if(!u.hostname.startsWith('[')||!u.hostname.endsWith(']'))return false;}catch{return false;}}
       else{const m=s.match(/^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?::(\d+))?$/);if(!m)return false;h=m[1];p=m[2];}
       if(p!==undefined){const n=Number(p);if(!Number.isInteger(n)||n<1||n>65535)return false;}
       return true;
     }
-    function trustedHostValue(text,fallback){
-      const s=String(text||'').trim();
-      if(!s)return fallback;
-      const b=s.match(/^\[([0-9A-Fa-f:]+)\](?::\d+)?$/);
-      if(b)return b[1];
-      return s.replace(/:\d+$/,'')||fallback;
-    }
     // Work modes: [value, label, one-line hint]. Saved choices from before 0.6.3
     // (the current or the background desktop) read as Low disruption.
     const DESKTOP_OPTIONS=[['quiet','modeQuiet','modeQuietHint'],['fast','modeFast','modeFastHint'],['hyperv','modeVm','modeVmHint']];
+    // The per-chat switch (#116): hidden, or shown with new chats on or off.
+    const CHAT_CHOICES=[['hidden','chatHidden'],['on','chatStartsOn'],['off','chatStartsOff']];
     const LEGACY_DESKTOP_TARGETS={current:'quiet',background:'quiet'};
     // Copies a folder path to paste into File Explorer. Without clipboard
     // access the path is left selected.
@@ -345,6 +409,107 @@ window.__ModuleLoader__.load({
         setDone(ok);
       };
       return h('button',{type:'button',className:'wcu-small',onClick:copy},t(done?'copied':'copy'));
+    }
+    // A link that copies a sentence to send to DSH (the test-case example);
+    // hovering shows the sentence. Without clipboard access it copies through
+    // a hidden text box.
+    function CopyLink({text,label,t,...props}){
+      const [done,setDone]=React.useState(false);
+      React.useEffect(()=>{if(!done)return;const timer=setTimeout(()=>setDone(false),1500);return ()=>clearTimeout(timer);},[done]);
+      const copy=async()=>{
+        let ok=true;
+        try{await navigator.clipboard.writeText(text);}
+        catch{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();ok=document.execCommand('copy');area.remove();}
+        setDone(ok);
+      };
+      return h('button',{type:'button',title:text,onClick:copy,...props},t(done?'copied':label));
+    }
+    // A long setup can be handed to DSH: one sentence to send in a new chat,
+    // shown above the manual steps with a copy button.
+    function AskDsh({t,prompt,kind}){
+      return h('div',{className:'wcu-ask','data-wincu-ask-dsh':kind},
+        h('strong',null,t('askDshTitle')),h('p',null,t('askDshIntro')),
+        h('div',{className:'wcu-address'},h('code',{style:{whiteSpace:'pre-wrap'}},prompt),h(CopyButton,{text:prompt,t})));
+    }
+    // Check environment for local icon recognition (mcp/vision-check.mjs).
+    const VISION_CHECK_ROUTE='/dsh-computer-use-win/api/vision-check';
+    // Check beside a custom browser path (mcp/browser-check.mjs), and the page
+    // on finding the browser and fixing its startup (#109).
+    const BROWSER_CHECK_ROUTE='/dsh-computer-use-win/api/browser-check';
+    const BROWSER_SETUP_URL='https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/browser-setup.md';
+    // #112: the browser extension's state and its per-user setup
+    // (mcp/browser-extension-install.mjs). Browsers have no link or command
+    // line that opens their extensions page, so the guide shows the address.
+    const BROWSER_EXTENSION_ROUTE='/dsh-computer-use-win/api/browser-extension';
+    const EXTENSION_BROWSERS={edge:'Edge',chrome:'Chrome',brave:'Brave',chromium:'Chromium'};
+    // Copyable PowerShell steps. When Hugging Face cannot be reached, the last
+    // part prepares the models through a mirror into the folder the plugin
+    // uses by itself; the worker checks each file's SHA-256 before loading it.
+    // Opening the guide asks the plugin where its worker script is.
+    function VisionSetup({t}){
+      const [worker,setWorker]=React.useState(null);
+      const command=text=>h('div',{className:'wcu-address'},h('code',{style:{whiteSpace:'pre-wrap'}},text),h(CopyButton,{text,t}));
+      const opened=event=>{
+        if(!event.currentTarget.open||worker!==null)return;
+        setWorker('');
+        requestJson(VISION_CHECK_ROUTE,{headers:{'x-wcu-request':'1'},timeoutMs:10000}).then(({ok,data})=>{if(ok&&typeof data?.worker==='string')setWorker(data.worker);}).catch(()=>{});
+      };
+      const script=worker||t('visionWorkerPlaceholder');
+      return h('details',{className:'wcu-detail','data-wincu-vision-guide':true,onToggle:opened},
+        h('summary',null,t('visionSetup')),
+        h('div',{className:'wcu-notice'},h(AskDsh,{t,kind:'vision',prompt:fill(t('askDshVision'),{worker:script})}),h('strong',null,t('visionManual')),h('ol',null,
+          h('li',null,t('visionEnvironment'),' ',h('a',{href:'https://www.python.org/downloads/windows/',target:'_blank',rel:'noopener noreferrer'},t('visionGetPython')),command('python --version')),
+          h('li',null,t('visionCreateEnv'),command('python -m venv "$env:LOCALAPPDATA\\dsh-vision"\n$visionPython = "$env:LOCALAPPDATA\\dsh-vision\\Scripts\\python.exe"'),t('visionExistingEnv'),command('$visionPython = python -c "import sys; print(sys.executable)"')),
+          h('li',null,t('visionInstall'),command('& $visionPython -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu'),command('& $visionPython -m pip install "transformers==4.46.3" "huggingface-hub>=0.26,<1" pillow numpy timm einops safetensors')),
+          h('li',null,t('visionPath'),command('& $visionPython -c "import sys; print(sys.executable)"')),
+          h('li',null,t('visionTry'),command(t('visionTryPrompt')),t('visionStatus'))),
+          h('strong',null,t('visionMirrorTitle')),
+          h('p',{'data-wincu-vision-mirror':true},t('visionMirror')),
+          command('$env:HF_ENDPOINT = "https://hf-mirror.com"\n& $visionPython "'+script+'" --prepare "$env:LOCALAPPDATA\\dsh-vision\\models"'),
+          h('a',{href:'https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/mcp-tools.md#local-visual-controls',target:'_blank',rel:'noopener noreferrer'},t('visionOffline'))));
+    }
+    // Self-learning (自我学习): how many notes DSH keeps, a list to check,
+    // switch back on and delete them, and in automatic mode a review on request.
+    const EXPERIENCE_ROUTE='/dsh-computer-use-win/api/experience';
+    function Learned({t,mode}){
+      const [data,setData]=React.useState(null);
+      const [open,setOpen]=React.useState(false);
+      const [message,setMessage]=React.useState('');
+      const [busy,setBusy]=React.useState(false);
+      // An older plugin half without the route answers 404: the line stays away.
+      const load=React.useCallback(()=>requestJson(EXPERIENCE_ROUTE,{headers:{'x-wcu-request':'1'},timeoutMs:10000}).then(({ok,data})=>setData(ok&&data?.ok?data:null)).catch(()=>setData(null)),[]);
+      React.useEffect(()=>{void load();},[load,mode]);
+      React.useEffect(()=>{if(!data?.reviewing)return undefined;const timer=setInterval(()=>{void load();},3000);return ()=>clearInterval(timer);},[data?.reviewing,load]);
+      if(!data)return null;
+      const apps=data.apps??[],total=data.notes??0;
+      if(mode==='off'&&!total)return null;
+      const post=async body=>{
+        setBusy(true);
+        try{const {ok,data:result}=await requestJson(EXPERIENCE_ROUTE,{method:'POST',body,headers:{'x-wcu-request':'1'},timeoutMs:15000});await load();return ok?result:null;}
+        catch{return null;}finally{setBusy(false);}
+      };
+      const review=async()=>{
+        const result=await post({op:'review'});
+        setMessage(!result?'learnedReviewFailed':result.started?'':result.reason==='nextTurn'?'learnedReviewNext':'learnedReviewNothing');
+      };
+      const last=data.lastResult;
+      const status=data.reviewing?t('learnedReviewing'):message?t(message):last?.error&&mode==='auto'?t('learnedReviewFailed'):last?.at&&mode==='auto'?fill(t('learnedReviewDone'),{runs:last.runs,added:last.added}):'';
+      return h('div',{className:'wcu-learned','data-wincu-learned':true},
+        h('div',{className:'wcu-learned-line'},
+          h('span',{'data-wincu-learned-count':total},total?fill(t('learnedCount'),{notes:total,apps:apps.length}):t(mode==='auto'?'learnedNoneAuto':'learnedNone')),
+          total>0&&!open&&h('button',{type:'button','data-wincu-learned-view':true,onClick:()=>setOpen(true)},t('learnedView')),
+          mode==='auto'&&h('button',{type:'button','data-wincu-learned-review':true,disabled:busy||data.reviewing||!data.pending,title:data.pending?fill(t('learnedPending'),{count:data.pending}):t('learnedReviewNothing'),onClick:()=>{void review();}},t('learnedReview')),
+          status&&h('span',{role:'status','data-wincu-learned-status':true},status)),
+        mode==='off'&&total>0&&h('p',{className:'wcu-hint','data-wincu-learned-off':true},t('learnedOffNote')),
+        open&&total>0&&h('div',{className:'wcu-notes','data-wincu-notes':true},
+          h('div',{className:'wcu-notes-head'},h('strong',null,t('learnedTitle')),
+            h('button',{type:'button',className:'wcu-fold','data-wincu-notes-fold':true,onClick:()=>setOpen(false)},t('compactNote'))),
+          ...apps.map(app=>h('section',{key:app.key},h('h4',null,app.label),
+            h('ul',null,...app.notes.map(note=>h('li',{key:note.id,'data-off':note.off?true:undefined,'data-wincu-note':note.id},
+              h('span',null,note.kind==='avoid'&&h('span',{className:'wcu-tag'},t('noteAvoid')),note.text,
+                h('small',null,[t(note.source==='auto'?'noteAuto':'noteUser'),note.shown?fill(t('noteStats'),{shown:note.shown,wins:note.wins}):'',note.off?t('noteOff'):''].filter(Boolean).join(' · '))),
+              note.off&&h('button',{type:'button',disabled:busy,'data-wincu-note-on':note.id,onClick:()=>{void post({op:'switch',key:app.key,id:note.id,off:false});}},t('noteEnable')),
+              h('button',{type:'button',disabled:busy,'data-wincu-note-delete':note.id,onClick:()=>{void post({op:'delete',key:app.key,id:note.id});}},t('noteDelete')))))))));
     }
     // Each setting has a small picture of what it changes. The pictures use the
     // page's theme tokens through the a-* classes in css.
@@ -386,8 +551,8 @@ window.__ModuleLoader__.load({
       // hidden desktop beside them (dashed). Foreground: DSH's pointer in the
       // window in front of another, under the "hands off" banner. Virtual
       // machine: DSH's pointer inside a Hyper-V window, yours outside.
-      desktop:target=>drawing(...monitor(),...(target==='hyperv'
-        ?[box('a-win',16,9,66,38,3),h('path',{className:'a-bar',d:'M16 12a3 3 0 0 1 3-3h60a3 3 0 0 1 3 3v3H16z'}),box('a-desk',20,19,58,24,2),h('text',{className:'a-cap',x:39,y:35.5,textAnchor:'middle'},'VM'),dshArrow(57,25),box('a-frame',16,9,66,38,3),arrow(87,27)]
+      desktop:(target,vmBackend)=>drawing(...monitor(),...(target==='hyperv'
+        ?[box('a-win',16,9,66,38,3),h('path',{className:'a-bar',d:'M16 12a3 3 0 0 1 3-3h60a3 3 0 0 1 3 3v3H16z'}),box('a-desk',20,19,58,24,2),h('text',{className:'a-cap',x:39,y:35.5,textAnchor:'middle'},vmBackend==='wsb'?'WSB':'VM'),dshArrow(57,25),box('a-frame',16,9,66,38,3),arrow(87,27)]
         :target==='fast'
           ?[...banner(7.5),box('a-win',60,22,33,21,2.5),box('a-frame',60,22,33,21,2.5),box('a-win',16,20,56,27,2.5),h('path',{className:'a-bar',d:'M16 22.5a2.5 2.5 0 0 1 2.5-2.5h51a2.5 2.5 0 0 1 2.5 2.5V25H16z'}),box('a-ink',21,30,28,2.2,1.1),box('a-ink',21,35,20,2.2,1.1),box('a-frame',16,20,56,27,2.5),dshArrow(48,31)]
           :[box('a-win',15,12,40,27,2.5),box('a-ink',19,19,24,2.2,1.1),box('a-ink',19,24,17,2.2,1.1),box('a-frame',15,12,40,27,2.5),arrow(38,26),box('a-ghost',60,9,37,32,2.5),dshArrow(75,20)])),
@@ -395,18 +560,68 @@ window.__ModuleLoader__.load({
       tools:(loaded,allowed)=>drawing(...toolGroups.flatMap(([,entries],row)=>entries.map(([name],col)=>box(loaded.has(name)?'a-acc':allowed.has(name)?'a-open':'a-ink',15.5+col*12,12.5+row*12,9,9,2.2)))),
       esc:()=>drawing(box('a-ink2',33,19,46,34,7),box('a-win',33,16,46,34,7),box('a-frame',33,16,46,34,7),h('text',{className:'a-cap',x:56,y:37.2,textAnchor:'middle'},'Esc')),
       progress:on=>drawing(...monitor(),box('a-win',16,13,34,24,2.5),box('a-ink',20,20,22,2.2,1.1),box('a-ink',20,25,16,2.2,1.1),box('a-frame',16,13,34,24,2.5),...(on?[box('a-pill',54,10,43,29,3.5),h('circle',{className:'a-dot',cx:59.5,cy:15.5,r:1.7}),box('a-text',63.5,14.6,22,1.8,.9),box('a-text',58,21,33,1.8,.9),box('a-text',58,26.5,27,1.8,.9),box('a-text',58,32,19,1.8,.9)]:[box('a-ghost',54,10,43,29,3.5)])),
+      // Desktop Computer Use: an app window on the desktop with DSH's pointer;
+      // off, the window is only outlined.
+      computer:on=>drawing(...monitor(),...(on?[box('a-win',20,12,46,30,3),box('a-ink',25,19,28,3,1.5),box('a-ink',25,26,20,3,1.5),box('a-acc',25,33,14,5,2.5),box('a-frame',20,12,46,30,3),dshArrow(70,24)]:[box('a-ghost',20,12,46,30,3)])),
+      // Browser Use: a page with DSH's tab badge and pointer; off, only its outline.
+      browserCap:on=>drawing(...(on?[box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),box('a-acc',12,9.2,6.6,6.6,1.8),box('a-win',22,10,40,5,2.5),box('a-ink',18,27,48,3,1.5),box('a-ink',18,34,36,3,1.5),box('a-ink',18,41,42,3,1.5),box('a-acc',18,49,18,6,3),box('a-frame',8,7,96,56,5),dshArrow(40,50)]
+        :[box('a-ghost',8,7,96,56,5),box('a-ink',18,27,48,3,1.5),box('a-ink',18,34,36,3,1.5)])),
+      // The browser extension: your own browser with the extension's puzzle
+      // piece in its toolbar and DSH's tab badge; off, the piece is outlined.
+      extension:on=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        box(on?'a-acc':'a-ink2',12,9.2,6.6,6.6,1.8),box('a-win',22,10,40,5,2.5),
+        h('path',{className:on?'a-acc':'a-ghost',d:'M87 10h3a1.7 1.7 0 1 1 3.4 0H97v3a1.7 1.7 0 1 1 0 3.4V17H87z'}),
+        box('a-ink',18,27,48,3,1.5),box('a-ink',18,34,36,3,1.5),box('a-ink',18,41,42,3,1.5),box('a-frame',8,7,96,56,5),...(on?[dshArrow(70,36)]:[])),
+      // Which browser the extension is in: its name, and a dot that is filled
+      // while it is connected to DSH.
+      extensionState:(label,connected)=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        box('a-win',22,10,40,5,2.5),h('circle',{className:connected?'a-acc':'a-ghost',cx:94,cy:12.5,r:3.2}),box('a-frame',8,7,96,56,5),
+        h('text',{className:'a-cap',x:56,y:45,textAnchor:'middle'},label)),
+      // The per-chat switch: a pill beside the message box; grey where new
+      // chats start with it off (#116).
+      chatSwitch:(on,startsOff)=>drawing(box('a-desk',8,13,96,44,9),box('a-ink',17,21,56,4,2),...(on?[box(startsOff?'a-win':'a-win a-edge',16,37,50,13,6.5),...(startsOff?[box('a-frame',16,37,50,13,6.5)]:[]),box(startsOff?'a-ink2':'a-acc',21.5,40.3,5,6.4,2.5),box('a-ink2',30,41.9,22,3.2,1.6),h('path',{className:startsOff?'a-caret-off':'a-caret',d:'M56.5 44.6l2.3-2.3 2.3 2.3'})]:[box('a-ghost',16,37,50,13,6.5)]),h('circle',{className:'a-acc',cx:94,cy:43.5,r:5.5})),
+      // Local icon recognition: dashed boxes found around toolbar icons.
+      vision:on=>drawing(box('a-desk',9,9,94,52,5),box('a-bar',9.4,9.4,93.2,13,4.6),box('a-ink2',17,13,6,6,1.5),box('a-ink2',28,13,6,6,1.5),box('a-ink2',39,13,6,6,1.5),box('a-ink',17,31,46,4,2),box('a-ink',17,40,34,4,2),...(on?[box('a-open',14.5,10.5,11,11,2),box('a-open',36,10.5,12,11,2),h('circle',{className:'a-acc',cx:49.5,cy:23.5,r:2.2})]:[])),
+      // Test cases: saved steps ticked off one by one; the last, the expected
+      // result, is still to be checked (dashed).
+      cases:()=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        h('circle',{className:'a-acc',cx:23,cy:28,r:5}),h('path',{className:'a-lock',d:'M20.6 28.2l1.7 1.7 3.2-3.4'}),box('a-ink2',33,26.4,46,3.2,1.6),
+        h('circle',{className:'a-acc',cx:23,cy:40,r:5}),h('path',{className:'a-lock',d:'M20.6 40.2l1.7 1.7 3.2-3.4'}),box('a-ink2',33,38.4,36,3.2,1.6),
+        h('circle',{className:'a-open',cx:23,cy:52,r:5}),box('a-ink',33,50.4,42,3.2,1.6),box('a-frame',8,7,96,56,5)),
+      // Self-learning: a page of remembered notes; when you say it, a speech
+      // bubble; automatic, a turning arrow; off, plain grey lines.
+      learning:mode=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        ...[28,37.5,47].map((y,i)=>h('circle',{key:'b'+i,className:mode==='off'?'a-ink':'a-acc',cx:17,cy:y+1.6,r:2.2})),
+        box('a-ink2',23,28,40,3.2,1.6),box('a-ink',23,37.5,32,3.2,1.6),box('a-ink',23,47,36,3.2,1.6),
+        ...(mode==='explicit'?[h('path',{className:'a-acc',d:'M74 25h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-11l-5 5v-5h-2a3 3 0 0 1-3-3V28a3 3 0 0 1 3-3z'}),h('path',{className:'a-lock',d:'M77.5 33h.01M83 33h.01M88.5 33h.01'})]
+          :mode==='auto'?[h('path',{className:'a-caret',d:'M91 35a7.5 7.5 0 1 1-2.2-5.3'}),h('path',{className:'a-acc',d:'M86.6 26.4l5.2 1.4-2.6 4.6z'})]:[]),
+        box('a-frame',8,7,96,56,5)),
+      // Review frequency: a month of days, the review days marked; grey until
+      // automatic learning is chosen.
+      frequency:on=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        ...[23,32,41,50].flatMap((y,row)=>[16,28,40,52,64,76,88].map((x,col)=>box(on&&col===5?'a-acc':'a-ink',x,y,8,6,1.5))),
+        box('a-frame',8,7,96,56,5)),
+      // Auto-check: this page's title and version, with Update (an
+      // up arrow) beside them once npm has a newer release; off, an empty
+      // dashed place.
+      updateCheck:on=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        box('a-ink2',16,25,30,4,2),box('a-ink',16,33,20,3,1.5),
+        ...(on?[box('a-acc',64,23,32,14,7),h('path',{className:'a-lock',d:'M80 33.5v-7M76.5 29.5 80 26l3.5 3.5'})]:[box('a-ghost',64,23,32,14,7)]),
+        box('a-ink',16,45,76,2.6,1.3),box('a-ink',16,51,56,2.6,1.3),box('a-frame',8,7,96,56,5)),
+      // Auto-update: a new build drops into the plugin's box and a
+      // tick marks it installed; off, the arrow is only outlined.
+      autoUpdate:on=>drawing(h('path',{className:on?'a-acc':'a-ghost',d:'M51 4h10v12h7.5L56 28.5 43.5 16H51z'}),
+        box(on?'a-win a-edge':'a-win a-frame',33,31,46,31,4),h('path',{className:'a-sep',d:'M33 41h46'}),box('a-ink2',51,31,10,10,1),
+        ...(on?[h('circle',{className:'a-acc',cx:80,cy:58,r:7.5}),h('path',{className:'a-lock',d:'M76.4 58.2l2.5 2.5 4.6-4.8'})]:[])),
       lock:locked=>drawing(box(locked?'a-win a-edge':'a-win a-frame',18,12,62,45,4.5),box('a-ink',25,23,36,2.6,1.3),box('a-ink',25,30,42,2.6,1.3),box('a-ink',25,37,28,2.6,1.3),box(locked?'a-acc':'a-win',68,9,22,22,5.5),...(!locked?[box('a-frame',68,9,22,22,5.5)]:[]),h('path',{className:locked?'a-lock':'a-lock-open',d:locked?'M76 19.5v-2.2a3 3 0 0 1 6 0v2.2M74.8 19.5h8.4v6.2h-8.4z':'M76 19.5v-2.4a3 3 0 0 1 5.6-1.4M74.8 19.5h8.4v6.2h-8.4z'}),...(locked?[arrow(48,31)]:[]))
     };
 
-    // npm's latest tag supplies the target. DSH's market identifies the active
-    // profile's install and performs the install on a click. Local installs and
-    // older hosts get the upgrade instructions.
+    // npm's latest tag supplies the target, and the plugin installs it from npm
+    // itself (mcp/npm-update.mjs) with DSH's own pnpm, on the day it is
+    // released. DSH's plugin market is never asked: it lists a release a day
+    // late. A host where the plugin cannot run pnpm gets the upgrade steps.
     const UPDATE_PACKAGE='dsh-computer-use-win';
-    const UPDATE_SCHEMA='dsh-market/update-api/v1';
-    // The market holds a release younger than its waiting period. The click
-    // asked for the update, so it is sent once more with force; the market
-    // checks host compatibility before it gets this far.
-    const UPDATE_HOLD_CODES=['RELEASE_TOO_FRESH','VERSION_UNCHANGED'];
+    const NPM_UPDATE_ROUTE='/dsh-computer-use-win/api/npm-update';
     const UPDATE_TERMINAL=['succeeded','failed','cancelled','rolled-back'];
     const versionParts=value=>{const m=/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(String(value??'').trim());return m?{core:[+m[1],+m[2],+m[3]],pre:m[4]?m[4].split('.'):[]}:null;};
     // Semantic-version order; NaN when either side is not a version.
@@ -423,7 +638,7 @@ window.__ModuleLoader__.load({
       }
       return 0;
     }
-    // A settings page can be reloaded while the market replaces the package.
+    // A settings page can be reloaded while the plugin replaces its package.
     // Keep the operation it accepted in this window; never send it again.
     const UPDATE_RECEIPT_KEY='dsh-computer-use-win.update.v1';
     const UPDATE_TIMEOUT_MS=15*60000;
@@ -443,119 +658,155 @@ window.__ModuleLoader__.load({
       const controller=typeof AbortController==='function'?new AbortController():undefined;
       const timer=controller&&setTimeout(()=>controller.abort(),timeoutMs);
       try{
-        const response=await fetch(url,{method,cache:'no-store',credentials:'same-origin',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)}),...(controller?{signal:controller.signal}:{})});
+        const direct=url.split('?')[0]===NPM_UPDATE_ROUTE;
+        const response=await fetch(url,{method,cache:'no-store',credentials:'same-origin',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(direct?{'x-wcu-request':'1'}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)}),...(controller?{signal:controller.signal}:{})});
         let data=null;try{data=await response.json();}catch{}
         return {status:response.status,ok:response.ok,data};
       }finally{if(timer)clearTimeout(timer);}
     }
-    // undefined: not asked yet; null: no usable market (asked again on the next check).
-    let updateMarket,updateChecking,updateRecoveryTimer,updateStarted=false;
-    async function discoverMarket(){
-      if(updateMarket)return updateMarket;
+    let updateChecking,updateStarted=false;
+    // The installed version, from the plugin itself; null on a host where it
+    // cannot update (no package manager from DSH, or a linked working copy).
+    async function installedPackage(){
       try{
-        const {ok,data}=await requestJson('/dsh-market/api/v1/capabilities');
-        updateMarket=ok&&data?.schema===UPDATE_SCHEMA&&data.features?.check&&data.features?.update&&typeof data.endpoints?.updates==='string'&&typeof data.endpoints?.operations==='string'?data:null;
-      }catch{updateMarket=null;}
-      return updateMarket;
-    }
-    async function marketPackage(market,{fresh=false}={}){
-      if(!market)return null;
-      try{
-        const {status,data}=await requestJson(market.endpoints.updates+'?name='+UPDATE_PACKAGE+(fresh?'&force=1':''),{timeoutMs:30000});
-        return status===200&&versionParts(data?.package?.installedVersion)?data.package:null;
+        const {status,data}=await requestJson(NPM_UPDATE_ROUTE,{timeoutMs:30000});
+        return status===200&&data?.package?.source==='npm'&&versionParts(data.package.installedVersion)?data.package:null;
       }catch{return null;}
     }
+    // Whether the plugin can install updates itself: DSH has to hand it a
+    // package manager, and a command-line `dsh web` does not; the route then
+    // answers 404. undefined when it did not answer, which settles nothing.
+    async function probeInstallable(){
+      try{
+        const {status}=await requestJson(NPM_UPDATE_ROUTE,{timeoutMs:30000});
+        return status===200?true:status===404?false:undefined;
+      }catch{return undefined;}
+    }
     // npm's own registry first. Where it cannot be reached, the public mirrors
-    // DSH's market uses in mainland China answer instead.
+    // in mainland China (Tencent Cloud, npmmirror) answer instead.
     const UPDATE_REGISTRIES=['https://registry.npmjs.org','https://mirrors.cloud.tencent.com/npm','https://registry.npmmirror.com'];
     async function latestNpmVersion(){
       for(const registry of UPDATE_REGISTRIES){
         try{
-          const {ok,data}=await requestJson(registry+'/'+UPDATE_PACKAGE+'/latest',{timeoutMs:8000});
-          if(ok&&versionParts(data?.version))return data.version;
+          const {status,ok,data}=await requestJson(registry+'/'+UPDATE_PACKAGE+'/latest',{timeoutMs:8000});
+          if(ok)return versionParts(data?.version)?data.version:null;
+          if(status!==408&&status!==429&&status<500)return null;
         }catch{}
       }
       return null;
     }
-    async function recoverUpdateConfirmation(market,found,latest){
+    async function recoverUpdateConfirmation(found,latest){
       const receipt=updateReceipt();
-      if(!market||!receipt)return null;
-      const {status,data}=await requestJson(market.endpoints.operations+'?operationId='+encodeURIComponent(receipt.id),{timeoutMs:5000}).catch(()=>({}));
+      if(!receipt)return null;
+      const {status,data}=await requestJson(NPM_UPDATE_ROUTE+'?operationId='+encodeURIComponent(receipt.id),{timeoutMs:5000}).catch(()=>({}));
       const operation=data?.operation?.operationId===receipt.id?data.operation:null;
-      if(operation&&['queued','running'].includes(operation.state))return {pending:true};
-      if(operation&&operation.state!=='succeeded'){updateReceipt(null);return null;}
+      if(operation&&operation.state!=='succeeded'){
+        const run={before:receipt.before,target:receipt.target,auto:receipt.auto===true,stop:false,wake:null};
+        updateRun=run;
+        updateStore.set({phase:'updating',source:'npm',installed:run.before,latest:run.target,notice:null,failure:null,waiting:null,checkedAt:Date.now()});
+        // Resume observation of the accepted operation. Never submit a second install.
+        void trackUpdateOperation(run,operation).then(result=>finishUpdate(run,result))
+          .catch(()=>failUpdate({code:'UPDATE_STATUS_UNKNOWN'})).finally(()=>{if(updateRun===run)updateRun=null;});
+        return {tracking:true};
+      }
       const verified=operation?.state==='succeeded'?operation.installedVersion:null;
       if(compareVersions(verified,receipt.before)>0&&(compareVersions(verified,receipt.target)===0||
           (compareVersions(verified,receipt.target)>0&&compareVersions(latest,verified)>=0))){
         const restartRequired=operation.outcome?.restartRequired===true;
-        return {installed:verified,restartRequired,refreshRequired:operation.outcome?.refreshRequired===true&&compareVersions(verified,PLUGIN_VERSION)>0,dialog:!receipt.dismissed};
+        // An update at startup opens no dialog, after a reload either.
+        return {installed:verified,restartRequired,refreshRequired:operation.outcome?.refreshRequired===true&&compareVersions(verified,PLUGIN_VERSION)>0,dialog:!receipt.dismissed&&!receipt.auto};
       }
-      // The market can discard its in-memory operation on a host restart.
+      // The plugin keeps its operation in memory, so a host restart ends it.
       // An older client still running against a newer disk install needs a restart.
-      if(compareVersions(found?.installedVersion,receipt.target)>=0&&compareVersions(found.installedVersion,PLUGIN_VERSION)>0)
-        return {restartRequired:true,refreshRequired:false,dialog:!receipt.dismissed};
-      if(status===404)updateReceipt(null);
+      if(compareVersions(found?.installedVersion,receipt.target)>=0&&compareVersions(found.installedVersion,found.runningVersion??PLUGIN_VERSION)>0)
+        return {restartRequired:true,refreshRequired:false,dialog:!receipt.dismissed&&!receipt.auto};
+      if(status!==404){failUpdate({code:'UPDATE_STATUS_UNKNOWN'});return {tracking:true};}
+      updateReceipt(null);
       return null;
     }
     function settleUpdateCheck({found,latest,confirmation}){
+      if(confirmation?.tracking)return;
       const installed=confirmation?.installed??found?.installedVersion??PLUGIN_VERSION;
-      const source=found?.source==='npm'?'market':'help';
+      const source=found?'npm':'help';
       // A newer version already on disk is an update waiting for a restart.
-      const phase=confirmation?.pending?'updating':confirmation||compareVersions(installed,PLUGIN_VERSION)>0?'updated':compareVersions(latest,installed)>0?'available':latest?'latest':'unknown';
+      const phase=confirmation||compareVersions(installed,found?.runningVersion??PLUGIN_VERSION)>0?'updated':compareVersions(latest,installed)>0?'available':latest?'latest':'unknown';
       const success=phase==='updated';
       const restartRequired=confirmation?.restartRequired??success;
-      updateStore.set({phase,source,installed,latest,failure:null,waiting:null,notice:null,marketMissing:false,stage:null,bytes:null,stoppable:false,stopping:false,checkedAt:Date.now(),restartRequired,refreshRequired:confirmation?.refreshRequired??false,dialog:confirmation?.dialog??false,runtime:updateMarket?.runtime??null,restartSupported:source==='market'&&updateMarket?.restart?.supported===true&&typeof updateMarket.endpoints?.restart==='string'});
+      updateStore.set({phase,source,installed,latest,failure:null,waiting:null,notice:null,stage:null,bytes:null,stoppable:false,stopping:false,checkedAt:Date.now(),restartRequired,refreshRequired:confirmation?.refreshRequired??false,dialog:confirmation?.dialog??false,runtime:found?.profile&&found.profile!=='desktop'?'web':null});
       if(restartRequired)void probeRestart();
-      if(confirmation?.pending)updateRecoveryTimer=setTimeout(()=>{void checkUpdate();},2000);
     }
     // Checks run on their own: once per DSH start, and again when the settings
-    // page opens on a result that is old or missing. "Check for updates" asks
-    // the market to skip its cache.
-    function checkUpdate({fresh=false}={}){
+    // page opens on a result that is old or missing, and on "Check for updates".
+    function checkUpdate(){
       if(updateRun||updateStore.state.phase==='updated')return Promise.resolve();
       if(updateChecking)return updateChecking;
       updateStore.set({checking:true});
       updateChecking=(async()=>{
-        const [found,latest]=await Promise.all([discoverMarket().then(market=>marketPackage(market,{fresh})),latestNpmVersion()]);
-        const confirmation=await recoverUpdateConfirmation(updateMarket,found,latest);
+        const [found,latest]=await Promise.all([installedPackage(),latestNpmVersion()]);
+        const confirmation=await recoverUpdateConfirmation(found,latest);
         settleUpdateCheck({found,latest,confirmation});
       })().finally(()=>{updateChecking=undefined;updateStore.set({checking:false});});
       return updateChecking;
+    }
+    // The saved settings, read from the settings scope once DSH has loaded it
+    // (set in apply below). DSH can hand them over a moment after this page
+    // starts, so the start waits for them, at most 30 s.
+    let readSavedSettings=null;
+    const settingsWaitMs=()=>Number.isFinite(globalThis.__wcuSettingsWaitMs)?globalThis.__wcuSettingsWaitMs:30000;
+    async function savedSettings(){
+      for(const end=Date.now()+settingsWaitMs();;){
+        let value=null;
+        try{value=readSavedSettings?.()??null;}catch{}
+        if(value||Date.now()>=end)return value;
+        await new Promise(resolve=>setTimeout(resolve,250));
+      }
+    }
+    // At DSH start, under Updates: Auto-check (on unless turned off)
+    // asks npm, and Auto-update installs what that check found, the
+    // way Update does, without the dialog; the new version runs after DSH
+    // restarts. Settings that never arrive leave the defaults: check only.
+    async function startupUpdate(){
+      const saved=await savedSettings();
+      if(saved?.updateCheck===false)return;
+      await checkUpdate();
+      const state=updateStore.state;
+      if(saved?.autoUpdate===true&&state.phase==='available'&&!state.notice&&state.source==='npm')await startUpdate({auto:true});
     }
     function failUpdate(failure){updateStore.set({phase:'failed',percent:null,waiting:null,stage:null,bytes:null,stoppable:false,stopping:false,stopLate:false,stopUnsupported:false,notice:null,failure:{code:String(failure?.code||'UPDATE_FAILED'),message:String(failure?.message||'').slice(0,300),retryable:failure?.retryable!==false}});}
     // Stop update. Each run has its own flag, and `wake` ends the wait it is in.
     let updateRun=null;
     const nap=(run,ms)=>new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);if(run.wake===done)run.wake=null;resolve();};timer=setTimeout(done,ms);run.wake=done;});
-    // The step the market reports. pnpm resolves, downloads, then links (it
-    // swaps the plugin's folder) and builds; before pnpm starts, the market
-    // prepares. A stop is sent only before the swap: one during it leaves the
-    // old build half removed, and the market then drops the plugin.
-    function marketStage(operation){
+    // The step the plugin reports: pnpm resolves, downloads, then links (it
+    // swaps the plugin's folder). A stop is sent only before the swap: one
+    // during it would leave the old build half removed.
+    function operationStage(operation){
       const phase=operation?.state==='running'?operation.progress?.phase:null;
       return phase==='resolving'?'resolve':phase==='downloading'?'download':phase==='linking'||phase==='building'?'install':'prepare';
     }
-    // The public update API has no cancel. The market's own Cancel button posts
-    // here, and it stops pnpm.
-    async function cancelMarket(){
-      try{const {status}=await requestJson('/dsh-market/cancel',{method:'POST',body:{},timeoutMs:10000});return status===200?'sent':status===404||status===405?'unsupported':'retry';}
+    // Stop update: the plugin aborts pnpm, which it allows until linking starts.
+    async function cancelOperation(id){
+      try{const {status}=await requestJson(NPM_UPDATE_ROUTE+'?cancel=1&operationId='+encodeURIComponent(id),{method:'POST',body:{},timeoutMs:10000});return status===200?'sent':status===404||status===405?'unsupported':'retry';}
       catch{return 'retry';}
     }
-    // One market operation: the request, then its progress until it ends.
-    async function runUpdateOperation(market,force,run){
-      const {status,data}=await requestJson(market.endpoints.updates,{method:'POST',body:{packageName:UPDATE_PACKAGE,...(force?{force:true}:{})},timeoutMs:30000});
-      let operation=data?.operation;
+    // One update operation: the request, then its progress until it ends.
+    async function runUpdateOperation(run){
+      const {status,data}=await requestJson(NPM_UPDATE_ROUTE+'?version='+encodeURIComponent(run.target),{method:'POST',timeoutMs:30000});
+      const operation=data?.operation;
       if(status!==202||!operation?.operationId)return {failure:data?.failure??{code:status===409?'OPERATION_BUSY':'UPDATE_FAILED',message:data?.error||('HTTP '+status),retryable:status===409}};
-      const id=operation.operationId,at=Date.now(),deadline=at+UPDATE_TIMEOUT_MS;
-      updateReceipt({id,at,before:run.before,target:run.target});
+      updateReceipt({id:operation.operationId,at:Date.now(),before:run.before,target:run.target,...(run.auto?{auto:true}:{})});
+      return trackUpdateOperation(run,operation);
+    }
+    async function trackUpdateOperation(run,operation){
+      const id=operation.operationId,deadline=Date.now()+UPDATE_TIMEOUT_MS;
       let swapping=false,cancel=null;
       const poll=async()=>{
-        const polled=await requestJson(market.endpoints.operations+'?operationId='+encodeURIComponent(id),{timeoutMs:15000}).catch(()=>null);
+        const polled=await requestJson(NPM_UPDATE_ROUTE+'?operationId='+encodeURIComponent(id),{timeoutMs:15000}).catch(()=>null);
         if(polled?.status===404)return false;
         if(polled?.data?.operation?.operationId===id)operation=polled.data.operation;
         return true;
       };
       const show=()=>{
-        const stage=marketStage(operation);
+        const stage=operationStage(operation);
         // Once the swap begins the operation stays unstoppable, a rollback included.
         if(stage==='install')swapping=true;
         const progress=operation.progress??{},size=Number(progress.size),done=Number(progress.downloaded);
@@ -572,7 +823,7 @@ window.__ModuleLoader__.load({
           // A fresh read right before the request: the cancel has to land before the swap.
           if(!await poll())return {failure:{code:'UPDATE_STATUS_UNKNOWN'}};
           show();
-          if(!swapping&&operation.state==='running')cancel=await cancelMarket();
+          if(!swapping&&operation.state==='running')cancel=await cancelOperation(id);
           show();
         }
         await nap(run,cancelling()?300:500);
@@ -583,96 +834,102 @@ window.__ModuleLoader__.load({
       if(operation.state!=='succeeded')return {failure:operation.failure??{code:'UPDATE_FAILED'}};
       return {operation};
     }
-    // Tests shorten both waits below.
-    const updateWaitMs=normal=>Number.isFinite(globalThis.__wcuUpdateSyncMs)?globalThis.__wcuUpdateSyncMs:normal;
-    // The market runs one install at a time. A busy market is waited for
-    // (every 5 s, up to 3 minutes) rather than reported.
+    // Tests shorten the wait below.
+    const updateWaitMs=normal=>Number.isFinite(globalThis.__wcuUpdateWaitMs)?globalThis.__wcuUpdateWaitMs:normal;
+    // One update runs at a time; another window may have started one. A busy
+    // plugin is waited for (every 5 s, up to 3 minutes) rather than reported.
     const UPDATE_BUSY_TRIES=36;
-    async function runWhenFree(market,force,run){
-      let result=await runUpdateOperation(market,force,run);
+    async function runWhenFree(run){
+      let result=await runUpdateOperation(run);
       for(let tries=0;result.failure?.code==='OPERATION_BUSY'&&tries<UPDATE_BUSY_TRIES;tries++){
         updateStore.set({waiting:'busy',stoppable:true});
         await nap(run,updateWaitMs(5000));
         if(run.stop)return {stopped:true};
-        result=await runUpdateOperation(market,force,run);
+        result=await runUpdateOperation(run);
       }
       updateStore.set({waiting:null});
       return result;
     }
-    // Before the market swaps the plugin's folder, nothing may hold it open; the
+    // Before pnpm swaps the plugin's folder, nothing may hold it open; the
     // plugin checks by renaming it away and back (mcp/update-guard.mjs).
     const UPDATE_READY_ROUTE='/dsh-computer-use-win/api/update-ready';
     async function checkReplaceable(){
       try{
         const {status,data}=await requestJson(UPDATE_READY_ROUTE,{method:'POST',body:{},headers:{'x-wcu-request':'1'},timeoutMs:70000});
         if(status===200&&data?.ready===true)return {};
+        // An update is already running (another window, or the one at
+        // startup): the folder was left alone, and the request below waits for it.
+        if(status===200&&data?.ready===false&&data.code==='OPERATION_BUSY')return {};
         if(status===200&&data?.ready===false)return {failure:{code:'UPDATE_LOCKED',message:String(data.code||''),retryable:true}};
         // A host that serves no plugin routes updates as before.
         if(status===404)return {};
         return {failure:{code:'UPDATE_CHECK_FAILED',message:data?.error||('HTTP '+status),retryable:true}};
       }catch{return {failure:{code:'UPDATE_CHECK_FAILED',retryable:true}};}
     }
-    // A failed or stopped run can leave the market without the plugin (it drops
-    // one whose old files were already half replaced); the page then says how
-    // to get it back.
-    async function withInstallState(market,failure){
-      try{const {status}=await requestJson(market.endpoints.updates+'?name='+UPDATE_PACKAGE+'&force=1',{timeoutMs:30000});if(status===404)return {code:'PLUGIN_REMOVED',message:failure?.message,retryable:false};}catch{}
+    // A failed or stopped run that left the profile without the plugin: the
+    // page then says how to get it back.
+    async function withInstallState(failure){
+      if(failure?.code==='UPDATE_RECOVERY_REQUIRED')return failure;
+      try{const {status}=await requestJson(NPM_UPDATE_ROUTE,{timeoutMs:30000});if(status===404)return {code:'PLUGIN_REMOVED',message:failure?.message,retryable:false};}catch{}
       return failure;
     }
-    // The market installs from its own registry, a mirror in some regions, which
-    // can trail npm by a few minutes after a release. A click waits for it
-    // (up to 40 checks, 15 s apart) rather than failing.
-    const UPDATE_SYNC_CHECKS=40;
-    async function startUpdate(){
-      const state=updateStore.state,market=updateMarket;
-      if(!market||state.source!=='market'||state.checking||!['available','failed'].includes(state.phase))return;
-      const before=state.installed,run={stop:false,wake:null,before};
+    function showStoppedUpdate(before){
+      updateStore.set({phase:'available',percent:null,waiting:null,stage:null,bytes:null,stoppable:false,stopping:false,stopLate:false,stopUnsupported:false,notice:{kind:'stopped',version:before}});
+    }
+    async function finishUpdate({before,target,auto},result){
+      if(result.stopped)return showStoppedUpdate(before);
+      if(result.cancelled){
+        updateReceipt(null);
+        // The plugin must be as it was before; it says what it has now.
+        const now=await installedPackage();
+        if(now&&compareVersions(now.installedVersion,before)===0)return showStoppedUpdate(before);
+        if(!now)return failUpdate(await withInstallState({code:'UPDATE_CANCELLED'}));
+        return settleUpdateCheck({found:now,latest:target});
+      }
+      if(result.failure){
+        if(!['UPDATE_STATUS_UNKNOWN','UPDATE_RECOVERY_REQUIRED'].includes(result.failure.code))updateReceipt(null);
+        // The plugin found no newer version to install. Another window (or
+        // the update at startup) may have installed it meanwhile: then this
+        // one is done too, waiting for the same restart.
+        if(result.failure.code==='RESOLVED_VERSION_MISMATCH'){
+          const now=await installedPackage();
+          if(now&&compareVersions(now.installedVersion,target)>=0&&compareVersions(now.installedVersion,before)>0)return settleUpdateCheck({found:now,latest:target});
+        }
+        return failUpdate(await withInstallState(result.failure));
+      }
+      const {operation}=result;
+      // The API asks each client to compare the installed version with the
+      // version it offered before it reports success or offers a restart.
+      if(!(compareVersions(operation.installedVersion,target)>=0&&compareVersions(operation.installedVersion,before)>0)
+        || compareVersions(operation.installedVersion,operation.beforeVersion)<0)return failUpdate({code:'RESOLVED_VERSION_MISMATCH',message:String(operation.installedVersion??'')});
+      if(compareVersions(operation.installedVersion,target)>0&&!(compareVersions(await latestNpmVersion(),operation.installedVersion)>=0))return failUpdate({code:'UPDATE_STATUS_UNKNOWN'});
+      const restartRequired=operation.outcome?.restartRequired===true;
+      // The dialog answers a click on Update; an update at startup leaves
+      // the word Updated and the restart button beside the title.
+      updateStore.set({phase:'updated',installed:operation.installedVersion,percent:null,stage:null,bytes:null,stoppable:false,stopping:false,restartRequired,refreshRequired:operation.outcome?.refreshRequired===true,dialog:!auto,restartFailed:false});
+      if(restartRequired)await probeRestart();
+    }
+    // auto: started at DSH start by Auto-update (startupUpdate).
+    async function startUpdate({auto=false}={}){
+      const state=updateStore.state;
+      if(state.source!=='npm'||state.checking||!['available','failed'].includes(state.phase))return;
+      const before=state.installed,run={stop:false,wake:null,before,auto};
       updateRun=run;
       updateStore.set({phase:'updating',percent:null,failure:null,waiting:null,stage:'prepare',bytes:null,stoppable:true,stopping:false,stopLate:false,stopUnsupported:false,notice:null,restartVia:undefined});
-      // Back to Update, saying the plugin is as it was.
-      const stopped=()=>updateStore.set({phase:'available',percent:null,waiting:null,stage:null,bytes:null,stoppable:false,stopping:false,stopLate:false,stopUnsupported:false,notice:{kind:'stopped',version:before}});
       try{
-        const [checked,target]=await Promise.all([marketPackage(market),latestNpmVersion()]);
-        if(run.stop)return stopped();
+        const [found,target]=await Promise.all([installedPackage(),latestNpmVersion()]);
+        if(run.stop)return showStoppedUpdate(before);
         if(!target)return failUpdate({code:'NPM_CHECK_FAILED'});
-        let found=checked;
-        for(let checks=0;;checks++){
-          if(found?.source==='linked'||(found&&compareVersions(found.installedVersion,target)>=0))return settleUpdateCheck({found,latest:target});
-          if(found?.source==='npm'&&compareVersions(found.latestVersion,target)===0)break;
-          if(checks>0&&!found)return failUpdate({code:'UPDATE_FAILED'});
-          // Another source, or a market ahead of npm, does not change by waiting.
-          if((found&&(found.source!=='npm'||compareVersions(found.latestVersion,target)>0))||checks>=UPDATE_SYNC_CHECKS)return failUpdate({code:'MARKET_NOT_SYNCED'});
-          if(checks>0){updateStore.set({waiting:'sync'});await nap(run,updateWaitMs(15000));if(run.stop)return stopped();}
-          found=await marketPackage(market,{fresh:true});
-          if(run.stop)return stopped();
-        }
-        updateStore.set({waiting:null,stage:'check'});
+        if(!found)return failUpdate({code:'UPDATE_CHECK_FAILED'});
+        if(compareVersions(found.installedVersion,target)>=0)return settleUpdateCheck({found,latest:target});
+        updateStore.set({stage:'check'});
         const ready=await checkReplaceable();
-        if(run.stop)return stopped();
+        if(run.stop)return showStoppedUpdate(before);
         if(ready.failure)return failUpdate(ready.failure);
         run.target=target;
         updateStore.set({stage:'prepare'});
-        let result=await runWhenFree(market,false,run);
-        if(UPDATE_HOLD_CODES.includes(result.failure?.code)&&!run.stop)result=await runWhenFree(market,true,run);
-        if(result.stopped)return stopped();
-        if(result.cancelled){
-          updateReceipt(null);
-          // The plugin must be as it was before; the market says what it has now.
-          const now=await marketPackage(market,{fresh:true});
-          if(now&&compareVersions(now.installedVersion,before)===0)return stopped();
-          if(!now)return failUpdate(await withInstallState(market,{code:'UPDATE_CANCELLED'}));
-          return settleUpdateCheck({found:now,latest:target});
-        }
-        if(result.failure){if(result.failure.code!=='UPDATE_STATUS_UNKNOWN')updateReceipt(null);return failUpdate(await withInstallState(market,result.failure));}
-        const {operation}=result;
-        // The API asks each client to compare the installed version with the
-        // version it offered before it reports success or offers a restart.
-        if(!(compareVersions(operation.installedVersion,target)>=0&&compareVersions(operation.installedVersion,found.installedVersion)>0)
-          || compareVersions(operation.installedVersion,operation.beforeVersion)<0)return failUpdate({code:'RESOLVED_VERSION_MISMATCH',message:String(operation.installedVersion??'')});
-        if(compareVersions(operation.installedVersion,target)>0&&!(compareVersions(await latestNpmVersion(),operation.installedVersion)>=0))return failUpdate({code:'UPDATE_STATUS_UNKNOWN'});
-        const restartRequired=operation.outcome?.restartRequired===true;
-        updateStore.set({phase:'updated',installed:operation.installedVersion,percent:null,stage:null,bytes:null,stoppable:false,stopping:false,restartRequired,refreshRequired:operation.outcome?.refreshRequired===true,dialog:true,restartFailed:false});
-        if(restartRequired)await probeRestart();
+        const result=await runWhenFree(run);
+        await finishUpdate(run,result);
       }catch{failUpdate({code:'UPDATE_STATUS_UNKNOWN'});}
       finally{if(updateRun===run)updateRun=null;}
     }
@@ -683,35 +940,11 @@ window.__ModuleLoader__.load({
       updateStore.set({stopping:true});
       run.wake?.();
     }
-    // The fallback when this button cannot update: the market's own panel on
-    // its Installed tab, searched for this plugin (market.render, the market's
-    // public client service). Without that service, its entry in the settings
-    // navigation and then its Installed tab.
-    let pageCtx=null;
-    function marketService(){
-      try{const market=pageCtx?.reflect?.get?.('market');return market&&typeof market.render==='function'?market:null;}catch{return null;}
-    }
-    const MARKET_LABELS=['插件市场','Plugin Market'],MARKET_INSTALLED=['已安装','Installed'];
-    function openMarketInstalled(){
-      if(marketService()){updateStore.set({marketDialog:true});return true;}
-      const nav=[...document.querySelectorAll('button[class*="navCell"]')].find(button=>MARKET_LABELS.includes(button.textContent.trim()));
-      if(!nav)return false;
-      nav.click();
-      let tries=0;
-      const timer=setInterval(()=>{
-        const tab=[...document.querySelectorAll('button,[role=tab]')].find(node=>!node.closest('[data-wincu-settings]')&&MARKET_INSTALLED.includes(node.textContent.trim()));
-        if(tab)tab.click();
-        if(tab||++tries>=40)clearInterval(timer);
-      },50);
-      return true;
-    }
     const formatBytes=value=>value<1024?value+' B':value<1048576?Math.round(value/1024)+' KB':(value/1048576).toFixed(1)+' MB';
-    // Who runs "Restart now": the plugin market, which restarts a host nothing
-    // supervises, else this plugin, which restarts DSH Desktop (mcp/restart.mjs).
-    // null: neither can, and the page says how to restart by hand.
+    // Who runs "Restart now": this plugin, which restarts DSH Desktop
+    // (mcp/restart.mjs). null: it cannot, and the page says how to restart by hand.
     const RESTART_ROUTE='/dsh-computer-use-win/api/restart';
     async function probeRestart(){
-      if(updateStore.state.restartSupported){updateStore.set({restartVia:'market'});return;}
       let via=null;
       try{
         const {status,data}=await requestJson(RESTART_ROUTE,{headers:{'x-wcu-request':'1'},timeoutMs:5000});
@@ -729,8 +962,7 @@ window.__ModuleLoader__.load({
       updateStore.set({restarting:true,restartFailed:false});
       let ok=true;
       try{
-        const url=restartVia==='market'?updateMarket?.endpoints?.restart:RESTART_ROUTE;
-        ({ok}=await requestJson(url,{method:'POST',body:{},headers:restartVia==='plugin'?{'x-wcu-request':'1'}:{},timeoutMs:15000}));
+        ({ok}=await requestJson(RESTART_ROUTE,{method:'POST',body:{},headers:{'x-wcu-request':'1'},timeoutMs:15000}));
       }catch{/* A restart under way may close the connection before it replies. */}
       if(!ok){updateStore.set({restarting:false,restartFailed:true});return;}
       setTimeout(()=>{if(updateStore.state.restarting)updateStore.set({restarting:false,restartFailed:true});},restartWaitMs());
@@ -741,18 +973,19 @@ window.__ModuleLoader__.load({
     // Left of the GitHub link, one transparent button: "Check for updates", or
     // "Update" when a newer version can be installed; a word or two while
     // either runs and after it. Versions sit in the tooltips.
-    function UpdateInline({t}){
+    function UpdateInline({t,autoCheck=true}){
       const state=React.useSyncExternalStore(listener=>updateStore.subscribe(listener),()=>updateStore.state);
       // What a check the user asked for found, shown for a moment before the
       // button returns; null when nothing was asked.
       const [asked,setAsked]=React.useState(null),resultTimer=React.useRef();
-      // DSH can stay open for days: an old or failed check is repeated when
-      // the page opens.
-      React.useEffect(()=>{const current=updateStore.state;if((current.phase==='idle'&&updateReceipt())||current.phase==='unknown'||(['latest','available'].includes(current.phase)&&Date.now()-(current.checkedAt??0)>UPDATE_STALE_MS))void checkUpdate();return ()=>clearTimeout(resultTimer.current);},[]);
+      // DSH can stay open for days: with Auto-check on, an old or
+      // failed check is repeated when the page opens. An update this window
+      // started is looked up again either way.
+      React.useEffect(()=>{const current=updateStore.state;if((current.phase==='idle'&&updateReceipt())||(autoCheck&&(current.phase==='unknown'||(['latest','available'].includes(current.phase)&&Date.now()-(current.checkedAt??0)>UPDATE_STALE_MS))))void checkUpdate();return ()=>clearTimeout(resultTimer.current);},[]);
       const checkNow=async()=>{
         clearTimeout(resultTimer.current);setAsked('checking');
-        // A check already running may have read the market's cache: ask again.
-        try{await updateChecking;await checkUpdate({fresh:true});}catch{}
+        // A check already running may have started before the click: ask again.
+        try{await updateChecking;await checkUpdate();}catch{}
         const phase=updateStore.state.phase;
         if(phase!=='latest'&&phase!=='unknown'){setAsked(null);return;}
         setAsked(phase);resultTimer.current=setTimeout(()=>setAsked(null),updateResultMs());
@@ -764,11 +997,11 @@ window.__ModuleLoader__.load({
         if(asked)return wrap('',h('span',{role:'status','data-wincu-update-result':asked},t(asked==='latest'?'updateLatest':'updateCheckFailed')));
         return wrap('',small(t('updateCheck'),{'data-wincu-update-check':true,title:fill(t('updateCurrent'),{version:PLUGIN_VERSION}),onClick:()=>{void checkNow();}}));
       }
-      if(state.phase==='available')return wrap('',state.source==='market'
+      if(state.phase==='available')return wrap('',state.source!=='help'
         ?small(t('updateNow'),{'data-wincu-update-now':true,disabled:state.checking,title:fill(t('updateAvailable'),{version:state.latest}),onClick:()=>{void startUpdate();}})
         :h('a',{className:'wcu-update-link',href:t('updateHelpUrl'),target:'_blank',rel:'noopener noreferrer',title:fill(t('updateAvailable'),{version:state.latest})+' · '+t('updateHow'),'data-wincu-update-help':true},t('updateNow')));
       if(state.phase==='updating')return wrap('',h('span',{className:'wcu-spinner','aria-hidden':true}),h('span',null,t('updateRunning')+(state.percent!=null?' '+state.percent+'%':'')));
-      // What finishes it comes from the market: a restart, a page reload, or
+      // What finishes it comes from the operation: a restart, a page reload, or
       // nothing. The dialog opens when an update the user started succeeds;
       // until DSH restarts, a button here opens it again (or, without a
       // one-click restart, the note below the title says what to do).
@@ -780,8 +1013,8 @@ window.__ModuleLoader__.load({
       if(state.phase==='failed'){
         const code=state.failure?.code;
         return wrap('error',h('span',null,t(code==='OPERATION_BUSY'?'updateBusy':code==='UPDATE_STATUS_UNKNOWN'?'updateUnconfirmed':'updateFailed')),
-          code==='UPDATE_STATUS_UNKNOWN'?small(t('updateRecheck'),{'data-wincu-update-recheck':true,disabled:state.checking,onClick:()=>{void checkUpdate({fresh:true});}})
-          :state.failure?.retryable&&updateMarket&&state.source==='market'?small(t('updateRetry'),{'data-wincu-update-retry':true,onClick:()=>{void startUpdate();}}):null);
+          code==='UPDATE_STATUS_UNKNOWN'?small(t('updateRecheck'),{'data-wincu-update-recheck':true,disabled:state.checking,onClick:()=>{void checkUpdate();}})
+          :state.failure?.retryable&&state.source==='npm'?small(t('updateRetry'),{'data-wincu-update-retry':true,onClick:()=>{void startUpdate();}}):null);
       }
       return null;
     }
@@ -884,13 +1117,13 @@ window.__ModuleLoader__.load({
       return h(React.Fragment,null,button,state.dialog?h(ReportDialog,{t,dialog:state.dialog,onClose:()=>setState(current=>({...current,dialog:null}))}):null);
     }
     // While an update runs: the step it is on, a bar (bytes while the package
-    // downloads, moving otherwise), and Stop update until the market starts
+    // downloads, moving otherwise), and Stop update until pnpm starts
     // replacing the plugin's files.
     function UpdateProgress({t,state}){
-      const stage=state.waiting==='sync'?'sync':state.waiting==='busy'?'busy':state.stage||'prepare';
-      const text=t({sync:'updateSyncing',busy:'updateBusyWaiting',check:'updateStageCheck',prepare:'updateStagePrepare',resolve:'updateStageResolve',download:'updateStageDownload',install:'updateStageInstall'}[stage]||'updateRunning');
+      const stage=state.waiting==='busy'?'busy':state.stage||'prepare';
+      const text=t({busy:'updateBusyWaiting',check:'updateStageCheck',prepare:'updateStagePrepare',resolve:'updateStageResolve',download:'updateStageDownload',install:'updateStageInstall'}[stage]||'updateRunning');
       const bytes=stage==='download'?state.bytes:null;
-      return h('div',{className:'wcu-update-note wcu-update-progress','data-wincu-update-note':stage==='sync'?'syncing':stage==='busy'?'busy':'progress','data-wincu-update-stage':stage},
+      return h('div',{className:'wcu-update-note wcu-update-progress','data-wincu-update-note':stage==='busy'?'busy':'progress','data-wincu-update-stage':stage},
         h('div',{className:'wcu-update-progress-row'},
           h('span',{role:'status'},text,bytes?h('span',{className:'wcu-update-bytes','data-wincu-update-bytes':true},' '+formatBytes(bytes.done)+' / '+formatBytes(bytes.total)):null),
           h('button',{type:'button',className:'wcu-small','data-wincu-update-stop':true,disabled:state.stopping||!state.stoppable,title:stage==='install'?t('updateStopInstallTitle'):undefined,onClick:stopUpdate},t(state.stopping?'updateStopping':'updateStop'))),
@@ -899,107 +1132,269 @@ window.__ModuleLoader__.load({
         state.stopLate?h('p',{className:'wcu-update-progress-note','data-wincu-update-stop-late':true},t('updateStopLate')):null,
         state.stopUnsupported?h('p',{className:'wcu-update-progress-note','data-wincu-update-stop-unsupported':true},t('updateStopUnsupported')):null);
     }
-    // The market's own panel in a dialog, on its Installed tab, searched for
-    // this plugin. Closing it checks the version again.
-    function MarketDialog({t}){
-      const ref=React.useRef(null);
-      React.useEffect(()=>{
-        const node=ref.current;if(!node)return;
-        const closed=()=>{updateStore.set({marketDialog:false});void checkUpdate({fresh:true});};
-        node.addEventListener('close',closed);
-        try{if(!node.open)node.showModal();}catch{node.setAttribute('open','');}
-        return ()=>node.removeEventListener('close',closed);
-      },[]);
-      const dismiss=()=>{const node=ref.current;if(node&&typeof node.close==='function'&&node.open)node.close();else{updateStore.set({marketDialog:false});void checkUpdate({fresh:true});}};
-      let panel=null;
-      try{panel=marketService()?.render({preferredSubsectionId:'installed:'+UPDATE_PACKAGE})??null;}catch{}
-      return h('dialog',{ref,className:'wcu-dialog wcu-market-dialog','data-wincu-market-dialog':true,'aria-label':t('updateMarketTitle')},
-        h('div',{className:'wcu-market-head'},h('strong',null,t('updateMarketTitle')),h('button',{type:'button',className:'wcu-small','data-wincu-market-close':true,onClick:dismiss},t('updateClose'))),
-        h('div',{className:'wcu-market-body'},panel));
-    }
     // The one line below the title: the progress of an update, a step it needs
-    // from the user (a restart the market does not run), or why it did not finish.
+    // from the user (a restart the plugin cannot run), or why it did not finish.
     function UpdateNote({t}){
       const state=React.useSyncExternalStore(listener=>updateStore.subscribe(listener),()=>updateStore.state);
-      const dialog=state.marketDialog?h(MarketDialog,{t}):null;
-      const note=(()=>{
-        if(state.phase==='updating')return h(UpdateProgress,{t,state});
-        if(state.phase==='available'&&state.notice?.kind==='stopped')return h('p',{className:'wcu-update-note','data-wincu-update-note':'stopped',role:'status'},fill(t('updateStopped'),{version:state.notice.version??PLUGIN_VERSION}));
-        if(state.phase==='updated'&&state.restartRequired&&state.restartVia===null)return h('p',{className:'wcu-update-note','data-wincu-update-note':'restart'},t(state.runtime==='web'?'updateRestartWeb':'updateRestartDesktop'));
-        // One plain sentence; the market's own message is in the tooltip. When
-        // this button could not update, the market's Installed tab is offered
-        // too; it lists a release some time after npm does.
-        if(state.phase==='failed'&&!['OPERATION_BUSY','UPDATE_STATUS_UNKNOWN'].includes(state.failure?.code)){
-          const code=state.failure.code;
-          const hint={AGENTS_RUNNING:'updateAgentsRunning',RESOLVED_VERSION_MISMATCH:'updateMismatch',MARKET_NOT_SYNCED:'updateMarketWaiting',NPM_CHECK_FAILED:'updateNpmUnavailable',UPDATE_LOCKED:'updateLocked',PLUGIN_REMOVED:'updatePluginRemoved'}[code]||'updateFailedHint';
-          const fallback=!['AGENTS_RUNNING','UPDATE_LOCKED','PLUGIN_REMOVED'].includes(code);
-          return h('div',{className:'wcu-update-note','data-tone':'error','data-wincu-update-note':'failed','data-wincu-update-failure':code,title:state.failure.message||undefined},
-            h('p',null,t(hint)+' ',h('a',{href:t('updateHelpUrl'),target:'_blank',rel:'noopener noreferrer'},t('updateHow'))),
-            fallback?h('p',{'data-wincu-update-fallback':true},fill(t('updateMarketFallback'),{version:state.latest??''})+' ',
-              h('button',{type:'button',className:'wcu-link-button','data-wincu-open-market':true,onClick:()=>{if(!openMarketInstalled())updateStore.set({marketMissing:true});}},t('updateOpenMarket')),
-              state.marketMissing?h('span',{'data-wincu-market-missing':true},' '+t('updateMarketManual')):null):null);
-        }
-        return null;
-      })();
-      return dialog?h(React.Fragment,null,note,dialog):note;
+      if(state.phase==='updating')return h(UpdateProgress,{t,state});
+      if(state.phase==='available'&&state.notice?.kind==='stopped')return h('p',{className:'wcu-update-note','data-wincu-update-note':'stopped',role:'status'},fill(t('updateStopped'),{version:state.notice.version??PLUGIN_VERSION}));
+      if(state.phase==='updated'&&state.restartRequired&&state.restartVia===null)return h('p',{className:'wcu-update-note','data-wincu-update-note':'restart'},t(state.runtime==='web'?'updateRestartWeb':'updateRestartDesktop'));
+      // One plain sentence and the upgrade steps; pnpm's own message is in the tooltip.
+      if(state.phase==='failed'&&!['OPERATION_BUSY','UPDATE_STATUS_UNKNOWN'].includes(state.failure?.code)){
+        const code=state.failure.code;
+        const hint={AGENTS_RUNNING:'updateAgentsRunning',RESOLVED_VERSION_MISMATCH:'updateMismatch',NPM_CHECK_FAILED:'updateNpmUnavailable',NPM_POLICY_REFUSED:'updatePolicyRefused',INCOMPATIBLE_HOST:'updateIncompatible',UPDATE_LOCKED:'updateLocked',PLUGIN_REMOVED:'updatePluginRemoved'}[code]||'updateFailedHint';
+        const explanation=code==='UPDATE_RECOVERY_REQUIRED'?fill(t('updateRecoveryNeeded'),{path:state.failure.message}):t(hint);
+        return h('div',{className:'wcu-update-note','data-tone':'error','data-wincu-update-note':'failed','data-wincu-update-failure':code,title:state.failure.message||undefined},
+          h('p',null,explanation+' ',h('a',{href:t('updateHelpUrl'),target:'_blank',rel:'noopener noreferrer'},t('updateHow'))));
+      }
+      return null;
     }
 
-    function Card({scope,t,savePatch,as='li',idPrefix='wincu',view}) {
+    function Card({scope,t,savePatch,supportsSetting,resetSettings,userKeys,as='li',idPrefix='wincu',view}) {
       if(view==='summary')return h('span',{'data-wincu-summary':true},t('pluginDescription'),' ',h('span',{style:{color:'var(--dsw-alias-label-link,#71a7ff)'}},t('openSettings')));
-      return h(SettingsGate,{scope,t,savePatch,as,idPrefix});
+      return h(SettingsGate,{scope,t,savePatch,supportsSetting,resetSettings,userKeys,as,idPrefix});
     }
     function SettingsGate(props){
       const state=React.useSyncExternalStore(fn=>props.scope.subscribe(fn),()=>props.scope.getSnapshot());
       if((state.status!==undefined&&state.status!=='ready')||!state.value)return h(props.as,{'data-wincu-unavailable':true},h('p',{role:'status'},props.t(state.status==='loading'?'loadingSettings':'notLoaded')),h('button',{type:'button',onClick:()=>window.location.reload()},props.t('reloadSettings')));
       return h(SettingsCard,props);
     }
-    function SettingsCard({scope,t,savePatch,as='li',idPrefix='wincu'}) {
+    // Settings that restart the plugin's tools when they change
+    // (toolSelectionKey in mcp/settings.mjs); the browser ones also close the
+    // DSH browser. The page says so when it saves one of them.
+    const BROWSER_KEYS=['browserEnabled','browserFirst','browserVisible','browserApp','browserPath','browserSignIn','browserAttachUser','browserExtension'];
+    const RESET_SKIP=['resumeToken','previewToken','progressPreviewToken'];
+    const RESTART_KEYS=['computerUseEnabled','toolPreset','enabledTools','mode','desktopTarget','vmBackend','hypervVm','virtualboxVm','remoteHost','visualControlsEnabled','visualPython'];
+    // A virtual machine needs its name (Hyper-V) or address (Remote Windows)
+    // before DSH can work in it; Windows Sandbox needs neither.
+    const vmReady=c=>c.desktopTarget!=='hyperv'||c.vmBackend==='wsb'||(c.vmBackend==='virtualbox'?/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(c.virtualboxVm):c.vmBackend==='winrm'?isValidRemoteHost(c.remoteHost):Boolean(String(c.hypervVm??'').trim())&&!String(c.hypervVm).trim().startsWith('-'));
+    const VM_LABELS={hyperv:'vmBackendHyperv',wsb:'vmBackendWsb',virtualbox:'vmBackendVirtualBox',winrm:'vmBackendWinrm'};
+    function SettingsCard({scope,t,savePatch,supportsSetting=()=>true,resetSettings,userKeys,as='li',idPrefix='wincu'}) {
       const state = React.useSyncExternalStore(listener => scope.subscribe(listener), () => scope.getSnapshot());
+      // The host sets the width: about 560 px in the settings dialog, up to
+      // 960 px on the Plugins page (the card stops at 760). Below 680 px the
+      // fields under More options take one column, so no control is squeezed.
+      const rootRef=React.useRef(null),[narrow,setNarrow]=React.useState(false);
+      React.useLayoutEffect(()=>{
+        const element=rootRef.current;
+        if(!element||typeof ResizeObserver!=='function')return;
+        const check=()=>setNarrow(element.clientWidth<680);
+        check();
+        const observer=new ResizeObserver(check);
+        observer.observe(element);
+        return ()=>observer.disconnect();
+      },[]);
       const available=state.status===undefined?state.value!==undefined:state.status==='ready';
       const writable=available&&state.writable;
       const saved = {...defaults,...state.value};
       saved.desktopTarget = LEGACY_DESKTOP_TARGETS[saved.desktopTarget] ?? saved.desktopTarget;
       if(!state.value?.toolPreset||saved.toolPreset==='auto')saved.toolPreset=saved.enabledTools.length===allToolNames.length
         ? (saved.mode==='lazy'?'lazy':'full') : 'custom';
-      const [draft,setDraft] = React.useState(saved), [dirty,setDirty] = React.useState(false);
-      const [saving,setSaving] = React.useState(false), [message,setMessage] = React.useState(''),[tone,setTone]=React.useState('');
+      // Every change applies at once, as on DSH's own settings pages: a switch
+      // or a choice when it is made, a typed value on Enter or when its field
+      // loses focus. A value on its way to DSH shows at once (pending). A
+      // virtual machine that still needs its name or address waits (held) and
+      // applies together with it, so DSH never switches to a machine it
+      // cannot reach.
+      const [pending,setPending]=React.useState({}),[typed,setTyped]=React.useState({}),[held,setHeld]=React.useState({});
+      const [status,setStatus]=React.useState(null);
+      const view={...saved,...pending,...held};
+      const viewRef=React.useRef(view);viewRef.current=view;
+      const hostSave=React.useRef(savePatch);hostSave.current=savePatch;
+      const queue=React.useRef({patch:{},note:undefined,timer:0,chain:Promise.resolve(),running:0});
+      const statusTimer=React.useRef(0);
+      const showStatus=(next,ms)=>{clearTimeout(statusTimer.current);setStatus(next);if(ms)statusTimer.current=setTimeout(()=>setStatus(null),ms);};
+      const fail=text=>showStatus({tone:'error',text},10000);
+      // Changes made close together reach DSH as one save. Saves run one after
+      // another, each against the revision the one before left; a rejected
+      // save is tried once more against the host's current revision.
+      const flush=()=>{
+        const q=queue.current;clearTimeout(q.timer);q.timer=0;
+        const patch=q.patch,note=q.note;q.patch={};q.note=undefined;
+        if(!Object.keys(patch).length)return q.chain;
+        q.running++;
+        showStatus({tone:'saving',text:t('saving')});
+        q.chain=q.chain.then(async()=>{
+          const sent={...patch},stored=scope.getSnapshot().value??{};
+          // A host that knows only one of the two switches stores both together.
+          if('computerUseEnabled' in sent&&stored.browserEnabled===undefined&&supportsSetting('browserEnabled'))sent.browserEnabled=viewRef.current.browserEnabled;
+          if('browserEnabled' in sent&&stored.computerUseEnabled===undefined&&supportsSetting('computerUseEnabled'))sent.computerUseEnabled=viewRef.current.computerUseEnabled;
+          let failure;
+          try{await hostSave.current(sent);}
+          catch(first){
+            if(String(first?.message||first)===t('settingsRestartHint'))failure=first;
+            else{await new Promise(resolve=>setTimeout(resolve,300));try{await hostSave.current(sent);}catch(error){failure=error;}}
+          }
+          q.running--;
+          setPending(current=>{const next={...current};for(const [key,value] of Object.entries(patch))if(equal(next[key],value))delete next[key];return next;});
+          if(failure)return fail(t('failed')+': '+String(failure.message||failure));
+          if(q.running||Object.keys(q.patch).length)return;
+          const keys=Object.keys(patch),later=keys.some(key=>BROWSER_KEYS.includes(key)||RESTART_KEYS.includes(key));
+          showStatus({tone:'success',text:t(note??(keys.some(key=>BROWSER_KEYS.includes(key))?'savedBrowser':later?'savedLater':'saved'))},note||!later?2000:5000);
+        });
+        return q.chain;
+      };
+      const commit=(patch,{delay=0,note}={})=>{
+        if(!writable||!Object.keys(patch).length)return;
+        const q=queue.current;
+        Object.assign(q.patch,patch);if(note)q.note=note;
+        setPending(current=>({...current,...patch}));
+        clearTimeout(q.timer);q.timer=setTimeout(flush,delay);
+      };
+      // Restore defaults clears what the user changed, as DSH's own 恢复默认
+      // does: DSH lists those fields in the user layer, and an older host
+      // compares the stored values with the defaults. The three tokens only
+      // trigger a preview or a resume, so they are left alone.
+      const [confirmReset,setConfirmReset]=React.useState(false);
+      const layeredKeys=userKeys?.();
+      const changedKeys=(layeredKeys??Object.keys(defaults).filter(key=>Object.hasOwn(state.value,key)&&!equal(state.value[key],defaults[key]))).filter(key=>!RESET_SKIP.includes(key));
+      const hostReset=React.useRef(resetSettings);hostReset.current=resetSettings;
+      const restoreDefaults=async()=>{
+        setConfirmReset(false);
+        const keys=changedKeys.slice(),q=queue.current;
+        if(!keys.length||!hostReset.current)return;
+        clearTimeout(q.timer);q.timer=0;q.patch={};q.note=undefined;
+        await q.chain.catch(()=>{});
+        setPending({});setTyped({});setHeld({});setRecording(false);
+        showStatus({tone:'saving',text:t('saving')});
+        try{await hostReset.current(keys);showStatus({tone:'success',text:t('resetDone')},3000);}
+        catch(error){fail(t('failed')+': '+String(error?.message||error));}
+      };
+      // Leaving the page sends what is still waiting (the tool checklist waits briefly).
+      React.useEffect(()=>()=>{clearTimeout(statusTimer.current);if(Object.keys(queue.current.patch).length)flush();},[]);
       const [recording,setRecording] = React.useState(false), [recordMessage,setRecordMessage] = React.useState('');
-      const [noteView,setNoteView] = React.useState(null), [noteSaving,setNoteSaving] = React.useState(false);
       const [hypervConfiguring,setHypervConfiguring] = React.useState(false), [hypervMessage,setHypervMessage] = React.useState('');
-      const [hypervProbe,setHypervProbe] = React.useState(null);
+      const [vmProbes,setVmProbes] = React.useState({});
+      const [vmRefresh,setVmRefresh] = React.useState(0);
+      const [vision,setVision] = React.useState({phase:'idle'});
+      const [browserProbe,setBrowserCheck] = React.useState({phase:'idle'});
+      // #112: which browsers have the extension, read once and then every 3 s
+      // while it should connect (the guide is open, or it was installed
+      // before), so "connected" shows by itself once the user has loaded it;
+      // every 5 s while connected, so a browser that closes shows too.
+      const [extension,setExtension]=React.useState(null),[extensionGuide,setExtensionGuide]=React.useState(false),[guideBrowser,setGuideBrowser]=React.useState('');
+      const keptFolder=extension?.profileFolder || (extension ? '%LOCALAPPDATA%\\dsh-computer-use-win\\agent-browser' : null); // Hosts predating #117
+      const extensionOn=view.browserEnabled&&view.browserExtension!==false&&supportsSetting('browserExtension');
+      const loadExtension=(method='GET')=>requestJson(BROWSER_EXTENSION_ROUTE,{method,...(method==='POST'?{body:{}}:{}),headers:{'x-wcu-request':'1'},timeoutMs:30000})
+        .then(({status,data})=>{if(status===200&&data?.ok)setExtension(data);}).catch(()=>{});
+      const extensionConnected=Boolean(extension?.browsers?.some(item=>item.connected));
+      const extensionSeen=Boolean(extension?.browsers?.some(item=>item.seenAt||item.inProfile?.installed));
+      React.useEffect(()=>{if(supportsSetting('browserExtension'))void loadExtension();},[extensionOn]);
       React.useEffect(()=>{
-        if(draft.desktopTarget!=='hyperv'||hypervProbe!==null)return;
+        if(!extensionOn||!(extensionGuide||extensionSeen||extensionConnected))return;
+        const timer=setInterval(()=>void loadExtension(),extensionConnected?5000:3000);
+        return ()=>clearInterval(timer);
+      },[extensionOn,extensionConnected,extensionGuide,extensionSeen]);
+      React.useEffect(()=>{if(extensionConnected)setExtensionGuide(false);},[extensionConnected]);
+      // Auto-update installs nothing where the plugin cannot install (a
+      // command-line `dsh web`), so the switch locks there. Asked only with
+      // Auto-check on: with it off, the switch is locked anyway.
+      const [installable,setInstallable] = React.useState(true);
+      React.useEffect(()=>{
+        if(view.updateCheck===false)return;
+        let live=true;
+        void probeInstallable().then(answer=>{if(live&&answer!==undefined)setInstallable(answer);});
+        return ()=>{live=false;};
+      },[view.updateCheck]);
+      React.useEffect(()=>{
+        if(!view.computerUseEnabled||view.desktopTarget!=='hyperv'){setVmProbes({});return;}
+        const backend=view.vmBackend||'hyperv';
         let cancelled=false;
-        requestJson('/dsh-computer-use-win/api/hyperv',{method:'GET',headers:{'x-wcu-request':'1'},timeoutMs:30000})
-          .then(({data})=>{if(!cancelled&&data?.ok)setHypervProbe(data);})
-          .catch(()=>{});
+        requestJson('/dsh-computer-use-win/api/hyperv?backend='+encodeURIComponent(backend),{method:'GET',headers:{'x-wcu-request':'1'},timeoutMs:30000})
+          .then(({data})=>{if(!cancelled&&data)setVmProbes(prev=>({...prev,[backend]:{...data,backend:data.backend||backend}}));})
+          .catch(()=>{if(!cancelled&&backend==='virtualbox')setVmProbes(prev=>({...prev,[backend]:{backend,ok:false}}));});
         return ()=>{cancelled=true;};
-      },[draft.desktopTarget,hypervProbe]);
-      const savedKey = JSON.stringify(Object.fromEntries(Object.keys(defaults).map(key=>[key,saved[key]])));
-      const visibleBeforeFirefox=React.useRef(null),attachBeforeFirefox=React.useRef(null),prevSaved=React.useRef(saved);
-      const liveOverlayKeys=['progressOverlayWidth','progressOverlayHeight','progressOverlayPosition','progressOverlayX','progressOverlayY','progressOverlayLocked','progressOverlayEnabled'];
-      React.useEffect(()=>{
-        const prev=prevSaved.current;prevSaved.current=saved;
-        if(!dirty){setDraft(saved);visibleBeforeFirefox.current=null;attachBeforeFirefox.current=null;return;}
-        const synced={};
-        for(const key of Object.keys(defaults))if(!equal(saved[key],prev[key])&&!equal(draft[key],saved[key])&&(liveOverlayKeys.includes(key)||equal(draft[key],prev[key])))synced[key]=saved[key];
-        if(Object.keys(synced).length){const next={...draft,...synced};setDraft(next);setDirty(Object.keys(defaults).some(key=>!equal(next[key],saved[key])));}
-      },[savedKey,dirty]);
+      },[view.computerUseEnabled,view.desktopTarget,view.vmBackend,vmRefresh]);
+      const activeProbe=view.computerUseEnabled&&view.desktopTarget==='hyperv'&&vmProbes[view.vmBackend]?.backend===view.vmBackend?vmProbes[view.vmBackend]:null;
+      // A typed value: the field shows it until it applies (Enter or leaving
+      // the field) or Escape puts the stored value back.
+      const typedValue=(key,shown=view[key])=>typed[key]??String(shown??'');
+      const type=(key,value)=>setTyped(current=>({...current,[key]:value}));
+      const untype=key=>setTyped(current=>{if(!(key in current))return current;const next={...current};delete next[key];return next;});
+      const typedKeys=(key,apply)=>event=>{if(event.nativeEvent?.isComposing||event.isComposing)return;if(event.key==='Enter'){event.preventDefault();apply();}else if(event.key==='Escape'&&key in typed){event.preventDefault();event.stopPropagation();untype(key);}};
+      const typedProps=(key,apply,shown)=>({value:typedValue(key,shown),onChange:e=>type(key,e.target.value),onBlur:apply,onKeyDown:typedKeys(key,apply)});
+      // #74: an unchanged banner text shows in the interface language.
+      const shownIndicatorText=isDefaultIndicatorText(view.indicatorText)&&view.indicatorText.trim()?t('indicatorDefault'):view.indicatorText;
+      const applyIndicatorText=()=>{
+        if(!('indicatorText' in typed))return;
+        const text=typed.indicatorText;untype('indicatorText');
+        if(text===shownIndicatorText)return;
+        if(!text.trim()||text.length>settingRules.indicatorText.maxLength||/[\r\n\x00-\x1f]/.test(text))return fail(t('invalidText'));
+        commit({indicatorText:text});
+      };
+      const applyInteger=key=>{
+        if(!(key in typed))return;
+        const raw=String(typed[key]).trim(),rule=settingRules[key],value=Number(raw);untype(key);
+        if(raw===''||!Number.isInteger(value)||value<rule.min||value>rule.max)return fail(fill(t('invalidNumber'),{min:rule.min,max:rule.max}));
+        if(value!==view[key])commit({[key]:value});
+      };
+      const applyLockShortcut=raw=>{
+        if(raw===undefined&&!('progressLockShortcut' in typed))return;
+        const value=formatShortcutInput(raw??typed.progressLockShortcut);untype('progressLockShortcut');
+        if(value===view.progressLockShortcut)return;
+        if(!isValidShortcut(value))return fail(t('invalidShortcut'));
+        if(value&&value===view.stopShortcut)return fail(t('shortcutConflict'));
+        commit({progressLockShortcut:value});
+      };
+      const applyVisualPython=()=>{
+        if(!('visualPython' in typed))return;
+        const value=typed.visualPython.trim();untype('visualPython');
+        if(value!==view.visualPython)commit({visualPython:value});
+      };
+      // A path copied with Explorer's "Copy as path" comes in quotes.
+      const browserPath=typedValue('browserPath').trim().replace(/^"(.*)"$/,'$1').trim();
+      const browserCheck=browserProbe.path===browserPath?browserProbe:{phase:'idle'};
+      const applyBrowserPath=()=>{
+        if(!('browserPath' in typed))return;
+        untype('browserPath');
+        if(browserPath!==view.browserPath){setBrowserCheck({phase:'idle'});commit({browserPath});}
+      };
+      // Work mode and its virtual machine. A machine still missing its name or
+      // address is shown with its setup but not saved yet.
+      const changeWork=patch=>{
+        setHypervMessage('');
+        const base={...saved,...pending},choice={...held,...patch},next={...base,...choice};
+        if(!vmReady(next)){setHeld(choice);return;}
+        setHeld({});
+        if(next.desktopTarget==='hyperv'&&base.desktopTarget!=='hyperv')choice.browserAttachUser=false;
+        commit(Object.fromEntries(Object.entries(choice).filter(([key,value])=>!equal(value,base[key]))));
+      };
+      // Desktop Computer Use can be turned off whatever the work mode. Turned
+      // back on over a virtual machine that still lacks its name or address
+      // (saved while it was off), DSH works in Low disruption and the page
+      // keeps the machine waiting for that field.
+      const setComputerUse=on=>{
+        const base={...saved,...pending};
+        if(on&&!vmReady(base)){setHeld(current=>({...current,desktopTarget:'hyperv'}));commit({computerUseEnabled:true,desktopTarget:'quiet'});return;}
+        commit({computerUseEnabled:on});
+      };
+      const applyVmField=key=>{
+        if(!(key in typed))return;
+        const value=typed[key].trim();untype(key);
+        if(value===view[key])return;
+        const valid=key==='remoteHost'?isValidRemoteHost(value):Boolean(value)&&!value.startsWith('-');
+        if(!valid)return fail(t(key==='remoteHost'?'winrmHostRequired':'hypervVmRequired'));
+        changeWork({[key]:value});
+      };
       // The Firefox that DSH starts has no window yet, so choosing Firefox turns
-      // the switches off, and choosing another browser turns them back.
-      const change = (field,value) => {const next={...draft,[field]:value};
-        if(field==='desktopTarget'&&value==='hyperv')next.browserAttachUser=false;
-        if(field==='desktopTarget'||field==='hypervVm'||field==='vmBackend'||field==='remoteHost')setHypervMessage('');
-        // Choosing Custom starts with every tool checked: the user unchecks what
-        // to leave out and saves. A Custom selection already saved stays as saved.
-        if(field==='toolPreset'&&value==='custom'&&draft.toolPreset!=='custom')next.enabledTools=saved.toolPreset==='custom'?saved.enabledTools:[...allToolNames];
-        if(field==='browserApp'&&value==='firefox'&&draft.browserApp!=='firefox'){visibleBeforeFirefox.current=draft.browserVisible;attachBeforeFirefox.current=draft.browserAttachUser;next.browserVisible=false;next.browserAttachUser=false;}
-        else if(field==='browserApp'&&draft.browserApp==='firefox'&&value!=='firefox'){if(visibleBeforeFirefox.current!==null){next.browserVisible=visibleBeforeFirefox.current;visibleBeforeFirefox.current=null;}if(attachBeforeFirefox.current!==null){next.browserAttachUser=attachBeforeFirefox.current;attachBeforeFirefox.current=null;}}
-        setDraft(next);setDirty(Object.keys(defaults).some(key=>!equal(next[key],saved[key])));setMessage('');};
-      const selectTools=(names,enabled)=>{const selected=new Set(draft.enabledTools);for(const name of names)enabled?selected.add(name):selected.delete(name);change('enabledTools',allToolNames.filter(name=>selected.has(name)));};
+      // the window and attach switches off, and choosing another browser turns them back.
+      const beforeFirefox=React.useRef(null);
+      const chooseBrowserApp=value=>{
+        const patch={browserApp:value};
+        if(value==='firefox'&&view.browserApp!=='firefox'){beforeFirefox.current={browserVisible:view.browserVisible,browserAttachUser:view.browserAttachUser};patch.browserVisible=false;patch.browserAttachUser=false;}
+        else if(view.browserApp==='firefox'&&value!=='firefox'&&beforeFirefox.current){Object.assign(patch,beforeFirefox.current);beforeFirefox.current=null;}
+        commit(patch);
+      };
+      const selectTools=(names,enabled)=>{const selected=new Set(view.enabledTools);for(const name of names)enabled?selected.add(name):selected.delete(name);commit({enabledTools:allToolNames.filter(name=>selected.has(name))},{delay:800});};
+      // A new stop key applies once recorded, unless the overlay's lock key already uses it.
+      const captureStop=shortcut=>{
+        setRecording(false);setRecordMessage('');
+        if(shortcut&&shortcut===viewRef.current.progressLockShortcut)return fail(t('shortcutConflict'));
+        commit({stopShortcut:shortcut});
+      };
       React.useEffect(()=>{
         if(!recording)return;
-        if(!writable||saving){setRecording(false);return;}
+        if(!writable){setRecording(false);return;}
         const native=window.dshDesktop?.shortcuts;
         let disposed=false,timer;
         const cancel=()=>{setRecording(false);setRecordMessage('recordCancelled');};
@@ -1010,7 +1405,7 @@ window.__ModuleLoader__.load({
           if(event.repeat||['Control','Alt','Shift','Meta','OS'].includes(event.key))return;
           const shortcut=shortcutFromEvent(event);
           if(!shortcut){setRecordMessage('unsupportedKey');return;}
-          change('stopShortcut',shortcut);setRecordMessage('');setRecording(false);
+          captureStop(shortcut);
         };
         const start=()=>{
           if(disposed)return;
@@ -1023,219 +1418,444 @@ window.__ModuleLoader__.load({
         if(native?.recording)native.recording(true).then(start,()=>{if(!disposed){setRecording(false);setRecordMessage('recordUnavailable');}});
         else start();
         return ()=>{disposed=true;clearTimeout(timer);window.removeEventListener('keydown',keydown,true);window.removeEventListener('blur',cancel);if(native?.recording)native.recording(false).catch(console.error);};
-      },[recording,writable,saving,savedKey]);
-      const run = async (patch,success) => {
-        setSaving(true);setMessage('');
-        try {await savePatch(patch);setMessage(t(success));setTone('success');return true;}
-        catch(error){setMessage(t('failed')+': '+String(error.message||error));setTone('error');return false;}
-        finally{setSaving(false);}
-      };
-      // Persist section-scoped actions without committing unrelated draft fields.
-      const overlayKeys=Object.keys(defaults).filter(key=>key.startsWith('progress'));
-      const indicatorKeys=['indicatorEnabled','cursorIndicatorEnabled','indicatorPosition','indicatorIdleMs','indicatorText','remoteIndicatorVisible'];
-      const validInt=(value,rule)=>Number.isInteger(value)&&value>=rule.min&&value<=rule.max;
-      const validIndicator=d=>Boolean(d.indicatorText.trim())&&d.indicatorText.length<=settingRules.indicatorText.maxLength&&!/[\r\n\x00-\x1f]/.test(d.indicatorText)&&validInt(d.indicatorIdleMs,settingRules.indicatorIdleMs);
-      const validOverlay=(d,lockKey)=>['progressOverlayOpacity','progressOverlayWidth','progressOverlayHeight','progressOverlayX','progressOverlayY'].every(k=>validInt(d[k],settingRules[k]))&&isValidShortcut(lockKey);
-      const applySectionPatch=async(patch,success='saved')=>{
-        const next={...draft,...patch};setDraft(next);
-        if(await run(patch,success)){
-          const base={...saved,...patch};setDirty(Object.keys(defaults).some(key=>!equal(next[key],base[key])));
-        }else setDirty(true);
-      };
-      const applyOverlaySwitch=(field,value)=>applySectionPatch({[field]:value});
-      const openProgress=()=>{
-        const lockKey=formatShortcutInput(draft.progressLockShortcut);
-        if(!validOverlay(draft,lockKey)){setMessage(t('invalidOverlay'));setTone('error');return;}
-        if(lockKey&&lockKey===(draft.stopShortcut||saved.stopShortcut)){setMessage(t('shortcutConflict'));setTone('error');return;}
-        return applySectionPatch({...Object.fromEntries(overlayKeys.map(key=>[key,draft[key]])),progressLockShortcut:lockKey,progressOverlayEnabled:true,progressPreviewToken:Date.now()});
-      };
-      const previewIndicator=()=>{
-        if(!validIndicator(draft)){setMessage(t('invalid'));setTone('error');return;}
-        return applySectionPatch({...Object.fromEntries(indicatorKeys.map(key=>[key,draft[key]])),previewToken:Date.now()},'previewed');
-      };
-      const save = async () => {
-        const lockKey=formatShortcutInput(draft.progressLockShortcut);
-        const normalized=lockKey===draft.progressLockShortcut?draft:{...draft,progressLockShortcut:lockKey};
-        if(normalized!==draft)setDraft(normalized);
-        if(!validIndicator(normalized)){setMessage(t('invalid'));setTone('error');return;}
-        if(!validOverlay(normalized,lockKey)){setMessage(t('invalidOverlay'));setTone('error');return;}
-        if(lockKey&&lockKey===normalized.stopShortcut){setMessage(t('shortcutConflict'));setTone('error');return;}
-        if(normalized.desktopTarget==='hyperv'){
-          if(normalized.vmBackend==='winrm'){if(!isValidRemoteHost(normalized.remoteHost)){setMessage(t('winrmHostRequired'));setTone('error');return;}}
-          else if(!normalized.hypervVm.trim()||normalized.hypervVm.trim().startsWith('-')){setMessage(t('hypervVmRequired'));setTone('error');return;}
-        }
-        const patch=Object.fromEntries(Object.keys(defaults).filter(key=>!equal(normalized[key],saved[key])).map(key=>[key,normalized[key]]));
-        if(Object.keys(patch).length===0){setDirty(false);setMessage(t('saved'));setTone('success');return;}
-        if(await run(patch,'saved'))setDirty(false);
-      };
+      },[recording,writable]);
       // The result says which setup step to look at; Windows' own words stay
       // in the tooltip.
       const configureHyperv = async () => {
         setHypervConfiguring(true);setHypervMessage('');
-        const remote=saved.vmBackend==='winrm',issues=remote?WINRM_ISSUES:HYPERV_ISSUES,failed=remote?'winrmFailed':'hypervFailed';
+        const backend=saved.vmBackend||'hyperv';
+        const issues=backend==='virtualbox'?VBOX_ISSUES:backend==='winrm'?WINRM_ISSUES:backend==='wsb'?WSB_ISSUES:HYPERV_ISSUES;
+        const readyKey=backend==='virtualbox'?'vboxReady':backend==='winrm'?'winrmReady':backend==='wsb'?'wsbReady':'hypervReady';
+        const failedKey=backend==='virtualbox'?'vboxFailed':backend==='winrm'?'winrmFailed':backend==='wsb'?'wsbFailed':'hypervFailed';
         try {
           const {status,data}=await requestJson('/dsh-computer-use-win/api/hyperv',{method:'POST',body:{},headers:{'x-wcu-request':'1'},timeoutMs:165000});
-          const detail=String(data?.error||''),issue=issues[data?.ok?data.missing:detail.match(/^WCU_(?:HYPERV|REMOTE)_[A-Z_]+/)?.[0]];
+          const detail=String(data?.error||''),issue=issues[data?.ok?data.missing:detail.match(/^WCU_(?:HYPERV|REMOTE|WSB|VBOX)_[A-Z_]+/)?.[0]];
           setHypervMessage(data?.cancelled?{text:t('reportCancelledConnection')}
-            :data?.ok?(issue?{text:t(issue[0]),tone:'warning',step:issue[1]}:{text:t(remote?'winrmReady':'hypervReady'),tone:'success'})
+            :data?.ok?(issue?{text:t(issue[0]),tone:'warning',step:issue[1]}:{text:t(readyKey),tone:'success'})
             :issue?{text:t(issue[0]),tone:'error',step:issue[1],detail}
-            :{text:t(failed)+(detail?' '+detail:status===409?' '+t('hypervBusy'):''),tone:'error'});
-        } catch {setHypervMessage({text:t(failed),tone:'error'});}
+            :{text:t(failedKey)+(detail?' '+detail:status===409?' '+t('hypervBusy'):''),tone:'error'});
+        } catch {setHypervMessage({text:t(failedKey),tone:'error'});}
         finally {setHypervConfiguring(false);}
       };
-      // The support note is a display choice. Save it at once, outside the draft,
-      // so it never saves or discards other pending changes.
-      React.useEffect(()=>setNoteView(null),[saved.communityNote]);
-      const noteCompact=(noteView??saved.communityNote)==='link';
-      const toggleNote = async () => {
-        const next=noteCompact?'full':'link';
-        setNoteView(next);setNoteSaving(true);
-        try {await savePatch({communityNote:next});}
-        catch(error){setNoteView(null);setMessage(t('failed')+': '+String(error.message||error));setTone('error');}
-        finally{setNoteSaving(false);}
+      // Check environment: the Python the setting selects, its packages and
+      // where the models come from. A path still being typed applies first.
+      const checkVision=async()=>{
+        const waiting='visualPython' in typed||Object.keys(queue.current.patch).length>0;
+        applyVisualPython();
+        setVision({phase:'running'});
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if(waiting){await flush();await new Promise(resolve=>setTimeout(resolve,500));}
+        try{
+          const {status,data}=await requestJson(VISION_CHECK_ROUTE,{method:'POST',body:{},headers:{'x-wcu-request':'1'},timeoutMs:70000});
+          setVision(status===200&&data?.ok?{phase:'done',result:data}:{phase:'failed'});
+        }catch{setVision({phase:'failed'});}
       };
-      const disabled = saving||!writable||recording,indicatorDisabled=disabled||!draft.indicatorEnabled;
-      const activeTools=draft.toolPreset==='lazy'?['tools']:draft.toolPreset==='full'?allToolNames:draft.toolPreset==='lite'?liteToolNames:draft.enabledTools;
-      const customDisabled=disabled||draft.toolPreset!=='custom';
-      const dirtyStatus=[t('dirty'),['browserVisible','browserApp','browserSignIn','browserAttachUser'].some(key=>draft[key]!==saved[key])?t('browserChange'):'',['toolPreset','enabledTools','mode'].some(key=>!equal(draft[key],saved[key]))?t('toolsChange'):''].filter(Boolean).join(' ');
-      const radio=(field,value,label)=>h('label',{key:value},h('input',{type:'radio',name:idPrefix+'-'+field,id:idPrefix+'-'+field+'-'+value,value,checked:draft[field]===value,disabled:indicatorDisabled,onChange:()=>change(field,value)}),label);
+      // Check the custom browser: what the program is and whether it starts as
+      // DSH starts it. A path still being typed applies first.
+      const checkCustomBrowser=async()=>{
+        applyBrowserPath();
+        const probe={phase:'running',path:browserPath};
+        setBrowserCheck(probe);
+        const finish=result=>setBrowserCheck(current=>current===probe?{...result,path:browserPath}:current);
+        try{
+          await flush();
+          if((scope.getSnapshot().value?.browserPath??'')!==browserPath)return finish({phase:'failed'});
+          const {status,data}=await requestJson(BROWSER_CHECK_ROUTE,{method:'POST',body:{},headers:{'x-wcu-request':'1'},timeoutMs:70000});
+          finish(status===200&&data?.ok&&data.path===browserPath?{phase:'done',result:data}:{phase:'failed'});
+        }catch{finish({phase:'failed'});}
+      };
+      // One line for what the program is, one for how it started or why not;
+      // the plugin's own words stay in the tooltip.
+      const browserLines=result=>{
+        const lines=[],failure=result.failure;
+        if(result.engine==='gecko')lines.push({tone:'success',text:fill(t('browserCheckGecko'),{name:result.name??'Firefox',version:result.version??''}).replace(/\s+([，,])/,'$1')});
+        if(result.engine==='chromium')lines.push({tone:'success',text:fill(t('browserCheckChromium'),{name:result.name??''})});
+        if(result.started)lines.push({tone:'success',text:fill(t('browserCheckReady'),{seconds:result.seconds??'?'})});
+        if(failure){
+          // The cause in red, then what to do on a line of its own, so each
+          // breaks between sentences.
+          const key={empty:'browserCheckEmpty',notExe:'browserCheckNotExe',notFound:'browserCheckNotFound',unknownEngine:'browserCheckUnknown',policy:'browserCheckPolicy',blocked:'browserCheckBlocked',dll:'browserCheckDll',timeout:'browserCheckTimeout',exited:'browserCheckExited'}[failure.reason]||'browserCheckFailed';
+          const fix={policy:failure.source?'browserCheckPolicyWhere':null,blocked:'browserCheckBlockedFix',dll:'browserCheckDllFix',timeout:failure.headlessOnly?'browserCheckHeadlessOnly':null}[failure.reason];
+          const values={source:failure.source??'',seconds:20,code:failure.exitCode??''};
+          lines.push({tone:'error',text:fill(t(key),values),title:failure.message});
+          if(fix)lines.push({tone:'hint',text:fill(t(fix),values)});
+        }
+        return lines;
+      };
+      const visionLines=result=>{
+        const python=result.python??{},lines=[];
+        lines.push(!python.found?{tone:'error',text:t('visionPythonMissing')}
+          :python.versionState==='old'?{tone:'error',text:fill(t('visionPythonOld'),{version:python.version})}
+          :python.versionState==='new'?{tone:'warning',text:fill(t('visionPythonNew'),{version:python.version})}
+          :{tone:'success',text:fill(t('visionPythonOk'),{version:python.version}),title:python.executable||python.path});
+        if(python.found&&Array.isArray(result.missing))lines.push(result.missing.length?{tone:'error',text:fill(t('visionPackagesMissing'),{names:result.missing.join(', ')})}:{tone:'success',text:t('visionPackagesOk')});
+        let endpoint=result.endpoint;try{endpoint=new URL(result.endpoint).host;}catch{}
+        lines.push(result.models==='prepared'?{tone:'success',text:t('visionModelsPrepared'),title:result.modelsFolder}
+          :result.models==='cached'?{tone:'success',text:t('visionModelsCached')}
+          :result.reachable===false?{tone:'error',text:fill(t('visionModelsBlocked'),{endpoint})}
+          :{tone:'success',text:t('visionModelsDownload')});
+        return lines;
+      };
+      const noteCompact=view.communityNote==='link';
+      const disabled=!writable||recording,desktopDisabled=disabled||!view.computerUseEnabled,browserDisabled=!view.browserEnabled,indicatorSectionDisabled=disabled||!view.computerUseEnabled,indicatorDisabled=indicatorSectionDisabled||!view.indicatorEnabled,stopDisabled=disabled||!view.computerUseEnabled;
+      const desktopOnlySet=new Set(desktopOnlyToolNames);
+      const toolAvailable=name=>name==='tools'?true:desktopOnlySet.has(name)?view.computerUseEnabled:(view.computerUseEnabled||view.browserEnabled);
+      const rawPresetTools=view.toolPreset==='lazy'?['tools']:view.toolPreset==='full'?allToolNames:view.toolPreset==='lite'?liteToolNames:view.enabledTools;
+      const activeTools=rawPresetTools.filter(toolAvailable);
+      const allowedComponentTools=allToolNames.filter(toolAvailable);
+      const customDisabled=disabled||view.toolPreset!=='custom';
+      const radio=(field,value,label)=>h('label',{key:value},h('input',{type:'radio',name:idPrefix+'-'+field,id:idPrefix+'-'+field+'-'+value,value,checked:view[field]===value,disabled:indicatorDisabled,onChange:()=>commit({[field]:value})}),label);
       const button=(label,props)=>h('button',{type:'button',...props},t(label));
       const linkIcon=kind=>kind==='github'?h('svg',{viewBox:'0 0 16 16','aria-hidden':true,focusable:false},h('path',{fill:'currentColor',stroke:'none',d:'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'})):h('svg',{viewBox:'0 0 24 24','aria-hidden':true,focusable:false},h('path',{d:kind==='star'?'m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L2.9 9.6l6.3-.9L12 3Z':kind==='issue'?'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9H13a8.5 8.5 0 0 1 8 8v.5Z':'M14 3h7v7M21 3 10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5'}));
-      const communityLink=(href,label,kind,title)=>h('a',{href,target:'_blank',rel:'noopener noreferrer',title:t(title),'aria-label':t(title)},linkIcon(kind),h('span',null,t(label)),linkIcon('external'));
+      const communityLink=(href,label,kind,title)=>h('a',{href,target:'_blank',rel:'noopener noreferrer',title:t(title),'aria-label':t(title)},linkIcon(kind),h('span',null,t(label)));
       const info=key=>h(Info,{id:idPrefix+'-tip-'+key,label:t('moreInfo'),text:t(key)});
       const head=(id,title,hint,...end)=>h('div',{className:'wcu-section-head'},h('h3',{id},t(title)),hint&&info(hint),end.length>0&&h('div',{className:'wcu-end'},...end));
-      // A setting reads as a picture of its effect, then its name and control,
-      // two to a row, so no switch sits far from its name.
+      // A setting reads as a small picture of its effect, then its name with
+      // its switch on the same line and one short line below, two to a row.
+      // Each switch ends at its column's right edge, so the switches of every
+      // card line up in two columns; the tiles stay narrow (the page is at
+      // most 560 px wide), so a short name leaves no wide gap before it. A
+      // choice or an action takes the second line, where a caption would be.
       const item=(art,...main)=>h('div',{className:'wcu-item'},art,h('div',{className:'wcu-item-main'},...main));
       // The hint icon stays on the line of the title's last word (or last two
-      // Chinese characters), so a narrow column never leaves it alone on a line.
-      const title=(text,hint,props)=>{const cut=/[\u2e80-\u9fff\uff00-\uffef]$/.test(text)?text.length-2:text.lastIndexOf(' ')+1;return h(props?.htmlFor?'label':'span',{className:'wcu-item-title',...props},text.slice(0,cut),h('span',{className:'wcu-nowrap'},text.slice(cut),hint&&info(hint)));};
+      // Chinese characters), so a narrow column never leaves it alone on a
+      // line. A title ending in brackets keeps them whole: "（实验）" never splits.
+      const title=(text,hint,props)=>{
+        const group=/[（(][^（()）]*[）)]$/.exec(text);
+        const cut=group?group.index:/[\u2e80-\u9fff\uff00-\uffef]$/.test(text)?text.length-2:text.lastIndexOf(' ')+1;
+        return h(props?.htmlFor?'label':'span',{className:'wcu-item-title',...props},text.slice(0,cut),h('span',{className:'wcu-nowrap'},text.slice(cut),hint&&(typeof hint==='string'?info(hint):hint)));
+      };
+      // A hint that explains the current choice rather than a fixed text.
+      const infoText=(id,text)=>h(Info,{id:idPrefix+'-tip-'+id,label:t('moreInfo'),text});
       const picture=art=>h('div',{className:'wcu-art','aria-hidden':true},art);
-      const toggle=(field,label,locked,checked=draft[field])=>h('input',{id:idPrefix+'-'+field,type:'checkbox',role:'switch','aria-label':t(label),checked,disabled:disabled||locked,onChange:e=>['progressOverlayEnabled','progressOverlayLocked'].includes(field)?applyOverlaySwitch(field,e.target.checked):change(field,e.target.checked)});
-      const switchItem=(field,label,hint,art,locked,checked)=>item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-'+field,'aria-hidden':true},art),title(t(label),hint,{htmlFor:idPrefix+'-'+field}),toggle(field,label,locked,checked));
+      const toggle=(field,label,locked,checked=view[field])=>h('input',{id:idPrefix+'-'+field,type:'checkbox',role:'switch','aria-label':t(label),checked,disabled:disabled||locked||!supportsSetting(field),onChange:e=>field==='computerUseEnabled'?setComputerUse(e.target.checked):commit({[field]:e.target.checked})});
+      const switchItem=(field,label,hint,art,locked,checked,note)=>item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-'+field,'aria-hidden':true},art),
+        h('div',{className:'wcu-item-head'},title(t(label),hint,{htmlFor:idPrefix+'-'+field}),toggle(field,label,locked,checked)),note);
+      // #116: Default off counts from the moment it is chosen, so the chats
+      // that exist then keep control. Default on clears that moment again.
+      const chatChoice=!view.showChatControls?'hidden':view.chatDefault==='off'?'off':'on';
+      const changeChat=value=>commit(value==='hidden'?{showChatControls:false}
+        :value==='off'?{showChatControls:true,chatDefault:'off',chatDefaultSince:Date.now()}
+        :{showChatControls:true,...(supportsSetting('chatDefault')&&(view.chatDefault==='off'||view.chatDefaultSince)?{chatDefault:'on',chatDefaultSince:0}:{})});
+      // An experimental feature says so in a small tag on its caption line, so
+      // its name stays short enough to share a line with its switch.
+      const caption=(key,experimental)=>h('span',{className:'wcu-caption'},experimental&&h('span',{className:'wcu-tag'},t('experimentalTag')),key&&t(key));
       const field=(label,control)=>h('div',{className:'wcu-field'},label,control);
-      const numProps=key=>({value:draft[key],onChange:e=>change(key,e.target.value===''?'':Number(e.target.value)),onBlur:()=>{if(draft[key]===''||Number.isNaN(draft[key]))change(key,saved[key]);}});
-      const allowedTools=['full','lazy'].includes(draft.toolPreset)?allToolNames:activeTools;
+      const select=(key,options,props={})=>h('select',{className:'wcu-control',id:idPrefix+'-'+key,value:view[key],disabled,onChange:e=>commit({[key]:e.target.value}),...props},...options.map(([value,label])=>h('option',{key:value,value},t(label))));
+      const allowedTools=(['full','lazy'].includes(view.toolPreset)?allToolNames:activeTools).filter(toolAvailable);
+      const desktopChoice=DESKTOP_OPTIONS.find(([value])=>value===view.desktopTarget)??DESKTOP_OPTIONS[0];
       const keycap=(key,label)=>h('kbd',{className:'wcu-key',key},label);
-      const shortcutKeys=recording?[h('span',{key:'listen'},t('listening')),h('small',{key:'cancel'},t('listeningCancel'))]
-        :draft.stopShortcut?draft.stopShortcut.split('+').flatMap((key,i)=>i?[h('span',{className:'wcu-plus',key:'+'+i},' + '),keycap(i,key)]:[keycap(i,key)])
+      const shortcutKeys=recording?[h('span',{key:'listen'},t('listening'))]
+        :view.stopShortcut?view.stopShortcut.split('+').flatMap((key,i)=>i?[h('span',{className:'wcu-plus',key:'+'+i},' + '),keycap(i,key)]:[keycap(i,key)])
         :[keycap('esc','Esc'),h('small',{key:'default'},t('noShortcut').slice(3))];
-      const noteToggle=h('button',{type:'button',className:'wcu-fold','data-wincu-note-toggle':true,'aria-expanded':!noteCompact,title:t(noteCompact?'fullNoteTitle':'compactNoteTitle'),'aria-label':t(noteCompact?'fullNote':'compactNote'),disabled:noteSaving||saving||!writable,onClick:toggleNote},!noteCompact&&h('span',null,t('compactNote')),h('svg',{viewBox:'0 0 16 16','aria-hidden':true,focusable:false},h('path',{d:'M4 10l4-4 4 4'})));
-      return h(as,{'data-wincu-settings':'true'},h('style',null,css),
+      const noteToggle=h('button',{type:'button',className:'wcu-fold','data-wincu-note-toggle':true,'aria-expanded':!noteCompact,title:t(noteCompact?'fullNoteTitle':'compactNoteTitle'),'aria-label':noteCompact?t('fullNote'):undefined,disabled:!writable,onClick:()=>commit({communityNote:noteCompact?'full':'link'})},noteCompact?h('svg',{viewBox:'0 0 16 16','aria-hidden':true,focusable:false},h('path',{d:'M4 6l4 4 4-4'})):t('compactNote'));
+      const capabilityNote=!view.computerUseEnabled&&!view.browserEnabled;
+      const vmHeld=Boolean(held.desktopTarget||held.vmBackend)&&!vmReady({...saved,...pending,...held});
+      const savedMode=saved.desktopTarget==='hyperv'?t(VM_LABELS[saved.vmBackend]||'modeVm'):t((DESKTOP_OPTIONS.find(([value])=>value===saved.desktopTarget)??DESKTOP_OPTIONS[0])[1]);
+      const stopTile=h('div',{className:'wcu-item','data-wincu-shortcut':'true'},
+        h('output',{className:'wcu-art wcu-shortcut-value','data-recording':recording,'data-keys':view.stopShortcut?view.stopShortcut.split('+').length:1,'aria-live':'polite','aria-label':t('extraStop')},...shortcutKeys),
+        h('div',{className:'wcu-item-main'},title(t('escTitle'),'stopHint'),
+          view.stopShortcut&&!recording&&h('span',{className:'wcu-caption','data-wincu-extra-stop':true},fill(t('extraStopCaption'),{keys:view.stopShortcut.split('+').join(' + ')})),
+          h('div',{className:'wcu-stop-actions'},
+            button(recording?'cancelRecord':view.stopShortcut?'rerecord':'record',{'data-wincu-record':true,title:t(recording?'listeningCancel':'shortcutHint'),disabled:!writable||!view.computerUseEnabled,onClick:()=>{setRecordMessage('');setRecording(!recording);}}),
+            view.stopShortcut&&!recording&&button('clearShortcut',{'data-wincu-clear-stop':true,title:t('clearShortcutTitle'),disabled:stopDisabled,onClick:()=>{setRecordMessage('');commit({stopShortcut:''});}}))));
+      const visionResult=vision.phase==='done'?visionLines(vision.result):null;
+      const browserResult=browserCheck.phase==='done'?browserLines(browserCheck.result):null;
+      const visionInVm=view.desktopTarget==='hyperv';
+      const onPluginPage=idPrefix==='wincu-plugin';
+      // #112: the extension serves the local browser lane only (bridgeConfig).
+      const extensionBlocked=view.desktopTarget==='hyperv'?'extensionInVm':view.browserApp==='firefox'?'extensionFirefox':null;
+      // inProfile is what the browser's own profile records say, read as
+      // Codex does: installed and switched on reads as installed while the
+      // browser is closed; installed but switched off (Edge's prompt to turn
+      // off developer-mode extensions) offers the way back on. Without it, a
+      // browser the extension once connected from reads as installed.
+      const connectedBrowser=extension?.browsers?.find(entry=>entry.connected);
+      const pendingExtensions=(extension?.browsers??[]).filter(entry=>entry.connected&&entry.updatePending);
+      const enabledBrowser=extension?.browsers?.find(entry=>entry.inProfile?.enabled);
+      const offBrowser=!enabledBrowser?extension?.browsers?.find(entry=>entry.inProfile?.installed):undefined;
+      const seenBrowser=enabledBrowser??extension?.browsers?.find(entry=>entry.seenAt&&!entry.inProfile);
+      const shownBrowser=connectedBrowser??offBrowser??seenBrowser,extensionName=id=>EXTENSION_BROWSERS[id]??id;
+      const extensionStatus=extension===null?'extensionChecking':!extension.available?'extensionUnavailable':connectedBrowser?'extensionConnected':offBrowser?'extensionDisabled':seenBrowser?'extensionSeen':'extensionMissing';
+      // Install opens the guide for the browser DSH uses, else Edge, and
+      // registers the host for browsers installed since DSH started. Turn
+      // on opens it for the browser where the extension is switched off.
+      const openExtensionGuide=prefer=>{
+        const ids=extension?.browsers?.filter(entry=>entry.installed).map(entry=>entry.id)??[];
+        setGuideBrowser(current=>prefer&&ids.includes(prefer)?prefer:ids.includes(current)?current:ids.includes(view.browserApp)?view.browserApp:ids.includes('edge')?'edge':ids[0]??'edge');
+        setExtensionGuide(true);void loadExtension('POST');
+      };
+      return h(as,{'data-wincu-settings':'true',ref:rootRef,'data-narrow':narrow||undefined},h('style',null,css),
         h('header',{className:'wcu-header'},
-          !noteCompact&&h('aside',{className:'wcu-community','data-wincu-community':'true'},h('p',null,t('starPrefix'),
-            communityLink('https://github.com/Yu-tao-Li/dsh-computer-use-win','starLink','star','starTitle'),t('starAfter'),t('issueBefore'),
-            communityLink('https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new','issueLink','issue','issueTitle'),t('issueAfter'),noteToggle)),
-          h('div',{className:'wcu-title-row'},h('h2',null,t('title')),h('span',{className:'wcu-version','data-wincu-version':true},'v'+PLUGIN_VERSION),
-            h('div',{className:'wcu-title-end'},h(UpdateInline,{t}),h(ReportButton,{t}),noteCompact&&h('div',{className:'wcu-header-actions','data-compact':true},h('a',{href:'https://github.com/Yu-tao-Li/dsh-computer-use-win',target:'_blank',rel:'noopener noreferrer',className:'wcu-project-icon',title:t('projectTitle'),'aria-label':t('projectTitle')},linkIcon('github'),h('span',null,'GitHub')),noteToggle))),
+          // One line where it fits (Chinese in the 559 px dialog); a narrower
+          // page breaks it between the two sentences, never inside one. The
+          // "折叠" control sits inside the note box, at its right end, so it is
+          // plain what it folds. Folded, the title row keeps a GitHub link and
+          // the expand chevron in one outlined group.
+          !noteCompact&&h('aside',{className:'wcu-community','data-wincu-community':'true'},h('p',null,
+            h('span',{className:'wcu-sentence'},t('starPrefix'),communityLink('https://github.com/Yu-tao-Li/dsh-computer-use-win','starLink','star','starTitle'),t('starAfter')),' ',
+            h('span',{className:'wcu-sentence'},t('issueBefore'),communityLink('https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new','issueLink','issue','issueTitle'),t('issueAfter'))),noteToggle),
+          // On the Plugins page DSH already shows the name and a description
+          // right above this card, so the card shows only its version there.
+          h('div',{className:'wcu-title-row'},!onPluginPage&&h('h2',null,t('title')),h('span',{className:'wcu-version','data-wincu-version':true},onPluginPage?fill(t('updateCurrent'),{version:PLUGIN_VERSION}):'v'+PLUGIN_VERSION),
+            h('div',{className:'wcu-title-end'},h(UpdateInline,{t,autoCheck:view.updateCheck!==false}),h(ReportButton,{t}),noteCompact&&h('div',{className:'wcu-header-actions','data-compact':true},h('a',{href:'https://github.com/Yu-tao-Li/dsh-computer-use-win',target:'_blank',rel:'noopener noreferrer',className:'wcu-project-icon',title:t('projectTitle'),'aria-label':t('projectTitle')},linkIcon('github'),h('span',null,'GitHub')),noteToggle))),
           h(UpdateNote,{t}),
-          h('p',null,t('intro'))),
-        h('section',{className:'wcu-section','aria-labelledby':idPrefix+'-tools-title'},
-          head(idPrefix+'-tools-title','toolsTitle','toolsInfo',h('span',{className:'wcu-tool-count','data-wincu-tool-count':true},draft.toolPreset==='lazy'?t('lazyCount')+' '+allToolNames.length:t('toolsSelected')+' '+activeTools.length+' / '+allToolNames.length)),
-          item(picture(arts.tools(new Set(activeTools),new Set(allowedTools))),
-            h('div',{className:'wcu-segment wcu-presets',role:'radiogroup','aria-label':t('toolsTitle')},...['full','lite','lazy','custom'].map(preset=>h('label',{key:preset},h('input',{type:'radio',name:idPrefix+'-toolPreset',id:idPrefix+'-toolPreset-'+preset,value:preset,checked:draft.toolPreset===preset,disabled,onChange:()=>change('toolPreset',preset)}),t(preset)))),
-            h('p',{className:'wcu-hint','data-wincu-preset-hint':true},t(draft.toolPreset+'Summary'))),
-          h('details',{className:'wcu-tool-detail','data-wincu-tools':true,hidden:draft.toolPreset!=='custom',open:draft.toolPreset==='custom'},h('summary',null,t('customTools')),
-            h('div',{className:'wcu-tool-body'},h('div',{className:'wcu-tool-toolbar'},button('allTools',{className:'wcu-small',disabled:customDisabled||draft.enabledTools.length===allToolNames.length,onClick:()=>change('enabledTools',[...allToolNames])}),button('noTools',{className:'wcu-small',disabled:customDisabled||!draft.enabledTools.length,onClick:()=>change('enabledTools',[])})),
-              ...toolGroups.map(([group,entries])=>{const names=entries.map(entry=>entry[0]),count=names.filter(name=>draft.enabledTools.includes(name)).length;return h('fieldset',{className:'wcu-tool-group',disabled:customDisabled,key:group},
-                h('legend',null,h('label',{className:'wcu-tool-group-label'},h('input',{type:'checkbox',id:idPrefix+'-tool-group-'+group,checked:count===names.length,'aria-checked':count&&count<names.length?'mixed':count===names.length,ref:input=>{if(input)input.indeterminate=count>0&&count<names.length;},onChange:e=>selectTools(names,e.target.checked)}),t('toolGroup_'+group),h('span',{className:'wcu-tool-count'},count+' / '+names.length))),
-                h('div',{className:'wcu-tool-grid'},...entries.map(([name])=>h('label',{className:'wcu-tool-item',key:name,title:'windows_computer_use_'+name},h('input',{type:'checkbox',id:idPrefix+'-tool-'+name,'data-wincu-tool':name,checked:draft.enabledTools.includes(name),disabled:customDisabled,onChange:e=>selectTools([name],e.target.checked)}),h('span',null,h('strong',null,t('tool_'+name)),h('small',null,t('toolHint_'+name)))))));})))),
-        h('section',{className:'wcu-section','aria-labelledby':idPrefix+'-desktop-title'},
-          head(idPrefix+'-desktop-title','workMode',null),
-          // Each mode says in one line when it fits. Low disruption's notes
-          // fold under More details; the virtual machine keeps its setup steps
-          // in view.
-          item(picture(arts.desktop(draft.desktopTarget)),
-            h('div',{className:'wcu-segment wcu-presets wcu-desktops',role:'radiogroup','aria-labelledby':idPrefix+'-desktop-title'},...DESKTOP_OPTIONS.map(([value,label])=>h('label',{key:value},
-              h('input',{type:'radio',name:idPrefix+'-desktopTarget',id:idPrefix+'-desktopTarget-'+value,value,checked:draft.desktopTarget===value,disabled,onChange:()=>change('desktopTarget',value)}),t(label)))),
-            h('p',{className:'wcu-hint','data-wincu-desktop-hint':true},t((DESKTOP_OPTIONS.find(([value])=>value===draft.desktopTarget)??DESKTOP_OPTIONS[0])[2]))),
-          draft.desktopTarget==='quiet'&&h('details',{className:'wcu-detail','data-wincu-quiet-notes':true},h('summary',null,t('moreNotes')),
-            h('div',{className:'wcu-notice'},h('ul',null,...[1,2,3,4].map(n=>h('li',{key:n},t('modeQuietNote'+n)))))),
-          draft.desktopTarget==='hyperv'&&(()=>{
-            const winrmHostCommand="Start-Service WinRM; Set-Item WSMan:\\localhost\\Client\\TrustedHosts -Value '"+trustedHostValue(draft.remoteHost,t('remoteHostPlaceholder'))+"' -Concatenate -Force";
-            return h('div',{className:'wcu-notice','data-wincu-hyperv-steps':true},
-              h('div',{className:'wcu-segment',role:'radiogroup','aria-label':t('vmBackend'),style:{marginBottom:'8px'}},
-                ...[['hyperv','vmBackendHyperv'],['winrm','vmBackendWinrm']].map(([value,label])=>h('label',{key:value},
-                  h('input',{type:'radio',name:idPrefix+'-vmBackend',id:idPrefix+'-vmBackend-'+value,value,checked:draft.vmBackend===value,disabled,onChange:()=>change('vmBackend',value)}),t(label)))),
-              draft.vmBackend==='hyperv'&&hypervProbe?.available===false&&['home-edition','not-enabled'].includes(hypervProbe.reason)&&h('p',{'data-wincu-hyperv-unavailable':hypervProbe.reason,'data-tone':'warning'},
-                t(hypervProbe.reason==='home-edition'?'hypervHomeEdition':'hypervErrUnavailable'),' ',
-                button('vmUseWinrm',{className:'wcu-small',disabled,onClick:()=>change('vmBackend','winrm')}),' ',
-                button('hypervUseQuiet',{className:'wcu-small',disabled,onClick:()=>change('desktopTarget','quiet')})),
-              h('strong',null,t('hypervSetup')),
-              draft.vmBackend==='winrm'
-                ?h('ol',null,...[1,2,3,4,5].map(n=>h('li',{key:n,'data-tone':hypervMessage&&hypervMessage.step===n?hypervMessage.tone:undefined},t('winrmStep'+n),
-                  n===1&&h('span',{className:'wcu-address'},h('code',null,WINRM_GUEST_COMMAND),h(CopyButton,{text:WINRM_GUEST_COMMAND,t})),
-                  n===3&&h('input',{className:'wcu-control',id:idPrefix+'-remoteHost','aria-label':t('remoteHost'),placeholder:t('remoteHost'),type:'text',maxLength:255,value:draft.remoteHost,disabled,onChange:e=>change('remoteHost',e.target.value)}),
-                  n===4&&h('span',{className:'wcu-address'},h('code',null,winrmHostCommand),h(CopyButton,{text:winrmHostCommand,t})),
-                  n===5&&h('div',{className:'wcu-hyperv-action'},
-                    button(hypervConfiguring?'hypervConfiguring':'hypervConfigure',{className:'wcu-small',disabled:disabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='winrm'||!saved.remoteHost||draft.remoteHost.trim()!==saved.remoteHost,onClick:configureHyperv}),
-                    hypervMessage&&h('span',{role:'status','data-wincu-hyperv-result':hypervMessage.tone||'info','data-tone':hypervMessage.tone,title:hypervMessage.detail||undefined},hypervMessage.text)))))
-                :h('ol',null,...[1,2,3,4,5,6].map(n=>h('li',{key:n,'data-tone':hypervMessage&&hypervMessage.step===n?hypervMessage.tone:undefined},t('hypervStep'+n),
-                  n===2&&h('span',{className:'wcu-address'},h('code',null,HYPERV_GROUP_COMMAND),h(CopyButton,{text:HYPERV_GROUP_COMMAND,t})),
-                  n===5&&h('input',{className:'wcu-control',id:idPrefix+'-hypervVm','aria-label':t('hypervVm'),placeholder:t('hypervVm'),type:'text',maxLength:120,value:draft.hypervVm,disabled,onChange:e=>change('hypervVm',e.target.value)}),
-                  n===6&&h('div',{className:'wcu-hyperv-action'},
-                    button(hypervConfiguring?'hypervConfiguring':'hypervConfigure',{className:'wcu-small',disabled:disabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='hyperv'||!saved.hypervVm||draft.hypervVm.trim()!==saved.hypervVm,onClick:configureHyperv}),
-                    hypervMessage&&h('span',{role:'status','data-wincu-hyperv-result':hypervMessage.tone||'info','data-tone':hypervMessage.tone,title:hypervMessage.detail||undefined},hypervMessage.text))))));
-          })()),
-        h('section',{className:'wcu-section','data-wincu-browser-policy':true,'aria-labelledby':idPrefix+'-browser-title'},
-          head(idPrefix+'-browser-title','browserTitle','browserInfo'),
+          !onPluginPage&&h('p',null,t('intro')),
+          !writable&&h('p',{className:'wcu-notice',role:'status','data-tone':'error','data-wincu-readonly':true},t(available?'unavailable':'notLoaded')),
+          Object.keys(defaults).some(key=>!supportsSetting(key))&&h('p',{className:'wcu-notice',role:'status','data-wincu-settings-restart':true},t('settingsRestartHint'))),
+        // 1. Main switches: what DSH may operate, whether a chat can narrow
+        // it, and whether a web page goes through the browser first. Each
+        // tile is a picture, a name and its switch; the explanation sits
+        // behind ⓘ, so the page carries no line of small print per setting.
+        h('section',{className:'wcu-section','data-wincu-capabilities':true,'aria-labelledby':idPrefix+'-caps-title'},
+          head(idPrefix+'-caps-title','capabilitiesTitle'),
           h('div',{className:'wcu-grid'},
-            switchItem('browserFirst','browserFirst','browserFirstHint',arts.browserFirst(draft.browserFirst)),
-            switchItem('browserVisible','browserVisible','browserVisibleHint',arts.browserVisible(draft.browserVisible),draft.browserApp==='firefox',draft.browserVisible),
-            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-browserApp','aria-hidden':true},arts.app(draft.browserApp==='default'?t('browserAppShort'):draft.browserApp==='firefox'?'Firefox':t('browserApp_'+draft.browserApp))),
-              title(t('browserApp'),'browserAppHint',{htmlFor:idPrefix+'-browserApp'}),
-              h('select',{className:'wcu-control',id:idPrefix+'-browserApp',value:draft.browserApp,disabled,onChange:e=>change('browserApp',e.target.value)},
-                ...['default','edge','chrome','firefox'].map(app=>h('option',{key:app,value:app},t('browserApp_'+app))))),
-            switchItem('browserSignIn','browserSignIn','browserSignInHint',arts.signIn(draft.browserSignIn),false,draft.browserSignIn),
-            switchItem('browserAttachUser','browserAttachUser','browserAttachUserHint',arts.app(t('myBrowser')),draft.browserApp==='firefox'||draft.desktopTarget==='hyperv')),
-          draft.browserAttachUser&&draft.browserApp!=='firefox'&&h('div',{className:'wcu-notice','data-wincu-attach-notice':true},
+            switchItem('computerUseEnabled','computerUseEnabled','computerUseEnabledHint',arts.computer(view.computerUseEnabled),false),
+            switchItem('browserEnabled','browserEnabled','browserEnabledHint',arts.browserCap(view.browserEnabled),false),
+            // #116: the per-chat switch and how a new chat starts, as one
+            // choice on the switch's line: hidden, or shown with new chats on
+            // or off.
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-chatControls','aria-hidden':true},arts.chatSwitch(view.showChatControls,view.chatDefault==='off')),
+              h('div',{className:'wcu-item-head'},title(t('showChatControls'),'showChatControlsHelp',{htmlFor:idPrefix+'-chatControls'}),
+                h('select',{className:'wcu-control',id:idPrefix+'-chatControls','data-wincu-chat-default':chatChoice,value:chatChoice,disabled:disabled||!supportsSetting('showChatControls'),onChange:e=>changeChat(e.target.value)},
+                  ...CHAT_CHOICES.map(([value,label])=>h('option',{key:value,value,disabled:value==='off'&&!supportsSetting('chatDefault')},t(label)))))),
+            switchItem('browserFirst','browserFirst','browserFirstHint',arts.browserFirst(view.browserFirst),browserDisabled)),
+          capabilityNote&&h('p',{className:'wcu-hint','data-wincu-both-disabled':true},t('bothDisabledNote'))),
+        // 2. How DSH works, one row of two tiles: where it uses the desktop
+        // (Low disruption, Foreground or a virtual machine) and which tools
+        // load at startup. Each choice sits on its name's line at the
+        // column's right edge, like a switch, and its hint explains the
+        // current choice. Custom opens its tool list below the row, and the
+        // virtual machine keeps its setup steps in view.
+        h('section',{className:'wcu-section','data-wincu-work':true,'aria-labelledby':idPrefix+'-desktop-title'},
+          head(idPrefix+'-desktop-title','workMode'),
+          !view.computerUseEnabled&&h('p',{className:'wcu-hint','data-wincu-cu-disabled':true},t('computerUseDisabledNote')),
+          h('div',{className:'wcu-grid'},
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-desktopTarget','aria-hidden':true},arts.desktop(view.desktopTarget,view.vmBackend)),
+              h('div',{className:'wcu-item-head'},title(t('workModeDesktop'),infoText('desktopTarget',t(desktopChoice[2])),{htmlFor:idPrefix+'-desktopTarget'}),
+                h('select',{className:'wcu-control',id:idPrefix+'-desktopTarget',value:desktopChoice[0],disabled:desktopDisabled,onChange:e=>changeWork({desktopTarget:e.target.value})},
+                  ...DESKTOP_OPTIONS.map(([value,label])=>h('option',{key:value,value},t(label)))))),
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-toolPreset','aria-hidden':true},arts.tools(new Set(activeTools),new Set(allowedTools))),
+              h('div',{className:'wcu-item-head'},title(t('toolsTitle'),infoText('toolPreset',fill(t('toolsInfoCurrent'),{info:t('toolsInfo'),preset:t(view.toolPreset),summary:fill(t(view.toolPreset+'Summary'),{count:view.toolPreset==='full'?allToolNames.length:activeTools.length})})),{htmlFor:idPrefix+'-toolPreset'}),
+                h('select',{className:'wcu-control',id:idPrefix+'-toolPreset',value:view.toolPreset,disabled,onChange:e=>commit({toolPreset:e.target.value})},
+                  ...['full','lazy','lite','custom'].map(preset=>h('option',{key:preset,value:preset},t(preset))))))),
+          h('details',{className:'wcu-tool-detail','data-wincu-tools':true,hidden:view.toolPreset!=='custom',open:view.toolPreset==='custom'},h('summary',null,t('customTools')),
+            h('div',{className:'wcu-tool-body'},h('div',{className:'wcu-tool-toolbar'},button('allTools',{className:'wcu-small',disabled:customDisabled||allowedComponentTools.every(name=>view.enabledTools.includes(name)),onClick:()=>selectTools(allowedComponentTools,true)}),button('noTools',{className:'wcu-small',disabled:customDisabled||!allowedComponentTools.some(name=>view.enabledTools.includes(name)),onClick:()=>selectTools(allowedComponentTools,false)})),
+              ...toolGroups.map(([group,entries])=>{const names=entries.map(entry=>entry[0]),availableNames=names.filter(toolAvailable),count=availableNames.filter(name=>view.enabledTools.includes(name)).length,groupChecked=availableNames.length>0&&count===availableNames.length,groupIndeterminate=count>0&&count<availableNames.length;return h('fieldset',{className:'wcu-tool-group',disabled:customDisabled,key:group},
+                h('legend',null,h('label',{className:'wcu-tool-group-label'},h('input',{type:'checkbox',id:idPrefix+'-tool-group-'+group,checked:groupChecked,disabled:customDisabled||!availableNames.length,'aria-checked':groupIndeterminate?'mixed':groupChecked,ref:input=>{if(input)input.indeterminate=groupIndeterminate;},onChange:e=>selectTools(availableNames,e.target.checked)}),t('toolGroup_'+group),h('span',{className:'wcu-tool-count'},count+' / '+availableNames.length))),
+                h('div',{className:'wcu-tool-grid'},...entries.map(([name])=>{const itemLocked=!toolAvailable(name);return h('label',{className:'wcu-tool-item',key:name,title:'windows_computer_use_'+name},h('input',{type:'checkbox',id:idPrefix+'-tool-'+name,'data-wincu-tool':name,checked:view.enabledTools.includes(name)&&!itemLocked,disabled:customDisabled||itemLocked,onChange:e=>selectTools([name],e.target.checked)}),h('span',null,h('strong',null,t('tool_'+name)),h('small',null,t('toolHint_'+name))));})));}))),
+          view.desktopTarget==='hyperv'&&(()=>{
+            // WSMan expects brackets around a literal IPv6 address, without its port.
+            const hostText=typedValue('remoteHost');
+            const trustedHost=isValidRemoteHost(hostText)?hostText.trim().replace(/:\d+$/,''):'';
+            const winrmHostCommand=trustedHost&&"Start-Service WinRM; Set-Item WSMan:\\localhost\\Client\\TrustedHosts -Value '"+trustedHost+"' -Concatenate -Force";
+            const capKeys=capabilityKeysFor(view.vmBackend,activeProbe?.capabilities);
+            const winrmWarning=view.vmBackend==='winrm'&&activeProbe&&(activeProbe.available===false||activeProbe.details?.serviceRunning===false||['winrm-service-stopped','client-stopped','service-disabled','winrm-missing'].includes(activeProbe.reason));
+            const wsbBanner=view.vmBackend==='wsb'&&activeProbe&&(activeProbe.available===false||Boolean(activeProbe.reason));
+            const result=hypervMessage&&h('span',{role:'status','data-wincu-hyperv-result':hypervMessage.tone||'info','data-tone':hypervMessage.tone,title:hypervMessage.detail||undefined},hypervMessage.text);
+            const stepTone=n=>hypervMessage&&hypervMessage.step===n?hypervMessage.tone:undefined;
+            return h('div',{className:'wcu-notice','data-wincu-hyperv-steps':true},
+              h('div',{className:'wcu-segment wcu-vm-backends',role:'radiogroup','aria-label':t('vmBackend'),style:{marginBottom:'6px'}},
+                ...[['hyperv','vmBackendHyperv'],['wsb','vmBackendWsb'],['virtualbox','vmBackendVirtualBox'],['winrm','vmBackendWinrm']].map(([value,label])=>h('label',{key:value},
+                  h('input',{type:'radio',name:idPrefix+'-vmBackend',id:idPrefix+'-vmBackend-'+value,value,checked:view.vmBackend===value,disabled:desktopDisabled||!supportsSetting('vmBackend',value),onChange:()=>changeWork({vmBackend:value})}),t(label)))),
+              h('p',{className:'wcu-vm-caps','data-wincu-vm-capabilities':view.vmBackend},capKeys.map(key=>t(key)).join(' · ')),
+              vmHeld&&h('p',{'data-wincu-vm-held':true,'data-tone':'warning'},fill(t(view.vmBackend==='virtualbox'?'vboxPending':view.vmBackend==='winrm'?'vmPendingHost':'vmPendingName'),{mode:savedMode})),
+              view.vmBackend==='hyperv'&&activeProbe?.available===false&&['home-edition','not-enabled'].includes(activeProbe.reason)&&h('p',{'data-wincu-hyperv-unavailable':activeProbe.reason,'data-tone':'warning'},
+                t(activeProbe.reason==='home-edition'?'hypervHomeEdition':'hypervErrUnavailable'),' ',
+                activeProbe.reason==='not-enabled'&&button('vmUseWsb',{className:'wcu-small',disabled:desktopDisabled||!supportsSetting('vmBackend','wsb'),onClick:()=>changeWork({vmBackend:'wsb'})}),
+                activeProbe.reason==='not-enabled'&&' ',
+                button('vmUseWinrm',{className:'wcu-small',disabled:desktopDisabled,onClick:()=>changeWork({vmBackend:'winrm'})}),' ',
+                button('hypervUseQuiet',{className:'wcu-small',disabled:desktopDisabled,onClick:()=>changeWork({desktopTarget:'quiet'})})),
+              wsbBanner&&h('p',{'data-wincu-hyperv-unavailable':activeProbe.reason,'data-tone':'warning'},
+                t(activeProbe.reason==='home-edition'?'wsbHomeEdition':activeProbe.reason==='node-required'?'wsbErrNodeRequired':activeProbe.reason==='already-running'?'wsbErrAlreadyRunning':'wsbErrUnavailable'),
+                ['home-edition','not-enabled','platform'].includes(activeProbe.reason)&&h(React.Fragment,null,' ',
+                  button('vmUseWinrm',{className:'wcu-small',disabled:desktopDisabled,onClick:()=>changeWork({vmBackend:'winrm'})}),' ',
+                  button('hypervUseQuiet',{className:'wcu-small',disabled:desktopDisabled,onClick:()=>changeWork({desktopTarget:'quiet'})}))),
+              winrmWarning&&h('p',{'data-wincu-hyperv-unavailable':activeProbe.reason||'winrm-service-stopped','data-tone':'warning'},t('winrmClientStopped')),
+              h(AskDsh,{t,kind:view.vmBackend,prompt:t(view.vmBackend==='virtualbox'?'askDshVBox':view.vmBackend==='wsb'?'askDshWsb':view.vmBackend==='winrm'?'askDshWinrm':'askDshHyperv')}),
+              h('strong',null,t(view.vmBackend==='virtualbox'?'vboxSetup':view.vmBackend==='wsb'?'wsbSetup':'hypervSetup')),
+              view.vmBackend==='virtualbox'
+                ?h('div',{'data-wincu-vbox':true},
+                  h('p',null,t('vboxGuide')),
+                  h('label',null,t('vboxMachine'),' ',
+                    h('select',{className:'wcu-control',value:view.virtualboxVm||'',disabled:desktopDisabled,
+                      onChange:event=>changeWork({virtualboxVm:event.target.value})},
+                      h('option',{value:''},t('vboxChoose')),
+                      view.virtualboxVm&&!activeProbe?.machines?.some(vm=>vm.id===view.virtualboxVm)&&h('option',{value:view.virtualboxVm},view.virtualboxVm),
+                      ...(activeProbe?.machines||[]).map(vm=>h('option',{key:vm.id,value:vm.id},vm.name)))),
+                  button('vboxRefresh',{className:'wcu-small',disabled:desktopDisabled,onClick:()=>setVmRefresh(i=>i+1)}),
+                  // A failed list reads as the next step in the page language
+                  // (VirtualBox older than 7.2, say); the raw text is the tooltip.
+                  h('p',{role:'status',title:activeProbe&&!activeProbe.ok&&activeProbe.error||undefined},!activeProbe?t('vboxChecking')
+                    :!activeProbe.ok?t(VBOX_ISSUES[String(activeProbe.error||'').match(/^WCU_VBOX_[A-Z_]+/)?.[0]]?.[0]||'vboxProbeFailed')
+                    :!activeProbe.available?t('vboxMissing'):!activeProbe.machines?.length?t('vboxEmpty'):''),
+                  button(hypervConfiguring?'hypervConfiguring':'hypervConfigure',{className:'wcu-small',
+                    disabled:desktopDisabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='virtualbox'||saved.virtualboxVm!==view.virtualboxVm||!activeProbe?.machines?.some(vm=>vm.id===saved.virtualboxVm),
+                    onClick:configureHyperv}),result)
+                :view.vmBackend==='winrm'
+                ?h('ol',null,...[1,2,3,4,5].map(n=>h('li',{key:n,'data-tone':stepTone(n)},t('winrmStep'+n),
+                  n===1&&h('span',{className:'wcu-address'},h('code',null,WINRM_GUEST_COMMAND),h(CopyButton,{text:WINRM_GUEST_COMMAND,t})),
+                  n===3&&h('input',{className:'wcu-control',id:idPrefix+'-remoteHost','aria-label':t('remoteHost'),placeholder:t('remoteHostExample'),type:'text',maxLength:255,disabled:desktopDisabled,...typedProps('remoteHost',()=>applyVmField('remoteHost'))}),
+                  n===4&&(winrmHostCommand?h('span',{className:'wcu-address'},h('code',null,winrmHostCommand),h(CopyButton,{text:winrmHostCommand,t})):h('span',{className:'wcu-hint'},t('winrmHostRequired'))),
+                  n===5&&h('div',{className:'wcu-hyperv-action'},
+                    button(hypervConfiguring?'hypervConfiguring':'hypervConfigure',{className:'wcu-small',disabled:desktopDisabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='winrm'||!saved.remoteHost||'remoteHost' in typed,onClick:configureHyperv}),result))))
+                :view.vmBackend==='wsb'
+                  ?h('ol',null,...[1,2,3].map(n=>h('li',{key:n,'data-tone':stepTone(n)},t('wsbStep'+n),
+                    n===3&&h('div',{className:'wcu-hyperv-action'},
+                      button(hypervConfiguring?'hypervConfiguring':'wsbConfigure',{className:'wcu-small',disabled:desktopDisabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='wsb',onClick:configureHyperv}),result))))
+                :h('ol',null,...[1,2,3,4,5,6].map(n=>h('li',{key:n,'data-tone':stepTone(n)},t('hypervStep'+n),
+                  n===2&&h('span',{className:'wcu-address'},h('code',null,HYPERV_GROUP_COMMAND),h(CopyButton,{text:HYPERV_GROUP_COMMAND,t})),
+                  n===5&&h('input',{className:'wcu-control',id:idPrefix+'-hypervVm','aria-label':t('hypervVm'),placeholder:t('hypervVm'),type:'text',maxLength:120,disabled:desktopDisabled,...typedProps('hypervVm',()=>applyVmField('hypervVm'))}),
+                  n===6&&h('div',{className:'wcu-hyperv-action'},
+                    button(hypervConfiguring?'hypervConfiguring':'hypervConfigure',{className:'wcu-small',disabled:desktopDisabled||hypervConfiguring||saved.desktopTarget!=='hyperv'||saved.vmBackend!=='hyperv'||!saved.hypervVm||'hypervVm' in typed,onClick:configureHyperv}),result)))));
+          })()),
+        // 3. Web pages: which browser, whether it shows, sign-ins, then routing.
+        h('section',{className:'wcu-section','data-wincu-browser-policy':true,'aria-labelledby':idPrefix+'-browser-title'},
+          head(idPrefix+'-browser-title','browserTitle'),
+          !view.browserEnabled&&h('p',{className:'wcu-hint','data-wincu-browser-disabled':true},t('browserDisabledNote')),
+          h('div',{className:'wcu-grid'},
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-browserApp','aria-hidden':true},arts.app(view.browserApp==='default'?t('browserAppShort'):view.browserApp==='firefox'?'Firefox':t('browserApp_'+view.browserApp))),
+              h('div',{className:'wcu-item-head'},title(t('browserApp'),'browserAppHint',{htmlFor:idPrefix+'-browserApp'}),
+                h('select',{className:'wcu-control',id:idPrefix+'-browserApp',value:view.browserApp,disabled:disabled||browserDisabled,onChange:e=>chooseBrowserApp(e.target.value)},
+                  ...['default','edge','chrome','firefox','custom'].map(app=>h('option',{key:app,value:app,disabled:app==='custom'&&!supportsSetting('browserPath')},t('browserApp_'+app)))))),
+            switchItem('browserVisible','browserVisible','browserVisibleHint',arts.browserVisible(view.browserVisible),browserDisabled||view.browserApp==='firefox',view.browserVisible),
+            switchItem('browserSignIn','browserSignIn','browserSignInHint',arts.signIn(view.browserSignIn),browserDisabled,view.browserSignIn),
+            switchItem('browserAttachUser','browserAttachUser','browserAttachUserHint',arts.app(t('myBrowser')),browserDisabled||view.browserApp==='firefox'||view.desktopTarget==='hyperv',view.browserAttachUser,
+              view.browserEnabled&&view.desktopTarget==='hyperv'&&view.browserApp!=='firefox'?h('p',{className:'wcu-hint','data-wincu-attach-isolated':true},t('attachIsolatedNote')):caption(null,true)),
+            // #112: the extension's switch, and beside it where the extension
+            // is installed, with Install while it is not connected.
+            ...(supportsSetting('browserExtension')?[
+              switchItem('browserExtension','browserExtension','browserExtensionHint',arts.extension(extensionOn&&!extensionBlocked),browserDisabled||Boolean(extensionBlocked),view.browserExtension!==false,
+                view.browserEnabled&&extensionBlocked?h('p',{className:'wcu-hint','data-wincu-extension-blocked':extensionBlocked},t(extensionBlocked)):caption(null,true)),
+              item(h('div',{className:'wcu-art','aria-hidden':true},arts.extensionState(shownBrowser?extensionName(shownBrowser.id):t('myBrowser'),Boolean(connectedBrowser))),
+                h('div',{className:'wcu-item-head','data-wincu-extension-state':extensionStatus},
+                  title(fill(t(extensionStatus),{browser:shownBrowser?extensionName(shownBrowser.id):''}),connectedBrowser?'extensionConnectedHint':offBrowser?'extensionDisabledHint'
+                    :enabledBrowser?infoText('extension-closed',fill(t('extensionClosedHint'),{browser:extensionName(enabledBrowser.id)}))
+                    :seenBrowser?infoText('extension-seen',fill(t('extensionSeenHint'),{browser:extensionName(seenBrowser.id)})):null),
+                  !connectedBrowser&&extension?.available&&!extensionGuide&&button(offBrowser?'extensionEnable':seenBrowser?'extensionReinstall':'extensionInstall',{className:'wcu-small','data-wincu-extension-install':true,disabled:disabled||!extensionOn||Boolean(extensionBlocked),onClick:()=>openExtensionGuide(offBrowser?.id)})),
+                ...pendingExtensions.map(entry=>h('p',{key:entry.id,className:'wcu-hint','data-wincu-extension-update':entry.id},fill(t('extensionUpdatePending'),{browser:extensionName(entry.id)}))))]:[])),
+          // Custom: the browser program's path, and a check that starts it the
+          // way DSH does and says why it did not start (#109).
+          view.browserEnabled&&view.browserApp==='custom'&&h('div',{className:'wcu-notice','data-wincu-browser-custom':true},
+            field(title(t('browserPath'),null,{htmlFor:idPrefix+'-browserPath'}),h(React.Fragment,null,
+              h('input',{className:'wcu-control wcu-path',id:idPrefix+'-browserPath',type:'text',maxLength:1024,placeholder:t('browserPathPlaceholder'),disabled:disabled||!supportsSetting('browserPath'),...typedProps('browserPath',applyBrowserPath)}),
+              button(browserCheck.phase==='running'?'browserChecking':'browserCheck',{className:'wcu-small','data-wincu-browser-check':true,disabled:disabled||browserCheck.phase==='running'||!supportsSetting('browserPath'),onClick:()=>{void checkCustomBrowser();}}))),
+            browserCheck.phase==='failed'&&h('p',{className:'wcu-hint',role:'status','data-tone':'error','data-wincu-browser-result':'failed'},t('browserCheckFailed')),
+            browserResult&&h('ul',{className:'wcu-check','data-wincu-browser-lines':true},...browserResult.map((line,i)=>h('li',{key:i,'data-check':line.tone,title:line.title||undefined},line.text))),
+            h('p',{className:'wcu-hint'},t('browserPathNote'),' ',h('a',{href:BROWSER_SETUP_URL,target:'_blank',rel:'noopener noreferrer','data-wincu-browser-setup':true},t('browserSetupLink')))),
+          view.browserEnabled&&view.browserAttachUser&&view.browserApp!=='firefox'&&h('div',{className:'wcu-notice','data-wincu-attach-notice':true},
             h('strong',null,t('attachSetup')),h('ol',null,h('li',null,t('attachStep1'),...['chrome://inspect/#remote-debugging','edge://inspect/#remote-debugging'].map(url=>h('span',{className:'wcu-address',key:url},h('code',null,url),h(CopyButton,{text:url,t})))),h('li',null,t('attachStep2'))),
             h('strong',null,t('attachRisks')),h('ul',null,h('li',null,t('attachRisk1')),h('li',null,t('attachRisk2')))),
+          // #112: installing the extension, once. From its store listing when
+          // there is one (the address to paste, then Add, as Codex installs
+          // its extension); until then an unpacked copy: the extensions page,
+          // Developer mode, Load unpacked, the folder. Switched off in the
+          // browser, the steps turn it back on instead. The card turns to
+          // "connected" by itself.
+          extensionOn&&!extensionBlocked&&extensionGuide&&!extensionConnected&&extension?.available&&(()=>{
+            const ids=extension.browsers.filter(entry=>entry.installed).map(entry=>entry.id);
+            const id=guideBrowser||ids[0]||'edge',chromeLike=id!=='edge',entry=extension.browsers.find(item=>item.id===id);
+            const enable=Boolean(entry?.inProfile?.installed&&!entry.inProfile.enabled),store=!enable&&typeof entry?.store==='string'?entry.store:null;
+            const otherStore=Boolean(store&&entry?.otherStore);
+            const values={browser:extensionName(id),page:entry?.page??(chromeLike?'chrome://extensions':'edge://extensions'),
+              devmode:t(chromeLike?'extDevModeChrome':'extDevModeEdge'),load:t(chromeLike?'extLoadChrome':'extLoadEdge'),folder:extension.folder,
+              store:store??'',add:t(chromeLike||otherStore?'extStoreAddChrome':'extStoreAddEdge')};
+            const address=text=>h('span',{className:'wcu-address'},h('code',null,text),h(CopyButton,{text,t}));
+            const steps=enable?[h('li',{key:1},fill(t('extensionStep1'),values),address(values.page)),h('li',{key:2},fill(t('extensionEnableStep2'),values))]
+              :store?[h('li',{key:1},fill(t('extensionStoreStep1'),values),address(store)),otherStore&&h('li',{key:'allow'},t('extensionAllowOtherStores')),h('li',{key:2},fill(t('extensionStoreStep2'),values))]
+              :[h('li',{key:1},fill(t('extensionStep1'),values),address(values.page)),h('li',{key:2},fill(t('extensionStep2'),values)),h('li',{key:3},t('extensionStep3'),address(values.folder))];
+            return h('div',{className:'wcu-notice','data-wincu-extension-guide':id,'data-wincu-extension-way':enable?'enable':store?'store':'unpacked'},
+              h('div',{className:'wcu-guide-head'},h('strong',null,t(enable||extensionSeen?'extensionRepair':'extensionSetup')),
+                ids.length>1&&h('div',{className:'wcu-segment',role:'radiogroup','aria-label':t('browserApp')},...ids.map(value=>h('label',{key:value},
+                  h('input',{type:'radio',name:idPrefix+'-extension-browser',value,checked:id===value,onChange:()=>setGuideBrowser(value)}),extensionName(value)))),
+                h('button',{type:'button',className:'wcu-fold','data-wincu-extension-fold':true,onClick:()=>setExtensionGuide(false)},t('compactNote'))),
+              h(AskDsh,{t,kind:'extension',prompt:fill(t(enable?'askDshExtensionEnable':store?'askDshExtensionStore':'askDshExtension'),values)+(otherStore?' '+t('extensionAllowOtherStores'):'')}),
+              h('ol',null,...steps),
+              h('p',{role:'status','data-wincu-extension-waiting':true},t('extensionWaiting')),
+              h('strong',null,t('extensionRisks')),h('ul',null,...['extensionRisk1','extensionRisk2',...(id==='edge'&&!store?['extensionRisk3']:[])].map(key=>h('li',{key},t(key)))));
+          })(),
           // Kept sign-ins need nothing set up, but how to sign in, where the
           // sign-ins stay and the risks remain in view while the switch is on.
-          draft.browserApp==='firefox'&&h('p',{className:'wcu-notice','data-wincu-firefox-notice':true},t('firefoxNotice'),' ',h('a',{href:'https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/browser-bidi.md',target:'_blank',rel:'noopener noreferrer'},t('learnMore'))),
-          draft.browserSignIn&&draft.browserApp!=='firefox'&&h('div',{className:'wcu-notice','data-wincu-signin-notice':true},
+          view.browserEnabled&&view.browserApp==='firefox'&&h('p',{className:'wcu-notice','data-wincu-firefox-notice':true},t('firefoxNotice'),' ',h('a',{href:'https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/browser-bidi.md',target:'_blank',rel:'noopener noreferrer'},t('learnMore'))),
+          view.browserEnabled&&view.browserSignIn&&view.browserApp!=='firefox'&&h('div',{className:'wcu-notice','data-wincu-signin-notice':true},
             h('strong',null,t('signInSetup')),
             h('ol',null,h('li',null,t('signInStep1')),h('li',null,t('signInStep2')),
-              !draft.browserVisible&&h('li',{'data-wincu-signin-hidden':true},t('signInStepHidden')),
-              draft.browserApp!=='chrome'&&h('li',{'data-wincu-signin-edge':true},t('signInStepEdge')),
-              h('li',null,t('signInStep3'),h('span',{className:'wcu-address'},h('code',null,KEPT_FOLDER),h(CopyButton,{text:KEPT_FOLDER,t})))),
+              !view.browserVisible&&h('li',{'data-wincu-signin-hidden':true},t('signInStepHidden')),
+              view.browserApp!=='chrome'&&h('li',{'data-wincu-signin-edge':true},t('signInStepEdge')),
+              keptFolder&&h('li',null,t('signInStep3'),h('span',{className:'wcu-address'},h('code',null,keptFolder),h(CopyButton,{text:keptFolder,t})))),
             h('strong',null,t('signInRisks')),
             h('ul',null,...[1,2,3].map(n=>h('li',{key:n},t('signInRisk'+n)))))),
-        h('section',{className:'wcu-section','aria-labelledby':idPrefix+'-indicator-title'},
-          head(idPrefix+'-indicator-title','indicatorTitle','indicatorInfo',button('preview',{className:'wcu-small',disabled:disabled||(!draft.indicatorEnabled&&!draft.cursorIndicatorEnabled),onClick:previewIndicator,title:t('previewTitle')})),
+        // 4. What shows while DSH uses the mouse and keyboard, and how to stop it.
+        h('section',{className:'wcu-section','data-wincu-takeover':true,'aria-labelledby':idPrefix+'-takeover-title'},
+          head(idPrefix+'-takeover-title','takeoverTitle',null,
+            button('preview',{className:'wcu-small','data-wincu-preview':true,disabled:indicatorSectionDisabled||(!view.indicatorEnabled&&!view.cursorIndicatorEnabled),onClick:()=>commit({previewToken:Date.now()},{note:'previewed'}),title:t('previewTitle')}),
+            button('openProgress',{className:'wcu-small','data-wincu-open-progress':true,title:t('progressSync'),disabled,onClick:()=>commit({progressPreviewToken:Date.now()},{note:'progressSync'})})),
           h('div',{className:'wcu-grid'},
-            switchItem('indicatorEnabled','indicator','indicatorHint',arts.indicator(draft.indicatorEnabled,draft.indicatorPosition==='bottom')),
-            switchItem('cursorIndicatorEnabled','cursorIndicator','cursorIndicatorHint',arts.cursor(draft.cursorIndicatorEnabled,idPrefix+'-spot'))),
-          h('details',{className:'wcu-detail'},h('summary',null,t('appearance')),
+            switchItem('indicatorEnabled','indicator','indicatorHint',arts.indicator(view.indicatorEnabled,view.indicatorPosition==='bottom'),!view.computerUseEnabled),
+            switchItem('cursorIndicatorEnabled','cursorIndicator','cursorIndicatorHint',arts.cursor(view.cursorIndicatorEnabled,idPrefix+'-spot'),!view.computerUseEnabled),
+            switchItem('progressOverlayEnabled','progressOverlay','progressOverlayHint',arts.progress(view.progressOverlayEnabled)),
+            stopTile),
+          recordMessage&&h('p',{role:'status',className:'wcu-hint'},t(recordMessage)),
+          h('details',{className:'wcu-detail','data-wincu-takeover-details':true},h('summary',null,t('appearance')),
             h('div',{className:'wcu-fields'},
               field(title(t('position'),null,{id:idPrefix+'-position-label'}),h('div',{className:'wcu-segment',role:'radiogroup','aria-labelledby':idPrefix+'-position-label'},radio('indicatorPosition','top',t('top')),radio('indicatorPosition','bottom',t('bottom')))),
-              field(title(t('delay'),'delayHint',{htmlFor:idPrefix+'-delay'}),h('div',{className:'wcu-number'},h('input',{className:'wcu-control',id:idPrefix+'-delay',type:'number',min:settingRules.indicatorIdleMs.min,max:settingRules.indicatorIdleMs.max,step:100,disabled:indicatorDisabled,...numProps('indicatorIdleMs')}),h('span',null,t('ms')))),
-              field(title(t('text'),null,{htmlFor:idPrefix+'-text'}),h('input',{className:'wcu-control wcu-text',id:idPrefix+'-text',type:'text',maxLength:settingRules.indicatorText.maxLength,value:isDefaultIndicatorText(draft.indicatorText)&&draft.indicatorText.trim()?t('indicatorDefault'):draft.indicatorText,disabled:indicatorDisabled,onChange:e=>change('indicatorText',e.target.value)})),
-              field(title(t('remoteVisible'),'remoteVisibleHint',{htmlFor:idPrefix+'-remoteIndicatorVisible'}),toggle('remoteIndicatorVisible','remoteVisible'))))),
-        h('section',{className:'wcu-section','data-wincu-progress-settings':true,'aria-labelledby':idPrefix+'-progress-title'},
-          head(idPrefix+'-progress-title','progressSettings','progressInfo',h('span',{className:'wcu-caption'},t('instantSave')),button('openProgress',{'data-wincu-open-progress':true,title:t('progressSync'),className:'wcu-small',disabled,onClick:openProgress})),
-          h('div',{className:'wcu-grid'},switchItem('progressOverlayEnabled','progressOverlay','progressOverlayHint',arts.progress(draft.progressOverlayEnabled)),switchItem('progressOverlayLocked','progressLocked','progressLockedHint',arts.lock(draft.progressOverlayLocked))),
-          h('details',{className:'wcu-detail','data-wincu-progress-details':true},h('summary',null,t('appearance')),
-          h('p',{className:'wcu-hint'},t('progressSync')),
-          h('div',{className:'wcu-fields'},
-            field(title(t('progressMode'),'progressModeHint',{htmlFor:idPrefix+'-progressOverlayMode'}),h('select',{className:'wcu-control',id:idPrefix+'-progressOverlayMode',value:draft.progressOverlayMode,disabled,onChange:e=>change('progressOverlayMode',e.target.value)},h('option',{value:'source'},t('progressModeSource')),h('option',{value:'summary'},t('progressModeSummary')))),
-            ...[['progressOverlayOpacity','progressOpacity'],['progressOverlayWidth','progressWidth'],['progressOverlayHeight','progressHeight']].map(([key,label])=>field(title(t(label),null,{htmlFor:idPrefix+'-'+key}),h('input',{className:'wcu-control',id:idPrefix+'-'+key,type:'number',min:settingRules[key].min,max:settingRules[key].max,disabled,...numProps(key)}))),
-            field(title(t('progressPosition'),null,{htmlFor:idPrefix+'-progressOverlayPosition'}),h('select',{className:'wcu-control',id:idPrefix+'-progressOverlayPosition',value:draft.progressOverlayPosition,disabled,onChange:e=>change('progressOverlayPosition',e.target.value)},...['top-right','top-left','bottom-right','bottom-left','custom'].map((key,index)=>h('option',{key,value:key},t(['progress_topRight','progress_topLeft','progress_bottomRight','progress_bottomLeft','progress_custom'][index]))))),
-            ...[['progressOverlayX','progressX'],['progressOverlayY','progressY']].map(([key,label])=>field(title(t(label),null,{htmlFor:idPrefix+'-'+key}),h('input',{className:'wcu-control',id:idPrefix+'-'+key,type:'number',min:settingRules[key].min,max:settingRules[key].max,disabled:disabled||draft.progressOverlayPosition!=='custom',...numProps(key)}))),
-            field(title(t('progressShortcut'),'progressShortcutHint',{htmlFor:idPrefix+'-progressLockShortcut'}),h('input',{className:'wcu-control wcu-text',id:idPrefix+'-progressLockShortcut',value:draft.progressLockShortcut,placeholder:'Ctrl+Alt+P',maxLength:50,disabled,onChange:e=>change('progressLockShortcut',e.target.value),onKeyDown:e=>{if(e.isComposing||e.repeat||['Control','Alt','Shift','Meta','OS','Escape','Tab'].includes(e.key))return;if(e.altKey||e.metaKey||(e.ctrlKey&&e.shiftKey)||/^F(?:[1-9]|1[0-9]|2[0-4])$/.test(e.code||'')){const s=shortcutFromEvent(e);if(s){e.preventDefault();e.stopPropagation();change('progressLockShortcut',s);}}},onBlur:e=>{const s=formatShortcutInput(e.target.value);if(s!==draft.progressLockShortcut)change('progressLockShortcut',s);}}))))),
-        h('section',{className:'wcu-section','aria-labelledby':idPrefix+'-stop-title'},
-          head(idPrefix+'-stop-title','stop','stopInfo',button('clearShortcut',{title:t('clearShortcutTitle'),className:'wcu-small',disabled:disabled||!draft.stopShortcut,onClick:()=>{change('stopShortcut','');setRecordMessage('');}})),
+              field(title(t('delay'),'delayHint',{htmlFor:idPrefix+'-delay'}),h('div',{className:'wcu-number'},h('input',{className:'wcu-control',id:idPrefix+'-delay',type:'number',min:settingRules.indicatorIdleMs.min,max:settingRules.indicatorIdleMs.max,step:100,disabled:indicatorDisabled,...typedProps('indicatorIdleMs',()=>applyInteger('indicatorIdleMs'))}),h('span',null,t('ms')))),
+              field(title(t('text'),null,{htmlFor:idPrefix+'-text'}),h('input',{className:'wcu-control wcu-text',id:idPrefix+'-text',type:'text',maxLength:settingRules.indicatorText.maxLength,disabled:indicatorDisabled,...typedProps('indicatorText',applyIndicatorText,shownIndicatorText)})),
+              field(title(t('remoteVisible'),'remoteVisibleHint',{htmlFor:idPrefix+'-remoteIndicatorVisible'}),toggle('remoteIndicatorVisible','remoteVisible')),
+              field(title(t('progressMode'),'progressModeHint',{htmlFor:idPrefix+'-progressOverlayMode'}),select('progressOverlayMode',[['source','progressModeSource'],['summary','progressModeSummary']])),
+              field(title(t('progressOpacity'),null,{htmlFor:idPrefix+'-progressOverlayOpacity'}),h('div',{className:'wcu-number'},h('input',{className:'wcu-control',id:idPrefix+'-progressOverlayOpacity',type:'number',min:settingRules.progressOverlayOpacity.min,max:settingRules.progressOverlayOpacity.max,disabled,...typedProps('progressOverlayOpacity',()=>applyInteger('progressOverlayOpacity'))}))),
+              // Size and place come from dragging the overlay (Adjust overlay);
+              // a dragged place reads as Custom.
+              field(title(t('progressPosition'),null,{htmlFor:idPrefix+'-progressOverlayPosition'}),select('progressOverlayPosition',[['top-right','progress_topRight'],['top-left','progress_topLeft'],['bottom-right','progress_bottomRight'],['bottom-left','progress_bottomLeft'],...(view.progressOverlayPosition==='custom'?[['custom','progress_custom']]:[])])),
+              field(title(t('progressLocked'),'progressLockedHint',{htmlFor:idPrefix+'-progressOverlayLocked'}),toggle('progressOverlayLocked','progressLocked')),
+              field(title(t('progressShortcut'),'progressShortcutHint',{htmlFor:idPrefix+'-progressLockShortcut'}),h('input',{className:'wcu-control wcu-text',id:idPrefix+'-progressLockShortcut',placeholder:'Ctrl+Alt+P',maxLength:50,disabled,...typedProps('progressLockShortcut',()=>applyLockShortcut()),onKeyDown:e=>{if(e.nativeEvent?.isComposing||e.isComposing||e.repeat)return;if(e.key==='Enter'){e.preventDefault();applyLockShortcut();return;}if(e.key==='Escape'&&'progressLockShortcut' in typed){e.preventDefault();e.stopPropagation();untype('progressLockShortcut');return;}if(['Control','Alt','Shift','Meta','OS','Escape','Tab'].includes(e.key))return;if(e.altKey||e.metaKey||(e.ctrlKey&&e.shiftKey)||/^F(?:[1-9]|1[0-9]|2[0-4])$/.test(e.code||'')){const s=shortcutFromEvent(e);if(s){e.preventDefault();e.stopPropagation();applyLockShortcut(s);}}}}))))),
+        // 5. Updates: whether the plugin looks for a new release by itself,
+        // and whether it installs one when DSH starts. The second needs the
+        // first, so it reads off while the first is off, and where the plugin
+        // cannot install.
+        h('section',{className:'wcu-section','data-wincu-updates':true,'aria-labelledby':idPrefix+'-updates-title'},
+          head(idPrefix+'-updates-title','updatesTitle'),
           h('div',{className:'wcu-grid'},
-            item(picture(arts.esc()),title(t('escTitle'),'stopHint'),h('span',{className:'wcu-caption'},t('escAlways'))),
-            h('div',{className:'wcu-item','data-wincu-shortcut':'true'},
-              h('output',{className:'wcu-art wcu-shortcut-value','data-recording':recording,'data-keys':draft.stopShortcut.split('+').length,'aria-live':'polite','aria-label':t('extraStop')},...shortcutKeys),
-              h('div',{className:'wcu-item-main'},title(t('extraStop'),'shortcutHint'),
-                button(recording?'cancelRecord':draft.stopShortcut?'rerecord':'record',{className:'wcu-small',disabled:saving||!writable,onClick:()=>{setRecordMessage('');setRecording(!recording);}})))),
-          recordMessage&&h('p',{role:'status',className:'wcu-hint'},t(recordMessage))),
-        !writable&&h('p',{role:'status','data-tone':'error'},t(available?'unavailable':'notLoaded')),
-        h('footer',{className:'wcu-footer'},h('span',{className:'wcu-status',role:'status','aria-live':'polite','data-tone':message?tone:undefined},[message,dirty?dirtyStatus:!message?t('clean'):''].filter(Boolean).join(' · ')),
-          h('div',{className:'wcu-actions'},button('discard',{disabled:!dirty||saving||recording,onClick:()=>{setDraft(saved);setDirty(false);setMessage('');setRecordMessage('');}}),button('save',{className:'wcu-primary',disabled:!dirty||disabled,onClick:save}))));
+            switchItem('updateCheck','autoCheck','autoCheckHint',arts.updateCheck(view.updateCheck),false),
+            switchItem('autoUpdate','autoUpdate',installable?'autoUpdateHint':'autoUpdateManualHint',arts.autoUpdate(view.updateCheck&&view.autoUpdate&&installable),!view.updateCheck||!installable,view.updateCheck&&view.autoUpdate&&installable))),
+        // 6. Advanced, last and open like the other cards: local icon
+        // recognition beside saved workflows (#114), whose tile copies an
+        // example sentence to send to DSH.
+        h('section',{className:'wcu-section','data-wincu-advanced-section':true,'aria-labelledby':idPrefix+'-advanced-title'},
+          head(idPrefix+'-advanced-title','advancedTitle'),
+          h('div',{className:'wcu-grid'},
+            switchItem('visualControlsEnabled','visualControlsEnabled','visualControlsHelp',arts.vision(view.visualControlsEnabled),!view.computerUseEnabled,undefined,caption(null,true)),
+            h('div',{className:'wcu-item','data-wincu-test-cases':true},picture(arts.cases()),
+              h('div',{className:'wcu-item-main'},title(t('caseTitle'),'caseInstructions'),
+                h('div',{className:'wcu-case-actions'},h(CopyLink,{text:t('caseSavePrompt'),label:'caseCopy',t,'data-wincu-case-copy':true})))),
+            // Self-learning: how DSH learns, and how often automatic
+            // learning reviews its records (locked unless automatic).
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-learningMode','aria-hidden':true},arts.learning(view.learningMode)),
+              h('div',{className:'wcu-item-head','data-wincu-learning':view.learningMode},title(t('learningMode'),infoText('learningMode',t('learningInfo_'+view.learningMode)),{htmlFor:idPrefix+'-learningMode'}),
+                select('learningMode',[['off','learning_off'],['explicit','learning_explicit'],['auto','learning_auto']],{disabled:disabled||!supportsSetting('learningMode')}))),
+            item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-learningFrequency','aria-hidden':true},arts.frequency(view.learningMode==='auto')),
+              h('div',{className:'wcu-item-head'},title(t('learningFrequency'),'learningFrequencyInfo',{htmlFor:idPrefix+'-learningFrequency'}),
+                select('learningFrequency',[['daily','frequency_daily'],['weekly','frequency_weekly'],['tasks20','frequency_tasks20']],{disabled:disabled||view.learningMode!=='auto'||!supportsSetting('learningFrequency')})))),
+          supportsSetting('learningMode')&&h(Learned,{t,mode:view.learningMode}),
+          h('div',{'data-wincu-vision':true},
+            view.visualControlsEnabled&&h('div',{className:'wcu-vision-tools'},
+              field(title(t('visualPython'),null,{htmlFor:idPrefix+'-visualPython'}),h('input',{className:'wcu-control wcu-path',id:idPrefix+'-visualPython',type:'text',maxLength:1024,placeholder:t('visualPythonPlaceholder'),disabled:desktopDisabled||!supportsSetting('visualPython'),...typedProps('visualPython',applyVisualPython)})),
+              h('div',{className:'wcu-hyperv-action'},
+                button(vision.phase==='running'?'visionChecking':'visionCheck',{className:'wcu-small','data-wincu-vision-check':true,disabled:desktopDisabled||visionInVm||vision.phase==='running',onClick:()=>{void checkVision();}}),
+                visionInVm?h('span',{className:'wcu-hint','data-wincu-vision-vm':true},t('visionCheckVm'))
+                  :vision.phase==='failed'?h('span',{role:'status','data-tone':'error','data-wincu-vision-result':'failed'},t('visionCheckFailed'))
+                  :visionResult&&visionResult.every(line=>line.tone==='success')?h('span',{role:'status','data-tone':'success','data-wincu-vision-result':'ready'},t('visionReady')):null),
+              visionResult&&!visionInVm&&h('ul',{className:'wcu-check','data-wincu-vision-lines':true},...visionResult.map((line,i)=>h('li',{key:i,'data-check':line.tone,title:line.title||undefined},line.text)))),
+            h(VisionSetup,{t}))),
+        // 7. Restore defaults, at the bottom right; it asks once before it clears.
+        h('div',{className:'wcu-reset-row','data-wincu-reset-row':true},
+          confirmReset?[
+            h('span',{key:'question'},t('resetConfirm')),
+            h('button',{key:'yes',type:'button','data-wincu-reset-confirm':true,disabled:!writable,onClick:()=>{void restoreDefaults();}},t('resetConfirmYes')),
+            h('button',{key:'no',type:'button','data-wincu-reset-cancel':true,autoFocus:true,onClick:()=>setConfirmReset(false),onKeyDown:e=>{if(e.key==='Escape')setConfirmReset(false);}},t('resetCancel'))]
+          :h('button',{type:'button','data-wincu-reset':true,disabled:!writable||!changedKeys.length,title:t(changedKeys.length?'resetDefaultsTitle':'resetNothing'),onClick:()=>setConfirmReset(true)},t('resetDefaults'))),
+        status&&h('div',{className:'wcu-toast',role:'status','aria-live':'polite','data-tone':status.tone==='saving'?undefined:status.tone,'data-wincu-status':status.tone,onClick:()=>{if(status.tone!=='saving')showStatus(null);}},
+          status.tone==='saving'&&h('span',{className:'wcu-spinner','aria-hidden':true}),h('span',null,status.text)));
     }
     const actionKeys={snapshot:'see',screenshot:'see',accessibility_tree:'read',list_windows:'windows',find:'findControl',element_info:'read',click:'clickAction',double_click:'doubleClick',move:'movePointer',drag:'dragAction',scroll:'scrollAction',type_text:'typeAction',keypress:'keyAction',focus:'focusAction',invoke:'invokeAction',set_value:'valueAction',activate_window:'windowAction',wait:'waitAction',ocr:'ocrAction',wait_for:'verifyAction',close_window:'closeAction',move_window:'moveWindowAction',launch_app:'launchAction',health:'healthAction',tools:'toolsAction'};
 
@@ -1347,40 +1967,271 @@ window.__ModuleLoader__.load({
       for(const node of document.body.children)watch(node);
       return ()=>{top.disconnect();for(const observer of layers.values())observer.disconnect();layers.clear();style.remove();for(const button of document.querySelectorAll('[data-wincu-nav]'))button.removeAttribute('data-wincu-nav');};
     }
+    function createGlobalCapsStore(){
+      const globalCapsListeners=new Set();
+      let globalCaps={initialized:false,computerUseEnabled:true,browserEnabled:true,showChatControls:false,chatDefault:'on',chatDefaultSince:0};
+      return {
+        subscribe:fn=>{globalCapsListeners.add(fn);return ()=>globalCapsListeners.delete(fn);},
+        getSnapshot:()=>globalCaps,
+        update:value=>{
+          if(!value||typeof value!=='object')return;
+          const cu=value.computerUseEnabled!==false,br=value.browserEnabled!==false;
+          const showChatControls=value.showChatControls===true;
+          // #116: how a chat without its own choice starts.
+          const chatDefault=value.chatDefault==='off'?'off':'on',chatDefaultSince=Number.isSafeInteger(value.chatDefaultSince)?value.chatDefaultSince:0;
+          if(globalCaps.initialized&&cu===globalCaps.computerUseEnabled&&br===globalCaps.browserEnabled&&showChatControls===globalCaps.showChatControls&&chatDefault===globalCaps.chatDefault&&chatDefaultSince===globalCaps.chatDefaultSince)return;
+          globalCaps={initialized:true,computerUseEnabled:cu,browserEnabled:br,showChatControls,chatDefault,chatDefaultSince};
+          for(const fn of globalCapsListeners)fn();
+        }
+      };
+    }
+    const composerCss=`.wcu-composer{position:relative;display:inline-flex;align-items:center;font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif)}.wcu-composer-pill{display:inline-flex;align-items:center;height:28px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.24));background:transparent;color:var(--dsw-alias-label-secondary,#61666b);overflow:hidden;transition:background .15s,border-color .15s,color .15s}.wcu-composer-pill[data-active=true]{background:var(--dsw-alias-state-business-tertiary,rgba(65,118,230,.12));border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176e6) 36%,transparent);color:var(--dsw-alias-state-business-primary,#4176e6)}.wcu-composer-toggle,.wcu-composer-chevron{display:inline-flex;align-items:center;gap:5px;height:100%;border:0;background:transparent;color:inherit;font:500 13px/20px inherit;cursor:pointer;white-space:nowrap}.wcu-composer-toggle{padding:0 8px 0 10px}.wcu-composer-chevron{padding:0 7px 0 4px;border-left:1px solid color-mix(in srgb,currentColor 18%,transparent)}.wcu-composer-toggle:hover:enabled,.wcu-composer-chevron:hover:enabled{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}.wcu-composer-toggle:disabled,.wcu-composer-chevron:disabled{opacity:.5;cursor:not-allowed}.wcu-composer-toggle svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.wcu-composer-chevron svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wcu-composer-menu{position:absolute;left:0;bottom:calc(100% + 6px);min-width:210px;padding:4px;border:1px solid var(--dsw-alias-border-l3,rgba(128,128,128,.28));border-radius:10px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1,Canvas));color:var(--dsw-alias-label-primary,CanvasText);box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:40}.wcu-composer-menu-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:13px/18px inherit;text-align:left;cursor:pointer}.wcu-composer-menu-item:hover:enabled{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}.wcu-composer-menu-item:disabled{opacity:.5;cursor:not-allowed}.wcu-composer-check{display:inline-flex;align-items:center;gap:8px}.wcu-composer-badge{font-size:11px;color:var(--dsw-alias-label-tertiary,#81858c)}.wcu-composer-error{position:absolute;left:0;bottom:calc(100% + 6px);padding:4px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-1,Canvas);border:1px solid var(--dsw-alias-state-error-primary,#c93b3b);color:var(--dsw-alias-state-error-primary,#c93b3b);font-size:12px;white-space:nowrap;z-index:40}@container (width <= 460px){.wcu-composer-label{display:none}.wcu-composer-toggle{padding:0 8px}}`;
+    // A /wincu row in the conversation (the switch beside the message box runs
+    // /wincu). The plugin writes its status in DSH's language, and earlier
+    // builds wrote English; the row reads either back and shows one short line
+    // in the page's language, so a later change of language reaches old rows too.
+    const commandCss=`.wcu-command{display:flex;align-items:center;gap:6px;min-width:0;min-height:28px;padding:2px 0;color:var(--dsw-alias-label-secondary,#61666b);font:13px/20px var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif)}.wcu-command svg{width:15px;height:15px}.wcu-command-title{flex:none;color:var(--dsw-alias-label-primary,CanvasText);font-weight:500}.wcu-command-sep{flex:none;opacity:.6}.wcu-command-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wcu-command-text[data-error]{color:var(--dsw-alias-state-error-primary,#c93b3b)}`;
+    function parseWincuStatus(text){
+      const value=String(text??'');
+      const state=word=>/^(?:ON|开)$/.test(word)?'commandOn':/disabled globally|设置中已关闭/.test(word)?'commandOffGlobal':'commandOff';
+      const match=/Desktop Computer Use: (ON|OFF(?: \(disabled globally\))?), Browser Use: (ON|OFF(?: \(disabled globally\))?)/.exec(value)
+        ??/桌面操控 (开|关(?:（设置中已关闭）)?) · 浏览器操控 (开|关(?:（设置中已关闭）)?)/.exec(value);
+      return match?{desktop:state(match[1]),browser:state(match[2]),paused:/Per-chat switches are off|对话里单独开关|没打开“对话开关”/.test(value)}:null;
+    }
+    function WincuCommandRow({node,t}){
+      const outcome=node?.outcome??null,parsed=outcome?parseWincuStatus(outcome.text):null;
+      const text=!outcome?t('commandRunning')
+        :parsed?fill(t('commandLine'),{desktop:t(parsed.desktop),browser:t(parsed.browser)})+(parsed.paused?' · '+t('commandPaused'):'')
+        :String(outcome.text??(outcome.kind==='error'?t('composerSyncFailed'):''));
+      return h('div',{className:'wcu-command','data-wincu-command':!outcome?'running':outcome.kind==='error'?'error':'done',title:outcome?.text&&!parsed?undefined:outcome?.text},
+        h('style',null,commandCss),mouseIcon(),h('span',{className:'wcu-command-title'},t('commandTitle')),h('span',{className:'wcu-command-sep','aria-hidden':true},'·'),
+        h('span',{className:'wcu-command-text','data-error':outcome?.kind==='error'||undefined},text));
+    }
     function apply(ctx) {
-      pageCtx=ctx;ctx.effect(()=>()=>{if(pageCtx===ctx)pageCtx=null;});
+      const globalCapsStore=createGlobalCapsStore();
       ctx.effect(()=>ctx.locale.register(NS,dictionaries));
       // Japanese is a shipped language pack; a host without addLanguage keeps
       // zh/en and the page still works.
       ctx.effect(()=>{try{return ctx.locale.addLanguage?.({id:'ja',label:'日本語',fallback:'en'});}catch(error){console.warn('dsh-computer-use-win: the Japanese language pack could not be registered',error);return ()=>{};}});
       ctx.effect(()=>watchNavIcon([dictionaries.zh.nav,dictionaries.en.nav,dictionaries.ja.nav]));
       // One update check per DSH start, a few seconds in, so it never competes
-      // with the start itself. A second apply in the same page does not repeat it.
+      // with the start itself; with Auto-update on, the install of
+      // what it found. A second apply in the same page does not repeat it.
       ctx.effect(()=>{
         const delay=Number.isFinite(globalThis.__wcuUpdateDelayMs)?globalThis.__wcuUpdateDelayMs:8000;
-        // Tests set the delay; they also get a way back to a fresh, unchecked state.
-        if(Number.isFinite(globalThis.__wcuUpdateDelayMs))globalThis.__wcuUpdateTest={check:()=>checkUpdate(),state:()=>updateStore.state,reset:({keepReceipt=false}={})=>{clearTimeout(updateRecoveryTimer);if(!keepReceipt)updateReceipt(null);updateMarket=undefined;updateChecking=undefined;updateStore.set({phase:'idle',checking:false,waiting:null,checkedAt:undefined,failure:null,percent:null,installed:undefined,latest:undefined,source:undefined,runtime:null,restartSupported:false,restartVia:undefined,restarting:false,restartFailed:false,dialog:false,restartRequired:false,refreshRequired:false,stage:null,bytes:null,stoppable:false,stopping:false,stopLate:false,stopUnsupported:false,notice:null,marketDialog:false,marketMissing:false});}};
+        // Tests set the delay; they also get a way back to a fresh, unchecked
+        // state, and can run the start's steps again.
+        if(Number.isFinite(globalThis.__wcuUpdateDelayMs))globalThis.__wcuUpdateTest={check:()=>checkUpdate(),startup:()=>startupUpdate(),state:()=>updateStore.state,reset:({keepReceipt=false}={})=>{if(!keepReceipt)updateReceipt(null);updateChecking=undefined;updateStore.set({phase:'idle',checking:false,waiting:null,checkedAt:undefined,failure:null,percent:null,installed:undefined,latest:undefined,source:undefined,runtime:null,restartVia:undefined,restarting:false,restartFailed:false,dialog:false,restartRequired:false,refreshRequired:false,stage:null,bytes:null,stoppable:false,stopping:false,stopLate:false,stopUnsupported:false,notice:null});}};
         if(updateStarted||delay<0||typeof setTimeout!=='function'||typeof fetch!=='function')return ()=>{};
         updateStarted=true;
-        const timer=setTimeout(()=>{void checkUpdate();},delay);
+        const timer=setTimeout(()=>{void startupUpdate().catch(()=>{});},delay);
         return ()=>clearTimeout(timer);
       });
       registerActivity(ctx);
       const t=ctx.locale.bind?ctx.locale.bind(NS):key=>key;
+      let remoteCommands;
+      ctx.inject(['remote','remote.commands'],owner=>{remoteCommands=owner.remote?.commands;return ()=>{remoteCommands=undefined;};});
+      function ChatControls(props){
+        const globalSnap=React.useSyncExternalStore(globalCapsStore.subscribe,globalCapsStore.getSnapshot);
+        return globalSnap.showChatControls?h(ComposerToggle,{...props,globalSnap}):null;
+      }
+      function ComposerToggle(props){
+        const tr=typeof props.t==='function'?props.t:t;
+        const sessionId=props.sessionId??'';
+        const proj=typeof props.useProjection==='function'?props.useProjection('wincu'):undefined;
+        const sessionSnap=typeof props.useSession==='function'?props.useSession(s=>s):props.session;
+        const inputSnap=typeof props.useInput==='function'?props.useInput(s=>s):props.input;
+        const globalSnap=props.globalSnap;
+        const [fetched,setFetched]=React.useState(null);
+        const [busy,setBusy]=React.useState(false);
+        const [menuOpen,setMenuOpen]=React.useState(false);
+        const [errorText,setErrorText]=React.useState('');
+        const rootRef=React.useRef(null);
+        const busyRef=React.useRef(false);
+        const activeSessionRef=React.useRef(sessionId);
+        const requestIdRef=React.useRef(0);
+        activeSessionRef.current=sessionId;
+        React.useEffect(()=>{
+          activeSessionRef.current=sessionId;
+          requestIdRef.current+=1;
+          busyRef.current=false;
+          setBusy(false);
+          setMenuOpen(false);
+          setErrorText('');
+          return ()=>{requestIdRef.current+=1;};
+        },[sessionId]);
+        // With new chats starting off (#116), only the plugin knows what this
+        // chat gets without a choice of its own (an older chat keeps control,
+        // a subagent follows its parent), so the switch asks it even where
+        // DSH sends the recorded choice itself.
+        const needDefault=globalSnap.chatDefault==='off';
+        React.useEffect(()=>{
+          if((proj!==undefined&&!needDefault)||!sessionId||typeof fetch!=='function'){setFetched(null);return;}
+          let cancelled=false;
+          const readRevision=requestIdRef.current;
+          fetch('/dsh-computer-use-win/api/session-tools?sessionId='+encodeURIComponent(sessionId),{headers:{'x-wcu-request':'1'}})
+            .then(res=>res.ok?res.json():null)
+            .then(data=>{
+              if(cancelled||activeSessionRef.current!==sessionId||typeof data?.computerUse!=='boolean')return;
+              setFetched(current=>current?.sessionId===sessionId&&requestIdRef.current!==readRevision
+                ?current:{sessionId,computerUse:data.computerUse,browser:data.browser,globalComputerUse:data.globalComputerUse,globalBrowser:data.globalBrowser,overrideComputerUse:data.overrideComputerUse,overrideBrowser:data.overrideBrowser,defaultComputerUse:data.defaultComputerUse,defaultBrowser:data.defaultBrowser});
+            })
+            .catch(()=>{});
+          return ()=>{cancelled=true;};
+        },[sessionId,proj===undefined,needDefault,globalSnap.chatDefaultSince]);
+        React.useEffect(()=>{
+          if(!menuOpen||typeof document==='undefined')return;
+          const onPointer=e=>{if(rootRef.current&&!rootRef.current.contains(e.target))setMenuOpen(false);};
+          const onKey=e=>{if(e.key==='Escape')setMenuOpen(false);};
+          document.addEventListener('pointerdown',onPointer,true);
+          document.addEventListener('keydown',onKey,true);
+          return ()=>{document.removeEventListener('pointerdown',onPointer,true);document.removeEventListener('keydown',onKey,true);};
+        },[menuOpen]);
+        const sameFetched=fetched&&fetched.sessionId===sessionId?fetched:null;
+        // The switch is shown only while per-chat choices apply, so it reads the
+        // recorded choice (true, false, or null for "follow the settings") when
+        // the plugin reports it, even before the plugin has read the newest settings.
+        const recorded=(source,key)=>source&&(source['override'+key]===null||typeof source['override'+key]==='boolean')?{value:source['override'+key]}:source&&typeof source[key[0].toLowerCase()+key.slice(1)]==='boolean'?{value:source[key[0].toLowerCase()+key.slice(1)]}:undefined;
+        const globalCU=globalSnap.initialized?globalSnap.computerUseEnabled:(typeof proj?.globalComputerUse==='boolean'?proj.globalComputerUse:(typeof sameFetched?.globalComputerUse==='boolean'?sameFetched.globalComputerUse:globalSnap.computerUseEnabled));
+        const globalBR=globalSnap.initialized?globalSnap.browserEnabled:(typeof proj?.globalBrowser==='boolean'?proj.globalBrowser:(typeof sameFetched?.globalBrowser==='boolean'?sameFetched.globalBrowser:globalSnap.browserEnabled));
+        const globallyDisabled=!globalCU&&!globalBR;
+        // No choice recorded in this chat: what the plugin said it gets, or
+        // until it has answered, what settings say a new chat starts with.
+        const fallbackCU=typeof sameFetched?.defaultComputerUse==='boolean'?sameFetched.defaultComputerUse:!needDefault;
+        const fallbackBR=typeof sameFetched?.defaultBrowser==='boolean'?sameFetched.defaultBrowser:!needDefault;
+        const rawCU=(recorded(proj,'ComputerUse')??recorded(sameFetched,'ComputerUse'))?.value??null;
+        const rawBR=(recorded(proj,'Browser')??recorded(sameFetched,'Browser'))?.value??null;
+        const computerUse=globalCU&&(rawCU??fallbackCU);
+        const browser=globalBR&&(rawBR??fallbackBR);
+        const anyOn=computerUse||browser;
+        const locked=!sessionId||Boolean(props.locked)||Boolean(sessionSnap?.locked)||Boolean(inputSnap?.locked)||Boolean(sessionSnap?.removed)||(sessionSnap?.openState!==undefined&&sessionSnap.openState!=='open')||(sessionSnap?.subagent?.address?.mode==='continuable'&&!sessionSnap?.subagent?.parentAvailable);
+        const disabled=locked||globallyDisabled||busy;
+        React.useEffect(()=>{if(locked||globallyDisabled)setMenuOpen(false);},[locked,globallyDisabled]);
+        const executeToggle=async(cmdLine,nextState)=>{
+          if(disabled||busyRef.current)return;
+          const targetSessionId=sessionId;
+          const requestId=++requestIdRef.current;
+          const isCurrent=()=>activeSessionRef.current===targetSessionId&&requestIdRef.current===requestId;
+          busyRef.current=true;
+          setBusy(true);setErrorText('');setMenuOpen(false);
+          try{
+            let handled=false;
+            if(typeof remoteCommands?.execute==='function'){
+              try{
+                const res=await remoteCommands.execute(targetSessionId,cmdLine,[]);
+                if(res?.ok&&res?.value!==undefined&&res?.value?.result?.kind!=='error'&&res?.value?.kind!=='error')handled=true;
+              }catch{}
+            }
+            if(!handled){
+              if(typeof fetch!=='function')throw Error('unavailable');
+              const {ok,status,data}=await requestJson('/dsh-computer-use-win/api/session-tools',{
+                method:'POST',
+                headers:{'x-wcu-request':'1'},
+                body:{sessionId:targetSessionId,...nextState}
+              });
+              if(!ok||typeof data?.computerUse!=='boolean'||typeof data.browser!=='boolean'){
+                const reason=status===401||status===403?'composerAccessDenied':status===404||status===405||ok?'composerUnavailable':'composerSyncFailed';
+                if(isCurrent())setErrorText(tr(reason));
+                return;
+              }
+              if(isCurrent()){
+                setFetched({sessionId:targetSessionId,computerUse:data.computerUse,browser:data.browser,globalComputerUse:data.globalComputerUse,globalBrowser:data.globalBrowser,overrideComputerUse:data.overrideComputerUse,overrideBrowser:data.overrideBrowser,defaultComputerUse:data.defaultComputerUse,defaultBrowser:data.defaultBrowser});
+              }
+            }else if((proj===undefined||needDefault)&&isCurrent()){
+              setFetched({sessionId:targetSessionId,computerUse:globalCU&&(nextState.computerUse??rawCU??fallbackCU),browser:globalBR&&(nextState.browser??rawBR??fallbackBR),globalComputerUse:globalCU,globalBrowser:globalBR,overrideComputerUse:nextState.computerUse??rawCU,overrideBrowser:nextState.browser??rawBR,defaultComputerUse:fallbackCU,defaultBrowser:fallbackBR});
+            }
+          }catch{
+            if(isCurrent())setErrorText(tr('composerSyncFailed'));
+          }finally{
+            if(isCurrent()){busyRef.current=false;setBusy(false);}
+          }
+        };
+        const labelKey=!anyOn?'composerOff':(computerUse&&!browser)?'composerDesktopOnly':(!computerUse&&browser)?'composerBrowserOnly':'composerOn';
+        const toggleTitle=globallyDisabled?tr('composerGlobalOffTitle'):tr('composerToggleTitle');
+        return h('div',{ref:rootRef,className:'wcu-composer','data-wincu-composer':true},
+          h('style',null,composerCss),
+          h('div',{className:'wcu-composer-pill','data-active':anyOn?'true':'false'},
+            h('button',{
+              type:'button',
+              className:'wcu-composer-toggle',
+              'data-wincu-composer-toggle':anyOn?'on':'off',
+              'aria-pressed':anyOn,
+              disabled,
+              title:toggleTitle,
+              onClick:()=>anyOn?executeToggle('/wincu off',{computerUse:false,browser:false}):executeToggle('/wincu on',{...(globalCU?{computerUse:true}:{}),...(globalBR?{browser:true}:{})})
+            },mouseIcon(),h('span',{className:'wcu-composer-label'},tr(labelKey))),
+            h('button',{
+              type:'button',
+              className:'wcu-composer-chevron',
+              'data-wincu-composer-chevron':true,
+              'aria-haspopup':'menu',
+              'aria-expanded':menuOpen,
+              'aria-label':tr('composerMenuLabel'),
+              disabled,
+              onClick:()=>setMenuOpen(open=>!open)
+            },h('svg',{viewBox:'0 0 16 16','aria-hidden':true,focusable:false},h('path',{d:'M4 10l4-4 4 4'})))),
+          menuOpen&&h('div',{className:'wcu-composer-menu',role:'menu','aria-label':tr('composerMenuLabel')},
+            h('button',{
+              type:'button',
+              role:'menuitemcheckbox',
+              className:'wcu-composer-menu-item',
+              'data-wincu-composer-item':'desktop',
+              'aria-checked':computerUse,
+              disabled:!globalCU||locked||busy,
+              onClick:()=>executeToggle(computerUse?'/wincu desktop off':'/wincu desktop on',{computerUse:!computerUse})
+            },h('span',{className:'wcu-composer-check'},h('span',{'aria-hidden':true},computerUse?'✓':''),h('span',null,tr('composerDesktopItem'))),!globalCU&&h('span',{className:'wcu-composer-badge'},tr('composerGlobalDisabledItem'))),
+            h('button',{
+              type:'button',
+              role:'menuitemcheckbox',
+              className:'wcu-composer-menu-item',
+              'data-wincu-composer-item':'browser',
+              'aria-checked':browser,
+              disabled:!globalBR||locked||busy,
+              onClick:()=>executeToggle(browser?'/wincu browser off':'/wincu browser on',{browser:!browser})
+            },h('span',{className:'wcu-composer-check'},h('span',{'aria-hidden':true},browser?'✓':''),h('span',null,tr('composerBrowserItem'))),!globalBR&&h('span',{className:'wcu-composer-badge'},tr('composerGlobalDisabledItem')))),
+          errorText&&h('div',{className:'wcu-composer-error',role:'status'},errorText));
+      }
+      ctx.slots.inject('conversation.input.left',()=>ctx.slots.register({name:'conversation.input.left',id:'wincu-session-tools',order:20,locale:NS},ChatControls));
+      ctx.slots.inject('conversation.chat.commandview',()=>ctx.slots.register({name:'conversation.chat.commandview',key:'wincu',locale:NS},props=>h(WincuCommandRow,{...props,t:typeof props.t==='function'?props.t:t})));
       let mounted=false;
       let modernRemote;
       ctx.inject(['remote','remote.settings'],owner=>{modernRemote=owner.remote.settings;return ()=>{modernRemote=undefined;};});
       const mount=(scope,owner,namespace)=>{
       if(mounted)return;mounted=true;
+      // The update switches, for the check at DSH start (startupUpdate).
+      readSavedSettings=()=>{const snap=scope.getSnapshot();return snap?.value&&(snap.status===undefined||snap.status==='ready')?snap.value:null;};
+      const syncGlobalCaps=()=>{
+        const snap=scope.getSnapshot();
+        if(!snap?.value||(snap.status!==undefined&&snap.status!=='ready'))return;
+        globalCapsStore.update(snap.value);
+      };
+      syncGlobalCaps();
+      ctx.effect(()=>scope.subscribe(syncGlobalCaps));
       const connection=typeof scope.mutate==='function'?undefined:owner.connection;
+      const forms=namespace==='mcp-dsh-computer-use-win'?owner.configForms:undefined;
+      let lastSchema,hostFields;
+      const supportsSetting=(key,value)=>{
+        const row=forms?.describe().namespace?.(namespace);
+        if(!row)return true;
+        if(row.schema&&forms.schema){
+          if(row.schema!==lastSchema){hostFields=forms.schema.rehydrate(row.schema).dict;lastSchema=row.schema;}
+          const field=hostFields?.[key];
+          return Boolean(field)&&(key!=='vmBackend'||value===undefined||forms.schema.validate(field,value)===undefined);
+        }
+        return !row.value||Object.hasOwn(row.value,key);
+      };
       const savePatch=async patch=>{
         const current=scope.getSnapshot();
         if(current.status!==undefined&&current.status!=='ready')throw Error(t('notLoaded'));
+        if(Object.entries(patch).some(([key,value])=>!supportsSetting(key,value)))throw Error(t('settingsRestartHint'));
         if(modernRemote&&owner.configForms){
           const response=await modernRemote.mutate(namespace,Object.entries(patch).map(([field,value])=>({op:'set',path:[field],value})),current.revision);
           if(response.ok)owner.configForms.describe().acceptView(response.value);
           else await owner.configForms.describe().load();
-          if(!response.ok)throw Error(response.error?.message||response.error?.code||t('persistFailed'));
+          if(!response.ok){
+            const message=response.error?.message||response.error?.code||t('persistFailed');
+            throw Error(/Config field ".+" is not volatile/.test(message)?t('settingsRestartHint'):message);
+          }
         }else if(typeof scope.mutate==='function'){
           const accepted=await scope.mutate(Object.entries(patch).map(([field,value])=>({op:'set',path:[field],value})),scope.getSnapshot().revision);
           if(!accepted)throw Error(t('persistFailed'));
@@ -1394,12 +2245,45 @@ window.__ModuleLoader__.load({
         }
         const value=scope.getSnapshot().value??{};
         if(Object.entries(patch).some(([key,next])=>!equal(value[key],next)))throw Error(t('persistFailed'));
+        globalCapsStore.update(value);
       };
-      ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id:'computer-use',order:16,label:()=>t('nav'),locale:NS,inject:()=>({scope,savePatch,as:'section',idPrefix:'wincu-page'})},Card));
-      ctx.slots.inject('plugins.item',()=>ctx.slots.register({name:'plugins.item',id:'windows-computer-use',order:30,label:()=>t('nav'),locale:NS,inject:()=>({scope,savePatch,as:'section',idPrefix:'wincu-plugin'})},Card));
+      // The fields the user changed. DSH 2 describes each namespace in layers;
+      // a field present in its user layer is one the user set. Undefined on a
+      // host without layers, where the page compares with the defaults.
+      const userKeys=()=>{
+        const row=forms?.describe().namespace?.(namespace);
+        if(!row||!('user' in row||'base' in row))return undefined;
+        return row.user&&typeof row.user==='object'?Object.keys(row.user):[];
+      };
+      // Restore defaults clears the fields instead of writing the defaults
+      // back, so a later default reaches this profile too. DSH 0.1 cannot
+      // clear a field: there the defaults are written.
+      const resetSettings=async keys=>{
+        const current=scope.getSnapshot();
+        if(current.status!==undefined&&current.status!=='ready')throw Error(t('notLoaded'));
+        const ops=keys.map(field=>({op:'unset',path:[field]}));
+        if(modernRemote&&owner.configForms){
+          const response=await modernRemote.mutate(namespace,ops,current.revision);
+          if(response.ok)owner.configForms.describe().acceptView(response.value);
+          else await owner.configForms.describe().load();
+          if(!response.ok)throw Error(response.error?.message||response.error?.code||t('persistFailed'));
+        }else if(typeof scope.mutate==='function'){
+          if(!await scope.mutate(ops,scope.getSnapshot().revision))throw Error(t('persistFailed'));
+        }else if(connection?.api?.settings?.mutate){
+          const snapshot=scope.getSnapshot();
+          const response=await connection.api.settings.mutate({ns:namespace,ops,...(snapshot.revision===undefined?{}:{expectedRevision:snapshot.revision})});
+          if(!response.result?.ok)throw Error(response.result?.message||response.result?.error||t('persistFailed'));
+          await scope.load();
+        }else{
+          for(const field of keys)await scope.set(field,defaults[field]);
+        }
+        globalCapsStore.update(scope.getSnapshot().value??{});
+      };
+ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id:'computer-use',order:16,label:()=>t('nav'),locale:NS,inject:()=>({scope,savePatch,supportsSetting,resetSettings,userKeys,as:'section',idPrefix:'wincu-page'})},Card));
+      ctx.slots.inject('plugins.item',()=>ctx.slots.register({name:'plugins.item',id:'windows-computer-use',order:30,label:()=>t('nav'),locale:NS,inject:()=>({scope,savePatch,supportsSetting,resetSettings,userKeys,as:'section',idPrefix:'wincu-plugin'})},Card));
       // A keyed slot on DSH 0.1.x: the Plugins tab shows the card registered
       // under the settings namespace it edits (#76). Later hosts never declare it.
-      ctx.slots.inject('settings.plugin.item',()=>ctx.slots.register({name:'settings.plugin.item',key:namespace,order:30,locale:NS,inject:()=>({scope,savePatch})},Card));
+      ctx.slots.inject('settings.plugin.item',()=>ctx.slots.register({name:'settings.plugin.item',key:namespace,order:30,locale:NS,inject:()=>({scope,savePatch,supportsSetting,resetSettings,userKeys})},Card));
       };
       ctx.inject(['configForms'],owner=>mount(owner.configForms.get('mcp-dsh-computer-use-win'),owner,'mcp-dsh-computer-use-win'));
       ctx.inject(['settingsScope','connection','remote'],owner=>mount(owner.settingsScope.bind({namespace:'windows-computer-use'}),owner,'windows-computer-use'));

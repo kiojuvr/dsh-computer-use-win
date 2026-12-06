@@ -18,3 +18,6 @@ Thumbs.db
 FILE_LOG.md
 FILE_INDEX.json
 FILE_HISTORY.jsonl
+
+# DSH workspace state (cognitive model), not part of the plugin
+.dsh/

@@ -1,7 +1,8 @@
-﻿param(
+param(
   [Parameter(Mandatory = $false)]
   [string]$Action,
-  [switch]$Persistent
+  [switch]$Persistent,
+  [switch]$OcrReader
 )
 
 $ErrorActionPreference = "Stop"
@@ -635,6 +636,26 @@ public static class WindowsComputerUseNative {
 
   [DllImport("user32.dll")]
   public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+  [DllImport("user32.dll")] private static extern IntPtr GetWindowDpiAwarenessContext(IntPtr hwnd);
+  [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+  // PrintWindow asks the target to paint in its own coordinate system. Legacy
+  // windows at 150% can paint 700 pixels into a 1050-pixel physical frame.
+  public static RECT PrintWindowRect(IntPtr hwnd, RECT fallback) {
+    IntPtr previous = IntPtr.Zero;
+    try {
+      IntPtr context = GetWindowDpiAwarenessContext(hwnd);
+      if (context != IntPtr.Zero) previous = SetThreadDpiAwarenessContext(context);
+      RECT rect;
+      if (previous != IntPtr.Zero && GetWindowRect(hwnd, out rect) &&
+          rect.right > rect.left && rect.bottom > rect.top) return rect;
+    } catch (EntryPointNotFoundException) {
+      // Older Windows versions have only the process-wide DPI context.
+    } finally {
+      if (previous != IntPtr.Zero) SetThreadDpiAwarenessContext(previous);
+    }
+    return fallback;
+  }
 
   [StructLayout(LayoutKind.Sequential)]
   public struct RECT { public int left; public int top; public int right; public int bottom; }
@@ -2674,12 +2695,54 @@ function Get-OcrHelper {
   }
 }
 
+# Windows.Media.Ocr uses .NET Framework's WinRT projection. Keep capture and
+# window identity in the selected backend; hand only the PNG to its 5.1 reader.
+function Read-OcrWithWindowsPowerShell {
+  param([byte[]]$Bytes, [string]$Language)
+  if (-not $script:OcrProcess -or $script:OcrProcess.HasExited) {
+    if ($script:OcrProcess) { $script:OcrProcess.Dispose() }
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    foreach ($argument in @('-NoLogo','-NoProfile','-NonInteractive','-File',$PSCommandPath,'-OcrReader')) {
+      $start.ArgumentList.Add($argument)
+    }
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.RedirectStandardInput = $true
+    $start.RedirectStandardOutput = $true
+    $start.StandardInputEncoding = [Text.UTF8Encoding]::new($false)
+    $start.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+    $script:OcrProcess = [Diagnostics.Process]::Start($start)
+  }
+  try {
+    $request = @{ language=$Language; png=[Convert]::ToBase64String($Bytes) } | ConvertTo-Json -Compress
+    $script:OcrProcess.StandardInput.WriteLine($request)
+    $script:OcrProcess.StandardInput.Flush()
+    $read = $script:OcrProcess.StandardOutput.ReadLineAsync()
+    if (-not $read.Wait(20000)) { throw 'Windows OCR reader timed out.' }
+    if ($null -eq $read.Result) { throw 'Windows OCR reader exited.' }
+    $reply = ConvertFrom-Json -InputObject $read.Result
+  } catch {
+    if (-not $script:OcrProcess.HasExited) { $script:OcrProcess.Kill() }
+    $script:OcrProcess.Dispose()
+    $script:OcrProcess = $null
+    throw
+  }
+  if ($reply.error) { throw $reply.error }
+  return $reply.text
+}
+
 function Invoke-Ocr {
   # OCR a PNG file; word boxes come back in the image's pixel coordinates.
   # Language: an installed recognizer tag or its prefix; empty = Windows user languages.
   param([string]$PngPath, [string]$Language = '', [byte[]]$PngBytes = $null)
-  Get-OcrHelper
-  $raw = if ($null -ne $PngBytes) { [WindowsComputerUseOcr]::RecognizeBytes($PngBytes, $Language) } else { [WindowsComputerUseOcr]::Recognize($PngPath, $Language) }
+  if ($PSVersionTable.PSEdition -eq 'Core') {
+    if ($null -eq $PngBytes) { $PngBytes = [IO.File]::ReadAllBytes($PngPath) }
+    $raw = Read-OcrWithWindowsPowerShell -Bytes $PngBytes -Language $Language
+  } else {
+    Get-OcrHelper
+    $raw = if ($null -ne $PngBytes) { [WindowsComputerUseOcr]::RecognizeBytes($PngBytes, $Language) } else { [WindowsComputerUseOcr]::Recognize($PngPath, $Language) }
+  }
   $linesOut = New-Object System.Collections.Generic.List[object]
   $lineTexts = New-Object System.Collections.Generic.List[string]
   $lang = ""
@@ -3480,7 +3543,9 @@ function Try-PrintWindowCapture {
   $left=[int]$frame.x-$outer.left;$top=[int]$frame.y-$outer.top
   $fullWidth=$outer.right-$outer.left;$fullHeight=$outer.bottom-$outer.top
   if ($left -lt 0 -or $top -lt 0 -or $left+$Width -gt $fullWidth -or $top+$Height -gt $fullHeight) { return $null }
-  $raw=New-Object System.Drawing.Bitmap $fullWidth,$fullHeight
+  $paint=[WindowsComputerUseNative]::PrintWindowRect([IntPtr]$Hwnd,$outer)
+  $paintWidth=$paint.right-$paint.left;$paintHeight=$paint.bottom-$paint.top
+  $raw=New-Object System.Drawing.Bitmap $paintWidth,$paintHeight
   $cropped=$null;$accepted=$false
   try {
     $graphics=[System.Drawing.Graphics]::FromImage($raw)
@@ -3490,6 +3555,11 @@ function Try-PrintWindowCapture {
       finally { $graphics.ReleaseHdc($hdc) }
     } finally { $graphics.Dispose() }
     if (-not $ok) { return $null }
+    if ($paintWidth -ne $fullWidth -or $paintHeight -ne $fullHeight) {
+      $physical=New-Object System.Drawing.Bitmap $raw,$fullWidth,$fullHeight
+      $raw.Dispose()
+      $raw=$physical
+    }
     $after=New-Object WindowsComputerUseNative+RECT
     if (-not [WindowsComputerUseNative]::GetWindowRect([IntPtr]$Hwnd,[ref]$after) -or
         $after.left -ne $outer.left -or $after.top -ne $outer.top -or
@@ -3538,8 +3608,9 @@ function Remove-OldScreenshots {
 }
 
 function Capture-Screenshot {
-  param([object]$WindowElement = $null, [int]$MaxWidth = 1600, [bool]$IncludeImageData = ($script:WcuImageData -ne $false), [switch]$InMemory)
+  param([object]$WindowElement = $null, [int]$MaxWidth = 1600, [bool]$IncludeImageData = ($script:WcuImageData -ne $false), [switch]$InMemory, [switch]$WindowOnly, [double[]]$Region)
   $background = $env:WCU_BACKGROUND_DESKTOP -eq '1'
+  if ($WindowOnly -and $null -eq $WindowElement) { throw 'WCU_VISUAL_CAPTURE: target window unavailable.' }
   if ($background -and $null -eq $WindowElement) {
     throw 'WCU_BACKGROUND_DESKTOP_TARGET_REQUIRED: capture a window by its nativeWindowHandle.'
   }
@@ -3588,7 +3659,7 @@ function Capture-Screenshot {
       if ($null -ne $bmp) {
         if ($method -ne "screen-region") { $method = "printwindow" }
         $bx = $rect.x; $by = $rect.y; $bw = $rect.width; $bh = $rect.height
-      } elseif (-not $background) {
+      } elseif (-not $background -and -not $WindowOnly) {
         # PrintWindow may fail for composited surfaces. The final screen crop
         # is explicitly marked as possibly occluded.
         if ($null -eq $bmp) {
@@ -3616,6 +3687,7 @@ function Capture-Screenshot {
   }
 
   if ($null -eq $bmp) {
+    if ($WindowOnly) { throw 'WCU_VISUAL_CAPTURE: no unobstructed window image.' }
     if ($background) { throw 'WCU_BACKGROUND_DESKTOP_LIMIT: Windows could not capture this window on the background desktop.' }
     if ($windowCaptureFailed) {
       # Target window has no capturable surface (minimized/hidden): capture
@@ -3627,6 +3699,16 @@ function Capture-Screenshot {
     try { $g.CopyFromScreen($bx, $by, 0, 0, $bmp.Size) } finally { $g.Dispose() }
   }
 
+  if ($Region) {
+    try {
+      if ($Region.Count -ne 4 -or $null -eq $WindowElement -or $Region[0] -lt 0 -or $Region[1] -lt 0 -or $Region[2] -gt 1 -or $Region[3] -gt 1 -or $Region[0] -ge $Region[2] -or $Region[1] -ge $Region[3]) { throw 'Invalid window OCR region.' }
+      $left = [int][Math]::Floor($bmp.Width * $Region[0]); $top = [int][Math]::Floor($bmp.Height * $Region[1])
+      $right = [int][Math]::Ceiling($bmp.Width * $Region[2]); $bottom = [int][Math]::Ceiling($bmp.Height * $Region[3])
+      $area = [Drawing.Rectangle]::new($left,$top,($right-$left),($bottom-$top))
+      $part = $bmp.Clone($area,$bmp.PixelFormat)
+    } finally { $bmp.Dispose() }
+    $bmp = $part; $bx += $left; $by += $top; $bw = $area.Width; $bh = $area.Height
+  }
   $scale = 1.0
   if ($MaxWidth -gt 0 -and $bmp.Width -gt $MaxWidth) {
     $scale = [double]$MaxWidth / [double]$bmp.Width
@@ -3673,6 +3755,29 @@ function Capture-Screenshot {
   if ($InMemory) { $meta['pngBytes'] = $pngBytes }
   elseif ($IncludeImageData) { $meta['base64'] = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($file)) }
   return $meta
+}
+
+function Confirm-VisualPoint {
+  param([object]$InputObject,[object]$Point,[bool]$Foreground)
+  $guard = Get-Prop $InputObject '_visualGuard' $null
+  if ($null -eq $guard) { return }
+  $stale = 'WCU_VISUAL_STALE: the window or icon changed. Observe the window again.'
+  $target = Get-ObservationWindow $InputObject
+  if ($null -eq $target -or $target.processId -ne $guard.pid -or $target.nativeWindowHandle -ne $InputObject.nativeWindowHandle) { throw $stale }
+  try { $shot = Capture-Screenshot -WindowElement $target -MaxWidth 1280 -InMemory -WindowOnly }
+  catch { throw $stale }
+  if ($shot.method -notin @('printwindow','screen-region') -or ($Foreground -and $shot.method -ne 'screen-region') -or
+      $shot.occludedPossible -or $shot.minimized -or $shot.windowCaptureFailed -or
+      $shot.bounds.width -ne $guard.width -or $shot.bounds.height -ne $guard.height) { throw $stale }
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try { $digest = [BitConverter]::ToString($sha.ComputeHash($shot.pngBytes)).Replace('-','').ToLowerInvariant() }
+  finally { $sha.Dispose() }
+  $now = Get-ExtendedFrameBounds $target.nativeWindowHandle
+  if ($digest -cne $guard.digest -or $null -eq $now -or $now.x -ne $shot.bounds.x -or $now.y -ne $shot.bounds.y -or
+      $now.width -ne $guard.width -or $now.height -ne $guard.height -or
+      [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt [long]$guard.expires) { throw $stale }
+  $Point.x = [int]($now.x + $guard.dx)
+  $Point.y = [int]($now.y + $guard.dy)
 }
 
 function Get-ObservationWindow {
@@ -4266,10 +4371,14 @@ function Invoke-Action {
         # The window DSH works in may be behind the user's window: then the
         # screen shows the user's window, so capture DSH's window itself.
         $behind = $scope -ne 'desktop' -and -not (Has-WindowTarget $inputObject) -and (Get-WorkWindow) -ne [WindowsComputerUseNative]::GetForegroundWindow().ToInt64()
-        if (($captureWindow -or $behind -or $background) -and $treeResult.targetResponsive -ne $false) {
+        $windowOnly = [bool](Get-Prop $inputObject 'vision' $false)
+        if (($windowOnly -or $captureWindow -or $behind -or $background) -and $treeResult.targetResponsive -ne $false) {
           $winEl = Get-ObservationWindow $inputObject $scope
         }
-        $treeResult.screenshot = Capture-Screenshot -WindowElement $winEl -MaxWidth $maxWidth
+        if ($windowOnly) {
+          try { $treeResult.screenshot = Capture-Screenshot -WindowElement $winEl -MaxWidth $maxWidth -WindowOnly }
+          catch { $treeResult['captureError'] = $_.Exception.Message; return $treeResult }
+        } else { $treeResult.screenshot = Capture-Screenshot -WindowElement $winEl -MaxWidth $maxWidth }
         if ($treeResult.screenshot.occludedPossible) {
           $treeResult["warning"] = (([string]$treeResult.warning + " The window capture may include an occluding window; inspect screenshot.occludedPossible.").Trim())
         }
@@ -4284,6 +4393,13 @@ function Invoke-Action {
       $maxDepth = [int](Get-Prop $inputObject "maxDepth" 6)
       $maxNodes = [int](Get-Prop $inputObject "maxNodes" 500)
       return (Get-TreeResult -Scope $scope -MaxDepth $maxDepth -MaxNodes $maxNodes -InputObject $inputObject)
+    }
+    "test_case_application" {
+      # Internal lookup for one resolved target. The Markdown case stores only its digest.
+      $ownerId = [uint32](Get-Prop $inputObject 'processId' 0)
+      $target = [WindowsComputerUseNative]::ReadInputProcess($ownerId,$true)
+      if ($target.Gone -or -not $target.ImagePath) { throw 'TEST_CASE_APPLICATION_UNAVAILABLE' }
+      return [ordered]@{ok=$true;application=$target.ImagePath}
     }
     "list_windows" {
       $includeInvisible = [bool](Get-Prop $inputObject "includeInvisible" $false)
@@ -4320,7 +4436,7 @@ function Invoke-Action {
       $results = New-Object System.Collections.Generic.List[object]
       Search-Tree -Node $treeResult.tree -Query $query -ControlType $controlType -MaxResults $maxResults -Results $results
       $out = [ordered]@{ ok = $true; query = $query; results = @($results.ToArray()); scannedNodes = $treeResult.nodeCount; truncated = $treeResult.truncated }
-      foreach ($key in @('durationMs','treeTimeoutMs','targetResponsive','truncationReason','warning','providerError','webContent')) {
+      foreach ($key in @('durationMs','treeTimeoutMs','targetResponsive','truncationReason','warning','providerError','webContent','windowObservation')) {
         if ($treeResult.Contains($key)) { $out[$key] = $treeResult[$key] }
       }
       if ($results.Count -eq 0 -and $treeResult.nodeCount -lt 10) {
@@ -4405,6 +4521,8 @@ function Invoke-Action {
         if (-not ($hwnd -and $hwnd -ne 0)) {
           throw "background_unavailable: no window handle to post to. Retry with dispatch:'foreground'."
         }
+        Confirm-VisualPoint $inputObject $point $false
+        $result.x = $point.x; $result.y = $point.y
         if (-not (Post-BackgroundClick -Hwnd $hwnd -X $point.x -Y $point.y -Button $button -Count 1)) {
           throw "background_unavailable: PostMessage was refused. Retry with dispatch:'foreground'."
         }
@@ -4424,6 +4542,7 @@ function Invoke-Action {
       $state = Start-Input -InputObject $inputObject -Hwnd $hwnd -NoActivate:(-not $targeted)
       try {
         Confirm-ElementPoint $point
+        Confirm-VisualPoint $inputObject $point $true
         if ($targeted) { Assert-PointOnTarget $point.x $point.y $hwnd $state }
         $result.x = $point.x; $result.y = $point.y
         $state.moved = @{ x = $point.x; y = $point.y }
@@ -4455,6 +4574,8 @@ function Invoke-Action {
         if (-not ($hwnd -and $hwnd -ne 0)) {
           throw "background_unavailable: no window handle to post to. Retry with dispatch:'foreground'."
         }
+        Confirm-VisualPoint $inputObject $point $false
+        $result.x = $point.x; $result.y = $point.y
         if (-not (Post-BackgroundClick -Hwnd $hwnd -X $point.x -Y $point.y -Button $button -Count 2)) {
           throw "background_unavailable: PostMessage was refused. Retry with dispatch:'foreground'."
         }
@@ -4468,6 +4589,7 @@ function Invoke-Action {
       $state = Start-Input -InputObject $inputObject -Hwnd $hwnd -NoActivate:(-not $targeted)
       try {
         Confirm-ElementPoint $point
+        Confirm-VisualPoint $inputObject $point $true
         if ($targeted) { Assert-PointOnTarget $point.x $point.y $hwnd $state }
         $result.x = $point.x; $result.y = $point.y
         $state.moved = @{ x = $point.x; y = $point.y }
@@ -4983,7 +5105,8 @@ function Invoke-Action {
         Update-WindowIdentity $inputObject $window
       }
       $responsive = Get-WindowResponsive $window
-      $shot = Capture-Screenshot -WindowElement $(if ($responsive -eq $false) { $null } else { $window }) -MaxWidth ([int](Get-Prop $inputObject 'maxWidth' 1600))
+      $windowOnly = [bool](Get-Prop $inputObject '_visualWindowOnly' (Get-Prop $inputObject 'vision' $false))
+      $shot = Capture-Screenshot -WindowElement $(if ($responsive -eq $false) { $null } else { $window }) -MaxWidth ([int](Get-Prop $inputObject 'maxWidth' 1600)) -WindowOnly:$windowOnly
       $result=[ordered]@{ok=$true;action='screenshot';source='win32';targetResponsive=$responsive;screenshot=$shot;degraded=($responsive -eq $false)}
       if ($shot.minimized) { $result['warning'] = 'The window is minimized: Windows draws only its title strip. Call activate_window to restore it, then capture again.' }
       if ($null -ne $window) { $result['windowObservation']=$script:WindowCache[[string]$window.nativeWindowHandle] }
@@ -5026,7 +5149,8 @@ function Invoke-Action {
         Update-WindowIdentity $inputObject $winEl
       }
       $internalOcr = [bool](Get-Prop $inputObject '_wcuInternalOcr' $false)
-      $shot = Capture-Screenshot -WindowElement $winEl -MaxWidth $maxWidth -InMemory:$internalOcr
+      $region = Get-Prop $inputObject 'region' $null
+      $shot = Capture-Screenshot -WindowElement $winEl -MaxWidth $maxWidth -InMemory:$internalOcr -WindowOnly:([bool]$region -or [bool](Get-Prop $inputObject '_visualWindowOnly' $false)) -Region $region
       if ($shot.windowCaptureFailed) { throw "OCR target has no capturable surface (minimized/hidden?). Restore the window and retry." }
       if ($shot.minimized) { throw "OCR target window is minimized: Windows draws only its title strip, so there is no text to read. Call activate_window to restore it, then read again." }
       $origX = [int]$shot.bounds.x
@@ -5097,6 +5221,7 @@ function Invoke-Action {
       $result['language'] = $ocr.language
       $result['ocrScale'] = $ocr.readScale
       $result['availableLanguages'] = @($ocr.availableLanguages)
+      if ($region) { $result['windowObservation'] = $script:WindowCache[[string]$winEl.nativeWindowHandle] }
       $result['captureMethod'] = $shot.method
       $result['occludedPossible'] = $shot.occludedPossible
       if ([bool](Get-Prop $inputObject 'includeScreenshot' $false)) { $result['screenshot'] = $shot }
@@ -5150,6 +5275,19 @@ try {
   Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
   Write-BackendStage 'utility-import-complete'
   . $loader
+  if ($OcrReader) {
+    Get-OcrHelper
+    while ($null -ne ($line = [Console]::In.ReadLine())) {
+      try {
+        $packet = $line | ConvertFrom-Json
+        $png = [Convert]::FromBase64String($packet.png)
+        $reply = @{text=[WindowsComputerUseOcr]::RecognizeBytes($png,[string]$packet.language)}
+      } catch { $reply = @{error=$_.Exception.Message} }
+      [Console]::Out.WriteLine(($reply | ConvertTo-Json -Compress))
+      [Console]::Out.Flush()
+    }
+    exit 0
+  }
   Load-Assemblies -NativeOnly
 } catch {
   # One line the server can quote. Otherwise a startup failure reached the
@@ -5161,7 +5299,7 @@ try {
   exit 3
 }
 Write-BackendStage 'backend-ready'
-$nativeOnlyActions = @('list_windows','wait','input_state','release_input')
+$nativeOnlyActions = @('list_windows','test_case_application','wait','input_state','release_input')
 
 if ($Persistent) {
   [Console]::Out.WriteLine((@{type='ready';protocol=1;pid=$PID}|ConvertTo-Json -Compress))

@@ -1,0 +1,71 @@
+{
+  "name": {
+    "message": "dsh-computer-use-win ブラウザ接続拡張"
+  },
+  "description": {
+    "message": "Windows の DSH Desktop 用 dsh-computer-use-win ブラウザ接続拡張です。プラグイン 0.6.6 以降（Edge アドオンは 0.6.7 以降）が必要です。"
+  },
+  "state_off": {
+    "message": "DSH に未接続"
+  },
+  "state_waiting": {
+    "message": "DSH を待っています"
+  },
+  "state_connected": {
+    "message": "DSH に接続済み"
+  },
+  "state_working": {
+    "message": "DSH が操作中"
+  },
+  "state_paused": {
+    "message": "一時停止中"
+  },
+  "popup_working": {
+    "message": "DSH が使用中のタブ：$COUNT$",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "popup_stop": {
+    "message": "停止"
+  },
+  "popup_allow": {
+    "message": "DSH にこのブラウザの操作を許可"
+  },
+  "popup_waiting_hint": {
+    "message": "DSH Desktop を開き、コンピューター操作の設定で「ブラウザ拡張」がオンか確認してください。"
+  },
+  "popup_off_missing": {
+    "message": "コンピューター操作の設定を開き、「ブラウザ拡張」をオンにしてください。"
+  },
+  "popup_off_hint": {
+    "message": "DSH Desktop を開き、コンピューター操作の設定で「ブラウザ拡張」をオンにしてください。"
+  },
+  "popup_paused_hint": {
+    "message": "下のスイッチをオンにすると、DSH がこのブラウザを使えます。"
+  },
+  "library_open": { "message": "ページとダウンロードを探す" },
+  "library_pending": { "message": "DSH の検索リクエストを確認" },
+  "library_options": { "message": "ブラウザのショートカット" },
+  "library_panel": { "message": "サイドパネルで検索を開く" },
+  "library_menu": { "message": "右クリックメニューに検索を表示" },
+  "library_context": { "message": "DSH でページとダウンロードを探す" },
+  "library_unavailable": { "message": "通常のブラウザウィンドウでこのメニューを開いてください。" },
+  "popup_companion": {
+    "message": "Windows の DSH Desktop 用コンピューター操作が必要です"
+  },
+  "popup_companion_link": {
+    "message": "dsh-computer-use-win 0.6.6 以降"
+  },
+  "popup_companion_link_edge_store": {
+    "message": "dsh-computer-use-win 0.6.7 以降"
+  },
+  "popup_allow_tab": {
+    "message": "このタブを許可"
+  },
+  "tab_approval_hint": {
+    "message": "このタブで $NAME$ を開き、「$ACTION$」を選んでください。",
+    "placeholders": { "name": { "content": "$1" }, "action": { "content": "$2" } }
+  },
+  "popup_tab_error": {
+    "message": "許可するタブで拡張メニューをもう一度開いてください。"
+  }
+}

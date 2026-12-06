@@ -102,6 +102,7 @@ export function describeArgs(value, redact = text => text, depth = 0) {
   const out = {};
   for (const [key, item] of Object.entries(args)) {
     if (item === undefined) continue;
+    if (key==='values' && typeof item==='object' && item!==null) { out[key]='<test inputs omitted>'; continue; }
     if (VALUE_KEYS.has(key) && (typeof item === 'string' || Array.isArray(item))) out[key] = typeof item === 'string' ? `<${[...item].length} chars>` : `<${item.length} items>`;
     else if (typeof item === 'string') out[key] = LABEL_KEYS.has(key) && /^[\w:-]{1,64}$/.test(item) ? redact(item) : `<${[...item].length} chars>`;
     else if (typeof item === 'number' || typeof item === 'boolean' || item === null) out[key] = item;
@@ -314,7 +315,7 @@ const stamp = (at = new Date()) => {
 function diagnosticSettings(settings) {
   const result = {};
   for (const [key, field] of Object.entries(SETTINGS_SCHEMA)) {
-    if (field.command || key === 'communityNote' || key === 'hypervVm' || key === 'remoteHost') continue;
+    if (field.command || key === 'communityNote' || key === 'hypervVm' || key === 'virtualboxVm' || key === 'remoteHost') continue;
     const value = settings[key];
     if (field.type === 'text' && typeof value === 'string') result[key] = `<${[...value].length} chars>`;
     if (field.type === 'boolean' && typeof value === 'boolean') result[key] = value;

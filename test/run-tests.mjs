@@ -14,6 +14,7 @@ const root = await mkdtemp(path.join(process.env.WCU_TEST_OUTPUT || os.tmpdir(),
 makePrivateTemp(root);
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `artifactRoot=${root}\n`);
 const suites = [
+  ['data-paths',process.execPath,['test/data-paths.mjs']],
   ['background-desktop',process.execPath,['test/background-desktop.mjs']],
   ['work-modes-live',process.execPath,['test/work-modes-live.mjs']],
   ['work-mode-contract',process.execPath,['test/work-mode-contract.mjs']],
@@ -23,6 +24,10 @@ const suites = [
   ['stop-key-release',process.execPath,['test/stop-key-release.mjs']],
   ['restart-route',process.execPath,['test/restart-route.mjs']],
   ['update-guard',process.execPath,['test/update-guard.mjs']],
+  ['npm-update',process.execPath,['test/npm-update.mjs']],
+  ['npm-update-links',process.execPath,['test/npm-update-links.mjs']],
+  ['browser-check',process.execPath,['test/browser-check.mjs']],
+  ['visual-controls',process.execPath,['test/visual-controls.mjs']],
   ['observation-budget',process.execPath,['test/observation-budget.mjs']],
   ['input-mutex',process.execPath,['test/input-mutex.mjs']],
   ['shared-stop',process.execPath,['test/shared-stop.mjs']],
@@ -37,7 +42,9 @@ const suites = [
   ['browser-observation',process.execPath,['test/browser-observation.mjs']],
   ['settings-schema',process.execPath,['test/settings-schema.mjs']],
   ['vm-backends',process.execPath,['test/vm-backends.mjs']],
+  ['virtualbox-contract',powershell,['-NoProfile','-File','test/virtualbox-contract.ps1']],
   ['winrm-contract',powershell,['-NoProfile','-File','test/winrm-contract.ps1']],
+  ['wsb-contract',powershell,['-NoProfile','-File','test/wsb-contract.ps1']],
   ['backend-ready',process.execPath,['test/backend-ready.mjs']],
   ['rpc-protocol',process.execPath,['test/rpc-protocol.mjs']],
   ['catalog-contract',process.execPath,['test/catalog-contract.mjs']],
@@ -56,6 +63,7 @@ const suites = [
   ['clipboard-requester',powershell,['-NoProfile','-STA','-File','test/clipboard-requester.ps1']],
   ['clipboard-focus-contract',powershell,['-NoProfile','-File','test/clipboard-focus-contract.ps1']],
   ['presentation-failure',process.execPath,['test/presentation-failure.mjs']],
+  ['control-dir-recovery',process.execPath,['test/control-dir-recovery.mjs']],
   ['ui-copy',process.execPath,['test/ui-copy.mjs']],
   ['diagnostics',process.execPath,['test/diagnostics.mjs']],
   ['clipboard-delayed',powershell,['-NoProfile','-STA','-File','test/clipboard-delayed.ps1']],
@@ -65,6 +73,8 @@ const suites = [
   ['tool-context', process.execPath, ['test/tool-context.mjs']],
   ['lazy-tools', process.execPath, ['test/lazy-tools.mjs']],
   ['client-settings-contract', process.execPath, ['test/client-settings-contract.mjs']],
+  ['component-decoupling', process.execPath, ['test/component-decoupling.mjs']],
+  ['session-tools-contract', process.execPath, ['test/session-tools-contract.mjs']],
   ['schema-compatibility',process.execPath,['test/schema-compatibility.mjs']],
   ['series-results',process.execPath,['test/series-results.mjs']],
   ['takeover-native', process.execPath, ['test/takeover-native.mjs']],
@@ -86,7 +96,16 @@ const suites = [
   ['screenshot-output', process.execPath, ['test/screenshot-output.mjs']],
   ['batch-actions', process.execPath, ['test/batch-actions.mjs']],
   ['batch-browser', process.execPath, ['test/batch-browser.mjs']],
+  ['test-cases', process.execPath, ['test/test-cases.mjs']],
+  ['experience', process.execPath, ['test/experience.mjs']],
   ['browser-attach-user', process.execPath, ['test/browser-attach-user.mjs']],
+  ['browser-extension', process.execPath, ['test/browser-extension.mjs']],
+  ['browser-extension-install', process.execPath, ['test/browser-extension-install.mjs']],
+  ['browser-extension-pipe', process.execPath, ['test/browser-extension-pipe.mjs']],
+  ['browser-extension-tab-access', process.execPath, ['test/browser-extension-tab-access.mjs']],
+  ['browser-extension-downloads', process.execPath, ['test/browser-extension-downloads.mjs']],
+  ['browser-extension-groups', process.execPath, ['test/browser-extension-groups.mjs']],
+  ['browser-extension-library', process.execPath, ['test/browser-extension-library.mjs']],
   ['progress-overlay', process.execPath, ['test/progress-overlay.mjs']],
   ['progress-summary', process.execPath, ['test/progress-summary.mjs']],
   ['progress-reading', process.execPath, ['test/progress-reading.mjs']],
@@ -99,6 +118,7 @@ const suites = [
   ['uia-native-smoke', process.execPath, ['test/uia-native-smoke.mjs', path.join(root, 'uia-native-smoke')]],
   ['quiet-native-mcp', process.execPath, ['test/quiet-native-mcp.mjs']],
   ['uia-chromium-smoke', process.execPath, ['test/uia-chromium-smoke.mjs', path.join(root, 'uia-chromium-smoke')]],
+  ['uia-page-content-benchmark', process.execPath, ['test/uia-page-content-benchmark.mjs', path.join(root, 'uia-page-content-benchmark')]],
   ['uia-chromium-lazy-smoke', process.execPath, ['test/uia-chromium-lazy-smoke.mjs', path.join(root, 'uia-chromium-lazy-smoke')]],
   ['uia-gecko-smoke', process.execPath, ['test/uia-gecko-smoke.mjs', path.join(root, 'uia-gecko-smoke')]],
   ['sparse-canvas-smoke', process.execPath, ['test/sparse-canvas-smoke.mjs', path.join(root, 'sparse-canvas-smoke')]],
@@ -143,7 +163,7 @@ for (const [name, command, args, timeout = 180000] of suites) {
     await writeFile(path.join(temp, 'stdout.log'), result.stdout || '');
     await writeFile(path.join(temp, 'stderr.log'), (result.stderr || '') + (result.error ? '\n' + result.error.message : ''));
     // Keep stage timings visible in successful CI jobs as well as failures.
-    if (['bundle-startup','uia-native-smoke','uia-chromium-smoke','uia-chromium-lazy-smoke','uia-gecko-smoke','browser-lane'].includes(name) && result.stdout) console.log(result.stdout.trimEnd());
+    if (['bundle-startup','uia-native-smoke','uia-chromium-smoke','uia-page-content-benchmark','uia-chromium-lazy-smoke','uia-gecko-smoke','browser-lane'].includes(name) && result.stdout) console.log(result.stdout.trimEnd());
     const passed = result.status === 0 && !result.error;
     results.push({ name, attempt, passed, exitCode: result.status, durationMs: Date.now() - start });
     await writeFile(path.join(root, 'results.json'), JSON.stringify({ powershell, node: process.version, results }, null, 2) + '\n');

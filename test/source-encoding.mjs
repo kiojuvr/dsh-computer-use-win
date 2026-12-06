@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 
 const BOM = [0xef, 0xbb, 0xbf];
 const hasBom = bytes => bytes.length >= 3 && BOM.every((byte, index) => bytes[index] === byte);
@@ -18,7 +17,6 @@ new TextDecoder('utf-8', { fatal: true }).decode(helper);
 // The same rule holds for every other PowerShell script this repository runs,
 // including the test fixtures: a non-ASCII script without a BOM is read in the
 // ANSI codepage (932 on a Japanese Windows) and fails to parse.
-const checkout = fileURLToPath(new URL('../', import.meta.url));
 const scripts = [];
 for (const directory of ['scripts', 'test', 'assets']) {
   let names = [];
