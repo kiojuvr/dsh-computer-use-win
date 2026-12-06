@@ -274,7 +274,7 @@ Firefox 系（試験的）の設定は[Firefox 系ブラウザ](docs/browser-bid
 
 プラグインが DSH の使っているプロファイルに入っているかも確認してください。バージョンは MCP の `initialize.serverInfo.version` で確認できます。「すべて」を選んでいれば、エージェントに `health` を呼ばせて接続を確認できます。同じプロファイルに `serverName: wincu` のサービスが 1 つだけであるべきです。
 
-設定を保存すると、プロファイルの `cordis.patch.yml` に `id: mcp-dsh-computer-use-win` の項目が追加されます。これは正常な動作なので削除しないでください。「簡易」や「必要時」を選ぶと、プリセットに含まれないツール（例: `health`）は最初から存在しません。その場合は管理用の `windows_computer_use_tools`（`{"operation":"list"}`）で、どれが読み込まれていて、どれが追加で読み込めるかを確認できます。
+設定を変えると、プロファイルの `cordis.patch.yml` に `id: mcp-dsh-computer-use-win` の項目が追加されます。これは正常な動作なので削除しないでください。「簡易」や「必要時」を選ぶと、プリセットに含まれないツール（例: `health`）は最初から存在しません。その場合は管理用の `windows_computer_use_tools`（`{"operation":"list"}`）で、どれが読み込まれていて、どれが追加で読み込めるかを確認できます。
 
 Issue を送るときは、DSH Desktop、dsh 本体、プラグインのバージョンと、個人情報を除いたエラーメッセージを添えてください。設定ページの「問題を報告」は、認証情報を伏せた診断ファイルをダウンロードフォルダーに保存し、GitHub の新規 Issue ページを開きます。
 
