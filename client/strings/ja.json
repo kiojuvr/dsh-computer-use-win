@@ -470,6 +470,8 @@
   "reportCancelledConnection": "接続の設定を中止しました。",
   "computerUseEnabled": "デスクトップ操作",
   "computerUseEnabledHint": "DSH がデスクトップアプリ、マウス、キーボードを使えるようにします。",
+  "hostControl": "DSH 自身の操作",
+  "hostControlHint": "DSH が自分のウィンドウをクリック・入力できるようにします。設定ページの確認や修復用です。通常はオフにしてください。",
   "browserEnabled": "ブラウザ操作",
   "browserEnabledHint": "DSH がマウスを使わずに、バックグラウンドで Web ページを操作できるようにします。",
   "computerUseDisabledNote": "デスクトップ操作がオフです。作業モードは効果がなく、デスクトップの補助プロセスも起動しません。",

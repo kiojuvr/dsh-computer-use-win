@@ -155,6 +155,7 @@ window.__ModuleLoader__.load({
 ];
     const defaults = {
   "computerUseEnabled": true,
+  "hostControlEnabled": false,
   "showChatControls": false,
   "chatDefault": "on",
   "chatDefaultSince": 0,
@@ -226,6 +227,9 @@ window.__ModuleLoader__.load({
 };
     const settingRules = {
   "computerUseEnabled": {
+    "type": "boolean"
+  },
+  "hostControlEnabled": {
     "type": "boolean"
   },
   "showChatControls": {
@@ -867,6 +871,8 @@ window.__ModuleLoader__.load({
     "reportCancelledConnection": "连接配置已取消。",
     "computerUseEnabled": "桌面操控",
     "computerUseEnabledHint": "让 DSH 操作桌面程序、鼠标和键盘。",
+    "hostControl": "操控 DSH 自身",
+    "hostControlHint": "允许 DSH 操作自己的窗口。仅用于测试或修复设置页，日常请关闭。",
     "browserEnabled": "浏览器操控",
     "browserEnabledHint": "让 DSH 在后台操作网页，不占你的鼠标。",
     "computerUseDisabledNote": "桌面操控已关闭：工作方式暂不起作用，也不启动桌面助手。",
@@ -1454,6 +1460,8 @@ window.__ModuleLoader__.load({
     "reportCancelledConnection": "Connection setup was cancelled.",
     "computerUseEnabled": "Desktop Computer Use",
     "computerUseEnabledHint": "Lets DSH use desktop apps, the mouse and the keyboard.",
+    "hostControl": "Operate DSH itself",
+    "hostControlHint": "Lets DSH click and type in its own window, for testing or repair. DSH can then click its own chat; keep it off normally.",
     "browserEnabled": "Browser Use",
     "browserEnabledHint": "Lets DSH work on web pages in the background, without your mouse.",
     "computerUseDisabledNote": "Desktop Computer Use is off: the work mode has no effect and no desktop helper starts.",
@@ -2041,6 +2049,8 @@ window.__ModuleLoader__.load({
     "reportCancelledConnection": "接続の設定を中止しました。",
     "computerUseEnabled": "デスクトップ操作",
     "computerUseEnabledHint": "DSH がデスクトップアプリ、マウス、キーボードを使えるようにします。",
+    "hostControl": "DSH 自身の操作",
+    "hostControlHint": "DSH が自分のウィンドウをクリック・入力できるようにします。設定ページの確認や修復用です。通常はオフにしてください。",
     "browserEnabled": "ブラウザ操作",
     "browserEnabledHint": "DSH がマウスを使わずに、バックグラウンドで Web ページを操作できるようにします。",
     "computerUseDisabledNote": "デスクトップ操作がオフです。作業モードは効果がなく、デスクトップの補助プロセスも起動しません。",
@@ -2731,6 +2741,12 @@ window.__ModuleLoader__.load({
       chatSwitch:(on,startsOff)=>drawing(box('a-desk',8,13,96,44,9),box('a-ink',17,21,56,4,2),...(on?[box(startsOff?'a-win':'a-win a-edge',16,37,50,13,6.5),...(startsOff?[box('a-frame',16,37,50,13,6.5)]:[]),box(startsOff?'a-ink2':'a-acc',21.5,40.3,5,6.4,2.5),box('a-ink2',30,41.9,22,3.2,1.6),h('path',{className:startsOff?'a-caret-off':'a-caret',d:'M56.5 44.6l2.3-2.3 2.3 2.3'})]:[box('a-ghost',16,37,50,13,6.5)]),h('circle',{className:'a-acc',cx:94,cy:43.5,r:5.5})),
       // Local icon recognition: dashed boxes found around toolbar icons.
       vision:on=>drawing(box('a-desk',9,9,94,52,5),box('a-bar',9.4,9.4,93.2,13,4.6),box('a-ink2',17,13,6,6,1.5),box('a-ink2',28,13,6,6,1.5),box('a-ink2',39,13,6,6,1.5),box('a-ink',17,31,46,4,2),box('a-ink',17,40,34,4,2),...(on?[box('a-open',14.5,10.5,11,11,2),box('a-open',36,10.5,12,11,2),h('circle',{className:'a-acc',cx:49.5,cy:23.5,r:2.2})]:[])),
+      // DSH operating itself: DSH's own window and pointer on its own button;
+      // off, a lock keeps the window out of reach.
+      hostControl:on=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        box('a-acc',12,9.2,6.6,6.6,1.8),box('a-win',22,10,40,5,2.5),box('a-ink',18,27,48,3,1.5),box('a-ink',18,34,36,3,1.5),box(on?'a-acc':'a-ink2',18,44,26,7,3),
+        box('a-frame',8,7,96,56,5),
+        ...(on?[dshArrow(50,45)]:[box('a-win',69,35,24,21,4),box('a-frame',69,35,24,21,4),h('path',{className:'a-lock-open',d:'M76 45v-2.2a3 3 0 0 1 6 0V45M74.8 45h8.4v6.2h-8.4z'})])),
       // Test cases: saved steps ticked off one by one; the last, the expected
       // result, is still to be checked (dashed).
       cases:()=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
@@ -3313,7 +3329,7 @@ window.__ModuleLoader__.load({
     // DSH browser. The page says so when it saves one of them.
     const BROWSER_KEYS=['browserEnabled','browserFirst','browserVisible','browserApp','browserPath','browserSignIn','browserAttachUser','browserExtension'];
     const RESET_SKIP=['resumeToken','previewToken','progressPreviewToken'];
-    const RESTART_KEYS=['computerUseEnabled','toolPreset','enabledTools','mode','desktopTarget','vmBackend','hypervVm','virtualboxVm','remoteHost','visualControlsEnabled','visualPython'];
+    const RESTART_KEYS=['computerUseEnabled','hostControlEnabled','toolPreset','enabledTools','mode','desktopTarget','vmBackend','hypervVm','virtualboxVm','remoteHost','visualControlsEnabled','visualPython'];
     // A virtual machine needs its name (Hyper-V) or address (Remote Windows)
     // before DSH can work in it; Windows Sandbox needs neither.
     const vmReady=c=>c.desktopTarget!=='hyperv'||c.vmBackend==='wsb'||(c.vmBackend==='virtualbox'?/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(c.virtualboxVm):c.vmBackend==='winrm'?isValidRemoteHost(c.remoteHost):Boolean(String(c.hypervVm??'').trim())&&!String(c.hypervVm).trim().startsWith('-'));
@@ -3984,7 +4000,8 @@ window.__ModuleLoader__.load({
                 select('learningMode',[['off','learning_off'],['explicit','learning_explicit'],['auto','learning_auto']],{disabled:disabled||!supportsSetting('learningMode')}))),
             item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-learningFrequency','aria-hidden':true},arts.frequency(view.learningMode==='auto')),
               h('div',{className:'wcu-item-head'},title(t('learningFrequency'),'learningFrequencyInfo',{htmlFor:idPrefix+'-learningFrequency'}),
-                select('learningFrequency',[['daily','frequency_daily'],['weekly','frequency_weekly'],['tasks20','frequency_tasks20']],{disabled:disabled||view.learningMode!=='auto'||!supportsSetting('learningFrequency')})))),
+                select('learningFrequency',[['daily','frequency_daily'],['weekly','frequency_weekly'],['tasks20','frequency_tasks20']],{disabled:disabled||view.learningMode!=='auto'||!supportsSetting('learningFrequency')}))),
+            switchItem('hostControlEnabled','hostControl','hostControlHint',arts.hostControl(view.hostControlEnabled&&view.computerUseEnabled),!view.computerUseEnabled)),
           supportsSetting('learningMode')&&h(Learned,{t,mode:view.learningMode}),
           h('div',{'data-wincu-vision':true},
             view.visualControlsEnabled&&h('div',{className:'wcu-vision-tools'},

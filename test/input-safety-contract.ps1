@@ -97,7 +97,19 @@ Expect-Error {Assert-InputProcess 2} 'ELEVATED_TARGET_DENIED:.+higher Windows in
 Assert-InputProcess 2
 [WindowsComputerUseNative]::CurrentIntegrity=8192
 $identity.ImagePath='c:\fixture\DSH.exe'
-Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED:.+host executable'
+Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED:.+host executable.+Operate DSH itself'
+# "Operate DSH itself" lifts the host guard; the helper and this backend stay
+# protected, and the identity checks still run.
+$env:WCU_HOST_CONTROL='1'
+$env:WCU_HOST_PID='2'
+$identity.Integrity=8192
+Assert-InputProcess 2
+$script:TakeoverProcessId=2
+Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED'
+$script:TakeoverProcessId=0
+Expect-Error {Assert-InputProcess $PID} 'HOST_INPUT_DENIED'
+$env:WCU_HOST_CONTROL=''
+$env:WCU_HOST_PID=''
 $identity.ImagePath='C:\fixture\app.exe'
 $identity.Integrity=$null
 Expect-Error {Assert-InputProcess 2} 'INPUT_TARGET_ACCESS_UNCONFIRMED:.+integrity.+No input was sent'

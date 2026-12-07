@@ -22,7 +22,7 @@ export async function runSettingsMatrix({settings,namespace,liveFile,documentPat
     learningMode:['auto','off','explicit'],learningFrequency:['daily','tasks20','weekly'],
     browserExtension:[false,true],
     showChatControls:[true,false],visualControlsEnabled:[true,false],visualPython:['vision-python.exe',''],
-    computerUseEnabled:[false,true],desktopTarget:['fast','hyperv','quiet'],hypervVm:['Wincu test VM',''],virtualboxVm:['11111111-2222-4333-8444-555555555555',''],vmBackend:['winrm','wsb','virtualbox','hyperv'],remoteHost:['192.168.56.10:5985',''],
+    computerUseEnabled:[false,true],hostControlEnabled:[true,false],desktopTarget:['fast','hyperv','quiet'],hypervVm:['Wincu test VM',''],virtualboxVm:['11111111-2222-4333-8444-555555555555',''],vmBackend:['winrm','wsb','virtualbox','hyperv'],remoteHost:['192.168.56.10:5985',''],
     browserEnabled:[false,true],browserFirst:[false,true],browserVisible:[false,true],browserApp:['chrome','edge','firefox','custom','default'],browserPath:['C:\\Browsers\\portable\\firefox.exe',''],browserSignIn:[true,false],browserAttachUser:[true,false],
     progressOverlayEnabled:[false,true],progressOverlayMode:['summary','source'],progressOverlayOpacity:[20,100,60],progressOverlayWidth:[240,1600,360],progressOverlayHeight:[160,1600,240],
     progressOverlayPosition:['top-left','bottom-left','bottom-right','custom','top-right'],progressOverlayX:[-500,500,80],progressOverlayY:[-500,500,80],progressOverlayLocked:[false,true],progressLockShortcut:['Ctrl+Alt+P',''],progressPreviewToken:[1,0],

@@ -8,7 +8,7 @@ import {McpTestClient} from './mcp-test-client.mjs';
 const root=await mkdtemp(path.join(os.tmpdir(),'wcu-native-host-'));
 const shell=path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe');
 const fixture=spawn(shell,['-NoProfile','-STA','-File',path.join(import.meta.dirname,'uia-native-fixture.ps1'),root],{windowsHide:true,stdio:['ignore','pipe','pipe']});
-const state={};let buffer='',client,byPath;fixture.stderr.on('data',()=>{});
+const state={};let buffer='',client,byPath,allowed;fixture.stderr.on('data',()=>{});
 fixture.stdout.on('data',data=>{buffer+=data;let n;while((n=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,n);buffer=buffer.slice(n+1);try{Object.assign(state,JSON.parse(line));}catch{}}});
 const text=r=>r.content.filter(x=>x.type==='text').map(x=>x.text).join('\n');
 try{
@@ -21,18 +21,30 @@ try{
  const editFind=await client.call('windows_computer_use_find',{...target,query:'fixture-edit',controlType:'Edit'});assert.notEqual(editFind.isError,true,text(editFind));const edit=JSON.parse(text(editFind)).results[0].id;
  let refused=0;
  for(const [name,args]of [['click',{...target,elementId:button}],['click',{...target,elementId:button,dispatch:'background'}],['set_value',{...target,elementId:edit,value:'must not reach host'}],['activate_window',target],['move_window',{...target,x:10,y:20}],['close_window',target]]){
-  const result=await client.call('windows_computer_use_'+name,args);assert.equal(result.isError,true,text(result));assert.match(text(result),/HOST_INPUT_DENIED/);refused++;
+  const result=await client.call('windows_computer_use_'+name,args);assert.equal(result.isError,true,text(result));assert.match(text(result),/HOST_INPUT_DENIED/);assert.match(text(result),/Operate DSH itself/,'The refusal must name the setting that allows it');refused++;
  }
  const imageEnv={...env,WCU_HOST_EXECUTABLE:shell};delete imageEnv.WCU_HOST_PID;
  byPath=new McpTestClient(process.execPath,[path.join(import.meta.dirname,'../mcp/server.mjs')],{env:imageEnv});await byPath.init();
  const refusedByPath=await byPath.call('windows_computer_use_activate_window',target);
  assert.equal(refusedByPath.isError,true,text(refusedByPath));
- assert.match(text(refusedByPath),/HOST_INPUT_DENIED:.+host executable/);
+ assert.match(text(refusedByPath),/HOST_INPUT_DENIED:.+host executable.+Operate DSH itself/);
  assert.equal(state.clicks,undefined);assert.equal(state.text,undefined);assert.equal(fixture.exitCode,null);
- const report={passed:true,refused,refusedByImagePath:true,readOnlyFindAllowed:true,hostWindowStillOpen:true,noFixtureChanges:true,physicalInputSent:false,root};
+ // The fork's "Operate DSH itself" switch lifts the host guard; the fixture is
+ // the host in this test, so the same click and value must now reach it.
+ const allowEnv={...env,WCU_HOST_EXECUTABLE:shell,WCU_HOST_CONTROL:'1'};
+ allowed=new McpTestClient(process.execPath,[path.join(import.meta.dirname,'../mcp/server.mjs')],{env:allowEnv});await allowed.init();
+ const allowedFind=await allowed.call('windows_computer_use_find',{...target,query:'Fixture button',controlType:'Button'});assert.notEqual(allowedFind.isError,true,text(allowedFind));
+ const allowedButton=JSON.parse(text(allowedFind)).results[0].id;
+ const allowedClick=await allowed.call('windows_computer_use_click',{...target,elementId:allowedButton});assert.notEqual(allowedClick.isError,true,text(allowedClick));
+ for(let i=0;i<40&&state.clicks!==1;i++)await delay(50);assert.equal(state.clicks,1,'Host control must let the host window take input');
+ const allowedEditFind=await allowed.call('windows_computer_use_find',{...target,query:'fixture-edit',controlType:'Edit'});assert.notEqual(allowedEditFind.isError,true,text(allowedEditFind));
+ const allowedEdit=JSON.parse(text(allowedEditFind)).results[0].id;
+ const allowedType=await allowed.call('windows_computer_use_set_value',{...target,elementId:allowedEdit,value:'host input allowed'});assert.notEqual(allowedType.isError,true,text(allowedType));
+ for(let i=0;i<40&&state.text!=='host input allowed';i++)await delay(50);assert.equal(state.text,'host input allowed','Host control must let the host window take a value');
+ const report={passed:true,refused,refusedByImagePath:true,allowedByHostControl:true,readOnlyFindAllowed:true,hostWindowStillOpen:true,noFixtureChangesBeforeAllow:true,physicalInputSent:false,root};
  await writeFile(path.join(root,'results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{
- await writeFile(path.join(root,'native-command.json'),JSON.stringify({id:100,action:'quit'}));client?.child.stdin.end();byPath?.child.stdin.end();
- for(let i=0;i<50&&(fixture.exitCode===null||client?.child.exitCode===null||byPath?.child.exitCode===null);i++)await delay(100);
- if(fixture.exitCode===null)fixture.kill();if(client?.child.exitCode===null)client.close();if(byPath?.child.exitCode===null)byPath.close();
+ await writeFile(path.join(root,'native-command.json'),JSON.stringify({id:100,action:'quit'}));client?.child.stdin.end();byPath?.child.stdin.end();allowed?.child.stdin.end();
+ for(let i=0;i<50&&(fixture.exitCode===null||client?.child.exitCode===null||byPath?.child.exitCode===null||allowed?.child.exitCode===null);i++)await delay(100);
+ if(fixture.exitCode===null)fixture.kill();if(client?.child.exitCode===null)client.close();if(byPath?.child.exitCode===null)byPath.close();if(allowed?.child.exitCode===null)allowed.close();
 }

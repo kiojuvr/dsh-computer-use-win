@@ -470,6 +470,8 @@
   "reportCancelledConnection": "Connection setup was cancelled.",
   "computerUseEnabled": "Desktop Computer Use",
   "computerUseEnabledHint": "Lets DSH use desktop apps, the mouse and the keyboard.",
+  "hostControl": "Operate DSH itself",
+  "hostControlHint": "Lets DSH click and type in its own window, for testing or repair. DSH can then click its own chat; keep it off normally.",
   "browserEnabled": "Browser Use",
   "browserEnabledHint": "Lets DSH work on web pages in the background, without your mouse.",
   "computerUseDisabledNote": "Desktop Computer Use is off: the work mode has no effect and no desktop helper starts.",

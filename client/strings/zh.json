@@ -470,6 +470,8 @@
   "reportCancelledConnection": "连接配置已取消。",
   "computerUseEnabled": "桌面操控",
   "computerUseEnabledHint": "让 DSH 操作桌面程序、鼠标和键盘。",
+  "hostControl": "操控 DSH 自身",
+  "hostControlHint": "允许 DSH 操作自己的窗口。仅用于测试或修复设置页，日常请关闭。",
   "browserEnabled": "浏览器操控",
   "browserEnabledHint": "让 DSH 在后台操作网页，不占你的鼠标。",
   "computerUseDisabledNote": "桌面操控已关闭：工作方式暂不起作用，也不启动桌面助手。",

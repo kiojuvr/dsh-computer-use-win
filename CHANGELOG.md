@@ -1,5 +1,9 @@
 # Changelog
 
+## 未リリース / Unreleased
+
+- **DSH 自身の操作**を設定に追加した。上流 0.6.0 以降、デスクトップ操作は DSH 自身のウィンドウへの入力を `HOST_INPUT_DENIED` で拒否する。このフォークでは「設定 → コンピューター操作 → 詳細設定」に **DSH 自身の操作** スイッチ（既定オフ）を追加し、オンにすると DSH 自身のウィンドウもクリック・入力できる。設定ページの動作確認や自己修復に使えるが、DSH が自分のチャットやボタンを操作することがあるため、通常はオフのままにする。プラグインの補助プロセスとこのバックエンドは、オンでも常に保護される。 / Adds an **Operate DSH itself** switch (off by default) under **Settings → Computer Use → Advanced**. Upstream 0.6.0's host guard refuses desktop input to DSH's own windows with `HOST_INPUT_DENIED`; the switch lifts that guard for checking the settings page or repairing the UI, at the risk of DSH clicking its own chat and buttons. The plugin's helper processes and the backend stay protected either way.
+
 ## 0.6.7-ja — 2026-12-07
 
 日本語フォークを上流 v0.6.7 に追随させ、0.6.5〜0.6.7 の変更をすべて取り込んだ。設定画面の日本語辞書を 585 項目に更新し、ブラウザ拡張の日本語ロケールを追加した。 / The Japanese fork now follows upstream v0.6.7 and takes in every change from 0.6.5 to 0.6.7. The settings dictionary covers all 585 keys of 0.6.7, and the browser extension gains a Japanese locale.

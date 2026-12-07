@@ -14,6 +14,10 @@ const command = () => integer(0, Number.MAX_SAFE_INTEGER, 0, undefined, {draft:f
 
 export const SETTINGS_SCHEMA = Object.freeze(Object.fromEntries(Object.entries({
   computerUseEnabled: toggle(true, '启用桌面操控 / Enable Computer Use'),
+  // Fork: the desktop backend refuses input to DSH's own windows so the agent
+  // cannot drive the app it runs in (0.6.0's HOST_INPUT_DENIED). This switch
+  // lifts that guard for self-testing and self-repair; it stays off by default.
+  hostControlEnabled: toggle(false, '允许操控 DSH 自身 / Operate DSH itself'),
   showChatControls: toggle(false, '对话操控按钮 / Chat control button'),
   // #116: with the chat switch shown, whether a new chat starts with control
   // on. 'off' applies to chats created from chatDefaultSince on, which the

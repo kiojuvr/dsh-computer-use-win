@@ -1652,16 +1652,22 @@ function Assert-InputProcess {
   if ($ProcessId -le 0) { throw 'INPUT_TARGET_UNAVAILABLE: the target process could not be identified.' }
   $hostProcess=0
   [void][int]::TryParse([string]$env:WCU_HOST_PID,[ref]$hostProcess)
-  if ($ProcessId -eq $PID -or ($hostProcess -gt 0 -and $ProcessId -eq $hostProcess) -or
-      ($script:TakeoverProcessId -gt 0 -and $ProcessId -eq $script:TakeoverProcessId)) {
-    throw 'HOST_INPUT_DENIED: desktop input cannot target the DSH host or computer-use helper.'
+  # This backend and the takeover helper stay protected in every mode: input to
+  # them cannot do anything useful. DSH itself is protected unless the user turns
+  # on "Operate DSH itself" (WCU_HOST_CONTROL=1), for self-testing and repair.
+  if ($ProcessId -eq $PID -or ($script:TakeoverProcessId -gt 0 -and $ProcessId -eq $script:TakeoverProcessId)) {
+    throw 'HOST_INPUT_DENIED: desktop input cannot target the computer-use helper or this backend.'
   }
-  $checkImage = [bool]$env:WCU_HOST_EXECUTABLE
+  $allowHost = $env:WCU_HOST_CONTROL -eq '1'
+  if (-not $allowHost -and $hostProcess -gt 0 -and $ProcessId -eq $hostProcess) {
+    throw 'HOST_INPUT_DENIED: desktop input cannot target the DSH host. Turn on "Operate DSH itself" in Computer Use settings to allow it.'
+  }
+  $checkImage = (-not $allowHost) -and [bool]$env:WCU_HOST_EXECUTABLE
   $target = [WindowsComputerUseNative]::ReadInputProcess([uint32]$ProcessId, $checkImage)
   if ($target.Gone) { throw 'INPUT_TARGET_UNAVAILABLE: the target process has exited. No input was sent.' }
   if ($checkImage -and $target.ImagePath -and
       [string]::Equals([IO.Path]::GetFullPath($target.ImagePath),[IO.Path]::GetFullPath($env:WCU_HOST_EXECUTABLE),[StringComparison]::OrdinalIgnoreCase)) {
-    throw 'HOST_INPUT_DENIED: desktop input cannot target a DSH host executable window.'
+    throw 'HOST_INPUT_DENIED: desktop input cannot target a DSH host executable window. Turn on "Operate DSH itself" in Computer Use settings to allow it.'
   }
   $currentIntegrity = [WindowsComputerUseNative]::ReadCurrentIntegrity()
   if ($null -ne $target.Integrity -and $null -ne $currentIntegrity -and $target.Integrity -gt $currentIntegrity) {

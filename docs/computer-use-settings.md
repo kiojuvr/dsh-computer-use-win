@@ -177,6 +177,10 @@ Esc 只停止当前这一轮及其排队操作，同一轮不会自动重试。�
 
 下面一行显示学到了多少条经验。**查看** 列出全部经验，停用的可以重新启用，不要的可以删除；自动学习时 **立即整理** 马上整理一次（这次 DSH 启动后还没做过任务时，等下一次任务结束）。改“自我学习”会重启插件的工具服务，因为工具说明随之改变；改“整理频率”不会。
 
+### 操控 DSH 自身
+
+**高级** 里有 **操控 DSH 自身** 开关，默认关闭。0.6.0 起，桌面输入会拒绝 DSH 自身的窗口（`HOST_INPUT_DENIED`），避免 agent 操作自己所在的程序。打开后可以点击、输入 DSH 自己的窗口，适合检查设置页或修复界面；DSH 也可能点到自己的对话、按钮或停止控件，日常请保持关闭。插件自己的辅助进程始终受保护。
+
 ## English
 
 Upgrade and fully restart DSH Desktop, then open **Settings → Computer Use** (mouse icon; 电脑操控 in the Chinese interface). A plugin-page entry and the legacy configurable card are also available. Modern DSH uses the `mcp-dsh-computer-use-win` Config namespace; the older API uses `windows-computer-use`. Back up and remove any temporary duplicate adapter/MCP override added for #29 before using the bundled entry.
@@ -323,6 +327,10 @@ Cancellation is cooperative at segmented-input and post-resolution execution bou
 - **Review**: daily, weekly (default) or every 20 tasks. It can be changed only with Auto; daily and weekly also wait for 5 tasks, and the first review does not wait for a full period. Each review is one model request; after a failure it waits an hour.
 
 The line below shows how many notes there are. **View** lists them; a switched-off note can be turned back on and any note deleted. With Auto, **Review now** reviews at once (or after the next task when DSH has run none since it started). Changing Learning restarts the plugin’s tool service, because the tool description changes; changing Review does not.
+
+### Operate DSH itself
+
+**Advanced** has an **Operate DSH itself** switch, off by default. Since 0.6.0 desktop input refuses DSH's own windows (`HOST_INPUT_DENIED`) so the agent cannot drive the app it runs in. Turned on, it can click and type in DSH's own window, for checking the settings page or repairing the UI; DSH may then click its own chat, buttons or stop control, so keep it off for normal work. The plugin's own helper processes stay protected.
 
 ## 思考与操作浮窗
 

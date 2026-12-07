@@ -87,6 +87,7 @@ export function toolSelectionKey(input = {}) {
     // batch describes experience unless off, and auto records each call.
     learningMode:settings.learningMode,
     computerUseEnabled:settings.computerUseEnabled,
+    hostControl:settings.computerUseEnabled && settings.hostControlEnabled,
     visualControlsEnabled:settings.computerUseEnabled && settings.visualControlsEnabled,
     visualPython:settings.computerUseEnabled && settings.visualControlsEnabled ? settings.visualPython : '',
     browserEnabled:settings.browserEnabled,
