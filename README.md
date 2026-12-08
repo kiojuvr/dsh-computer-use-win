@@ -2,11 +2,11 @@
 
 **DSH が Windows のデスクトップを見て、操作できるようにします。**
 
-[![npm](https://img.shields.io/npm/v/dsh-computer-use-win?label=npm&color=blue)](https://www.npmjs.com/package/dsh-computer-use-win) [![CI](https://github.com/kiojuvr/dsh-computer-use-win/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kiojuvr/dsh-computer-use-win/actions/workflows/ci.yml) ![Windows](https://img.shields.io/badge/platform-Windows-0078D6) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@kioju/dsh-computer-use-win?label=npm&color=blue)](https://www.npmjs.com/package/@kioju/dsh-computer-use-win) [![CI](https://github.com/kiojuvr/dsh-computer-use-win/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kiojuvr/dsh-computer-use-win/actions/workflows/ci.yml) ![Windows](https://img.shields.io/badge/platform-Windows-0078D6) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **言語 / Language:** 日本語 · [English](README.en.md) · [简体中文](README.zh.md)
 
-[リポジトリ](https://github.com/kiojuvr/dsh-computer-use-win) · [上流プロジェクト](https://github.com/Yu-tao-Li/dsh-computer-use-win) · [npm](https://www.npmjs.com/package/dsh-computer-use-win)
+[リポジトリ](https://github.com/kiojuvr/dsh-computer-use-win) · [上流プロジェクト](https://github.com/Yu-tao-Li/dsh-computer-use-win) · [npm](https://www.npmjs.com/package/@kioju/dsh-computer-use-win)
 
 ---
 
@@ -14,7 +14,7 @@
 
 **Web ページはバックグラウンドで · 思考と進捗を日本語で表示 · 操作ツール 25 個 + 管理用 1 個 · 作業モード（少ない妨げ／前面で操作／仮想マシン） · ブラウザ拡張 · 固定ワークフローと自己学習 · マウスとキーボードを使うときは画面で明示 · Esc で停止 · 設定画面は日本語**
 
-upstream **v0.6.7** までの変更を統合しています（このフォークのバージョンは `0.6.7`）。取り込んだ主な変更は、設定ページの再設計と「既定に戻す」、デスクトップ／ブラウザの個別スイッチと会話ごとのスイッチ、Windows サンドボックス（WSB）とローカル VirtualBox の作業モード、本機アイコン認識（実験的）（0.6.5〜0.6.7）、ブラウザ拡張（0.6.6〜0.6.7）、固定ワークフローと自己学習（0.6.6）、npm からの直接更新（0.6.6）、プラグインデータの `.dsh` 配下への移動（0.6.7）です。以前の取り込み分（作業モード 0.6.3、Hyper-V と背景デスクトップ 0.6.2、リモート Windows（WinRM）0.6.4、iframe 操作 0.6.0）も含みます。
+upstream **v0.6.7** までの変更を統合しています（このフォークのバージョンは `0.6.8-ja.1`）。取り込んだ主な変更は、設定ページの再設計と「既定に戻す」、デスクトップ／ブラウザの個別スイッチと会話ごとのスイッチ、Windows サンドボックス（WSB）とローカル VirtualBox の作業モード、本機アイコン認識（実験的）（0.6.5〜0.6.7）、ブラウザ拡張（0.6.6〜0.6.7）、固定ワークフローと自己学習（0.6.6）、npm からの直接更新（0.6.6）、プラグインデータの `.dsh` 配下への移動（0.6.7）です。以前の取り込み分（作業モード 0.6.3、Hyper-V と背景デスクトップ 0.6.2、リモート Windows（WinRM）0.6.4、iframe 操作 0.6.0）も含みます。
 
 > **このリポジトリについて（個人用フォーク）** — [Yu-tao-Li/dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)（MIT）のフォークに、**日本語版 Windows 向けのローカライズ**を加えたものです。変更点は [2 章](#2-日本語版-windows-での動作)と [CHANGELOG](CHANGELOG.md) にあります。中国語版は [README.zh.md](README.zh.md)、英語版は [README.en.md](README.en.md) にあり、設定・ツールの細かい仕様はそちらが詳しいです。個人用途のフォークのため、Issue への対応はお約束できません。不具合や要望は[上流の Issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues)も参照してください。
 
@@ -33,11 +33,13 @@ upstream **v0.6.7** までの変更を統合しています（このフォーク
 Windows インストーラ版の DSH Desktop にはコンソールがありません。画面の **Plugins** から入れます。
 
 1. 左ペインの **Plugins** を開き、**Add plugin** を押します。右側の矢印から **Install a third-party plugin** を選んでも、同じダイアログが開きます。
-2. **Package name or address** に、このフォークの GitHub の URL を入れます。
+2. **Package name or address** に、npm のパッケージ名を入れます。
 
    ```
-   https://github.com/kiojuvr/dsh-computer-use-win
+   @kioju/dsh-computer-use-win
    ```
+
+   GitHub から入れる場合は `https://github.com/kiojuvr/dsh-computer-use-win` を入れます。
 
    入力欄で Enter を押すか、**Install** を押すとインストールが始まります。
 3. **Restart DSH to apply the change** と表示されたら、トレイアイコンを右クリックして **終了** を選び、DSH Desktop を開き直します。ウィンドウを閉じただけでは、DSH はトレイに残ったままで新しいプラグインを読み込みません。
@@ -45,17 +47,17 @@ Windows インストーラ版の DSH Desktop にはコンソールがありま�
 
 インストール先は、DSH Desktop が使っているプロファイルです。ほかのプロファイルに入れた場合、いま使っている DSH には反映されません。
 
-> **コンソールがある環境（DSH Web など）では**、これまでどおりコマンドでも入れられます: `dsh plugin --profile desktop add github:kiojuvr/dsh-computer-use-win`
+> **コンソールがある環境（DSH Web など）では**、これまでどおりコマンドでも入れられます: `dsh plugin --profile desktop add @kioju/dsh-computer-use-win`（GitHub 版は `dsh plugin --profile desktop add github:kiojuvr/dsh-computer-use-win`）
 
-> npm の `dsh-computer-use-win`（`dsh plugin --profile desktop add dsh-computer-use-win`）は上流のパッケージで、日本語ローカライズは含まれません。日本語 UI を使うには、上の GitHub からのインストールを使ってください。
+> npm の `dsh-computer-use-win` は上流のパッケージで、日本語ローカライズは含まれません。このフォークの npm 版は `@kioju/dsh-computer-use-win` です。
 
 #### 1.3 アップグレード
 
-**Plugins → Add plugin** で同じ GitHub の URL を入れ直し、上の 3 と同じように **完全に終了してから** 開き直します。コマンドで入れた場合は、同じインストールコマンドを実行します（`desktop` は DSH Desktop が使うプロファイル名です）。
+**Plugins → Add plugin** で同じパッケージ名を入れ直すか、コマンドで `dsh plugin --profile desktop add @kioju/dsh-computer-use-win` を実行し、上の 3 と同じように **完全に終了してから** 開き直します（`desktop` は DSH Desktop が使うプロファイル名です）。GitHub 版を入れている場合は、同じ GitHub URL を入れ直します。
 
-> 設定ページの「更新」ボタンは npm の上流版（日本語ローカライズなし）を入れるため、このフォークでは使わないでください。0.6.6 以降の更新はプラグイン市場を経由せず npm から直接インストールするようになったので、押すと上流版がその場で入り、日本語 UI が失われます。上流の更新を取り込みたいときは、このリポジトリにマージしてから入れ直します。
+> npm 版（`@kioju/dsh-computer-use-win`）を入れている場合、設定ページの「更新」ボタンはこのフォークの npm 版を入れます。GitHub 版を入れている場合は更新ボタンではなく、同じ URL / パッケージ名で入れ直してください。上流の更新を取り込みたいときは、このリポジトリにマージしてから入れ直します。
 
-0.6.7 から、新しくインストールしたプラグインのデータ（設定、ワークフロー、学習した経験）は `.dsh`（`DSH_HOME`）配下の `dsh-computer-use-win` に置かれます。`%LOCALAPPDATA%` にしかデータがない既存のインストールは、そのままそちらを使い続けます。移行の手順は[設定と停止](docs/computer-use-settings.md)にあります。
+0.6.7 から、新しくインストールしたプラグインのデータ（設定、ワークフロー、学習した経験）は `.dsh`（`DSH_HOME`）配下の `dsh-computer-use-win` に置かれます（データフォルダー名は npm のスコープ名とは別です）。`%LOCALAPPDATA%` にしかデータがない既存のインストールは、そのままそちらを使い続けます。移行の手順は[設定と停止](docs/computer-use-settings.md)にあります。
 
 #### 1.4 その他のインストール方法
 
@@ -65,7 +67,8 @@ Windows インストーラ版の DSH Desktop にはコンソールがありま�
 DSH Web:
 
 ```powershell
-dsh plugin --profile web add github:kiojuvr/dsh-computer-use-win
+dsh plugin --profile web add @kioju/dsh-computer-use-win
+# GitHub 版: dsh plugin --profile web add github:kiojuvr/dsh-computer-use-win
 ```
 
 インストール後に `dsh web` を再起動してください。別のプロファイルを使っている場合は `web` をその名前に置き換えます。
@@ -77,7 +80,7 @@ DSH 以外の MCP クライアントから起動する場合（このフォー�
   "mcpServers": {
     "wincu": {
       "command": "npx",
-      "args": ["-y", "--package=github:kiojuvr/dsh-computer-use-win", "wcu-mcp"]
+      "args": ["-y", "--package=@kioju/dsh-computer-use-win", "wcu-mcp"]
     }
   }
 }
@@ -273,7 +276,7 @@ Firefox 系（試験的）の設定は[Firefox 系ブラウザ](docs/browser-bid
 
 最も多い原因は、DSH Desktop を完全に再起動していないことです。ウィンドウを閉じただけでは、トレイに残った DSH が古いプラグインを動かし続けます。トレイアイコンを右クリックして **終了** を選び、開き直してください。
 
-「詳細設定」や新しいスイッチが見えない場合、設定ページが 0.6.4 以前の可能性があります。0.6.4 以前には「詳細設定」セクション自体がなく（0.6.5 で追加）、「DSH 自身の操作」も入っていません。上記の手順で 0.6.7-ja 以降を入れ直してください。
+「詳細設定」や新しいスイッチが見えない場合、設定ページが 0.6.4 以前の可能性があります。0.6.4 以前には「詳細設定」セクション自体がなく（0.6.5 で追加）、「DSH 自身の操作」も入っていません。上記の手順で 0.6.8-ja.1 以降を入れ直してください。
 
 プラグインが DSH の使っているプロファイルに入っているかも確認してください。バージョンは MCP の `initialize.serverInfo.version` で確認できます。「すべて」を選んでいれば、エージェントに `health` を呼ばせて接続を確認できます。同じプロファイルに `serverName: wincu` のサービスが 1 つだけであるべきです。
 

@@ -1,7 +1,8 @@
 # Changelog
 
-## 未リリース / Unreleased
+## 0.6.8-ja.1 — 2026-12-08
 
+- npm 配布をスコープ付きの `@kioju/dsh-computer-use-win` に変更した。自己更新もこの名前を見る。 / Moved npm distribution to the scoped `@kioju/dsh-computer-use-win`; the self-update check follows it.
 - **DSH 自身の操作**を設定に追加した。上流 0.6.0 以降、デスクトップ操作は DSH 自身のウィンドウへの入力を `HOST_INPUT_DENIED` で拒否する。このフォークでは「設定 → コンピューター操作 → 詳細設定」に **DSH 自身の操作** スイッチ（既定オフ）を追加し、オンにすると DSH 自身のウィンドウもクリック・入力できる。設定ページの動作確認や自己修復に使えるが、DSH が自分のチャットやボタンを操作することがあるため、通常はオフのままにする。プラグインの補助プロセスとこのバックエンドは、オンでも常に保護される。 / Adds an **Operate DSH itself** switch (off by default) under **Settings → Computer Use → Advanced**. Upstream 0.6.0's host guard refuses desktop input to DSH's own windows with `HOST_INPUT_DENIED`; the switch lifts that guard for checking the settings page or repairing the UI, at the risk of DSH clicking its own chat and buttons. The plugin's helper processes and the backend stay protected either way.
 
 ## 0.6.7-ja — 2026-12-07

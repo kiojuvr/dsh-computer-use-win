@@ -519,7 +519,11 @@ export function readInstallSpec(pluginRoot, profileDir) {
   let dir = path.resolve(pluginRoot);
   for (let i = 0; i < 8; i++) { const parent = path.dirname(dir); if (parent === dir) break; dir = parent; candidates.push(dir); }
   for (const candidate of candidates) {
-    try { const spec = JSON.parse(readFileSync(path.join(candidate, 'package.json'), 'utf8')).dependencies?.['dsh-computer-use-win']; if (typeof spec === 'string') return spec; } catch { }
+    try {
+      const dependencies = JSON.parse(readFileSync(path.join(candidate, 'package.json'), 'utf8')).dependencies;
+      const spec = dependencies?.['@kioju/dsh-computer-use-win'] ?? dependencies?.['dsh-computer-use-win'];
+      if (typeof spec === 'string') return spec;
+    } catch { }
   }
   return undefined;
 }

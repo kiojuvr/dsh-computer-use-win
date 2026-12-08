@@ -626,7 +626,7 @@ window.__ModuleLoader__.load({
     // itself (mcp/npm-update.mjs) with DSH's own pnpm, on the day it is
     // released. DSH's plugin market is never asked: it lists a release a day
     // late. A host where the plugin cannot run pnpm gets the upgrade steps.
-    const UPDATE_PACKAGE='dsh-computer-use-win';
+    const UPDATE_PACKAGE='@kioju/dsh-computer-use-win';
     const NPM_UPDATE_ROUTE='/dsh-computer-use-win/api/npm-update';
     const UPDATE_TERMINAL=['succeeded','failed','cancelled','rolled-back'];
     const versionParts=value=>{const m=/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(String(value??'').trim());return m?{core:[+m[1],+m[2],+m[3]],pre:m[4]?m[4].split('.'):[]}:null;};

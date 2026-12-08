@@ -10,7 +10,7 @@ import path from 'node:path';
 import semver from 'semver';
 import { createNpmUpdateHandler, NPM_UPDATE_ROUTE } from '../mcp/npm-update.mjs';
 
-const name = 'dsh-computer-use-win', old = '1.0.0', target = '1.0.1';
+const name = '@kioju/dsh-computer-use-win', old = '1.0.0', target = '1.0.1';
 const dir = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), 'wcu-npm-update-')));
 const root = path.join(dir, 'node_modules', name);
 const profileManifest = path.join(dir, 'package.json');
