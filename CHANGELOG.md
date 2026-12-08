@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8-ja.2 — 2026-12-08
+
+- プラグイン一覧の表示名を `dsh-computer-use-win` に戻した。npm パッケージ名はスコープ付き `@kioju/dsh-computer-use-win` のまま、`locale/*.json` の `meta.title` で表示名を上書きする。 / The plugin row keeps the product name `dsh-computer-use-win`: the npm package stays scoped, and `meta.title` in `locale/*.json` supplies the display name.
+
 ## 0.6.8-ja.1 — 2026-12-08
 
 - npm 配布をスコープ付きの `@kioju/dsh-computer-use-win` に変更した。自己更新もこの名前を見る。 / Moved npm distribution to the scoped `@kioju/dsh-computer-use-win`; the self-update check follows it.

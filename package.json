@@ -1,6 +1,6 @@
 {
   "name": "@kioju/dsh-computer-use-win",
-  "version": "0.6.8-ja.1",
+  "version": "0.6.8-ja.2",
   "description": "Windows computer use for DeepSeek Harness with a Japanese interface: an MCP stdio server + PowerShell UIA backend, bridged into DSH via @deepseek-ai/dsh-mcp-client. Read/act on real Windows desktop apps (UI Automation tree, screenshots, typed input, OCR, window management).",
   "type": "module",
   "bin": {
@@ -89,6 +89,7 @@
     "scripts/native/wcu-ocr-netfx.dll",
     "scripts/native/wcu-takeover-netfx.dll",
     "scripts/native/manifest.json",
+    "locale/*.json",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -112,6 +113,7 @@
   "exports": {
     ".": "./mcp/dsh-plugin.mjs",
     "./client": "./mcp/client.js",
+    "./locale/*.json": "./locale/*.json",
     "./mcp/server.mjs": "./mcp/server.mjs",
     "./mcp/dsh-plugin.mjs": "./mcp/dsh-plugin.mjs",
     "./package.json": "./package.json"

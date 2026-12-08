@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-computer-use-win",
+    "description": "面向 DeepSeek Harness 的 Windows 电脑操控（日语界面）：MCP stdio 服务 + PowerShell UIA 后端，通过 @deepseek-ai/dsh-mcp-client 接入 DSH。"
+  }
+}

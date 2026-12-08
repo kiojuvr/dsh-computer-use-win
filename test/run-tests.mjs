@@ -41,6 +41,7 @@ const suites = [
   ['browser-frames',process.execPath,['test/browser-frames.mjs']],
   ['browser-observation',process.execPath,['test/browser-observation.mjs']],
   ['settings-schema',process.execPath,['test/settings-schema.mjs']],
+  ['plugin-metadata',process.execPath,['test/plugin-metadata.mjs']],
   ['vm-backends',process.execPath,['test/vm-backends.mjs']],
   ['virtualbox-contract',powershell,['-NoProfile','-File','test/virtualbox-contract.ps1']],
   ['winrm-contract',powershell,['-NoProfile','-File','test/winrm-contract.ps1']],

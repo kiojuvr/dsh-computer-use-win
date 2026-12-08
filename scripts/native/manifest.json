@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "version":  "0.6.8-ja.1",
+    "version":  "0.6.8-ja.2",
     "runtime":  "netfx-clr4",
     "helpers":  {
                     "native":  {
