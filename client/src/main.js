@@ -1,6 +1,6 @@
 // Browser module: DSH React, settings transport, and real navigation slots.
 window.__ModuleLoader__.load({
-  id: 'dsh-computer-use-win',
+  id: __WCU_BUILD_PACKAGE_NAME__,
   factory: (require) => {
     const React = require('react'), h = React.createElement;
     const NS = 'windowsComputerUse.settings';

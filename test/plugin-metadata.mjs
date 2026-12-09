@@ -12,4 +12,10 @@ for(const locale of ['en','ja','zh']){
 }
 assert.ok(pkg.files.includes('locale/*.json'),'The locale files must be in the npm package');
 assert.ok(pkg.exports['./locale/*.json'],'The locale files must be exported for the Plugin Manager');
-console.log(JSON.stringify({passed:true,title:'dsh-computer-use-win',locales:['en','ja','zh']}));
+// DSH loads the browser module by package name and reports "loaded without
+// registering <name>" when the factory registers under any other id, so the
+// registration must follow the scoped npm name rather than the display name.
+const client=await readFile(new URL('../mcp/client.js',import.meta.url),'utf8');
+const registered=[...client.matchAll(/__ModuleLoader__\.load\(\{\s*id:\s*["']([^"']+)["']/g)].map(match=>match[1]);
+assert.deepEqual(registered,[pkg.name],'The client module must register under the package name DSH loads');
+console.log(JSON.stringify({passed:true,title:'dsh-computer-use-win',locales:['en','ja','zh'],clientModuleId:pkg.name}));

@@ -3,11 +3,11 @@
 ## このフォークの npm パッケージ
 
 - 名前: `@kioju/dsh-computer-use-win`（npm ユーザー `kioju` のスコープ）
-- バージョン: `0.6.8-ja.2`（`0.6.8-ja.1` のプラグイン表示名を修正）
+- バージョン: `0.6.8-ja.3`（`0.6.8-ja.2` の設定ページ読み込みエラーを修正）
 - プレリリースは手動で公開する: `npm publish --access public --tag latest`。`publishConfig.access` は `public`。
 - 以後の自動公開は npmjs.com の `@kioju/dsh-computer-use-win` → Settings → Trusted Publisher に
   `kiojuvr/dsh-computer-use-win` と `release.yml` を設定する。`repository.url` はこのリポジトリに合わせる。
-- `release.yml` は `vX.Y.Z`（例 `v0.6.9`）だけを公開する。`0.6.8-ja.2` のようなプレリリースは手動で publish する。
+- `release.yml` は `vX.Y.Z`（例 `v0.6.9`）だけを公開する。`0.6.8-ja.3` のようなプレリリースは手動で publish する。
 
 ## 发版前检查清单
 

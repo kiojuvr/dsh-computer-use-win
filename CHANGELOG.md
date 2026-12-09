@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8-ja.3 — 2026-12-09
+
+- 設定ページが開かず「一部のプラグインを読み込めませんでした」と表示される不具合を直した。ブラウザ側モジュールの登録 ID がパッケージ名 `@kioju/dsh-computer-use-win` ではなく旧名 `dsh-computer-use-win` のままで、DSH が `loaded without registering "@kioju/dsh-computer-use-win"` として読み込みを中止していた。ビルド時に `package.json` の `name` を埋め込み、表示名（`meta.title`）と登録 ID を分けたまま登録 ID だけパッケージ名に追随させる。回帰テストを `test/plugin-metadata.mjs` に追加した。 / Fixed the settings page failing with "some plugins could not be loaded": the browser module registered under the old id `dsh-computer-use-win` instead of the package name `@kioju/dsh-computer-use-win`, so DSH aborted with `loaded without registering`. The client build now injects `package.json`'s `name`; the display title (`meta.title`) stays separate from the registration id. Added a regression assertion to `test/plugin-metadata.mjs`.
+
 ## 0.6.8-ja.2 — 2026-12-08
 
 - プラグイン一覧の表示名を `dsh-computer-use-win` に戻した。npm パッケージ名はスコープ付き `@kioju/dsh-computer-use-win` のまま、`locale/*.json` の `meta.title` で表示名を上書きする。 / The plugin row keeps the product name `dsh-computer-use-win`: the npm package stays scoped, and `meta.title` in `locale/*.json` supplies the display name.
