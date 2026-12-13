@@ -1,6 +1,6 @@
 // Browser module: DSH React, settings transport, and real navigation slots.
 window.__ModuleLoader__.load({
-  id: 'dsh-computer-use-win',
+  id: __WCU_BUILD_PACKAGE_NAME__,
   factory: (require) => {
     const React = require('react'), h = React.createElement;
     const NS = 'windowsComputerUse.settings';
@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
       return parts.every(p=>SHORTCUT_MODS.includes(p))&&new Set(parts).size===parts.length&&SHORTCUT_KEY_RE.test(key);
     }
     const css=`
-      [data-wincu-settings]{--wcu-card:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2,Canvas));--wcu-card-stroke:var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l4,rgba(128,128,128,.34)));--wcu-sunken:var(--dsw-alias-bg-module-platform,color-mix(in srgb,var(--wcu-fg) 4%,var(--wcu-card)));--wcu-control:var(--dsw-alias-bg-layer-1,Canvas);--wcu-fg:var(--dsw-alias-label-primary,CanvasText);--wcu-muted:var(--dsw-alias-label-secondary,#61666b);--wcu-subtle:var(--dsw-alias-label-tertiary,#81858c);--wcu-line:var(--dsw-alias-border-l2,rgba(128,128,128,.2));--wcu-line-strong:var(--dsw-alias-border-l3,rgba(128,128,128,.3));--wcu-hover:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1));--wcu-accent:var(--dsw-alias-state-business-primary,#4176e6);--wcu-primary:var(--dsw-alias-button-primary-fill,#0f1115);--wcu-primary-fg:var(--dsw-alias-label-primary-foreground,#fff);--wcu-selected:var(--dsw-static-neutral-bluish-400,#adb2b8);--wcu-tip-bg:var(--dsw-alias-tooltip-bg,#2b2f36);--wcu-tip-fg:#fff;color:var(--wcu-fg);font:14px/1.55 var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif);max-width:560px;list-style:none;box-sizing:border-box;margin:0;padding:0 0 8px}
+      [data-wincu-settings]{--wcu-card:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2,Canvas));--wcu-card-stroke:var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l4,rgba(128,128,128,.34)));--wcu-sunken:var(--dsw-alias-bg-module-platform,color-mix(in srgb,var(--wcu-fg) 4%,var(--wcu-card)));--wcu-control:var(--dsw-alias-bg-layer-1,Canvas);--wcu-fg:var(--dsw-alias-label-primary,CanvasText);--wcu-muted:var(--dsw-alias-label-secondary,#61666b);--wcu-subtle:var(--dsw-alias-label-tertiary,#81858c);--wcu-line:var(--dsw-alias-border-l2,rgba(128,128,128,.2));--wcu-line-strong:var(--dsw-alias-border-l3,rgba(128,128,128,.3));--wcu-hover:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1));--wcu-accent:var(--dsw-alias-state-business-primary,#4176e6);--wcu-primary:var(--dsw-alias-button-primary-fill,#0f1115);--wcu-primary-fg:var(--dsw-alias-label-primary-foreground,#fff);--wcu-selected:var(--dsw-static-neutral-bluish-400,#adb2b8);--wcu-tip-bg:var(--dsw-alias-tooltip-bg,#2b2f36);--wcu-tip-fg:#fff;color:var(--wcu-fg);font:14px/1.55 var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','Yu Gothic UI','Meiryo','Microsoft YaHei',sans-serif);max-width:560px;list-style:none;box-sizing:border-box;margin:0;padding:0 0 8px}
       [data-wincu-settings] *{box-sizing:border-box}
       [data-wincu-settings] h2{font-size:18px;line-height:1.4;font-weight:600;margin:0}
       [data-wincu-settings] h3{font-size:15px;line-height:22px;font-weight:600;margin:0}
@@ -856,6 +856,12 @@ window.__ModuleLoader__.load({
       chatSwitch:(on,startsOff)=>drawing(box('a-desk',8,13,96,44,9),box('a-ink',17,21,56,4,2),...(on?[box(startsOff?'a-win':'a-win a-edge',16,37,50,13,6.5),...(startsOff?[box('a-frame',16,37,50,13,6.5)]:[]),box(startsOff?'a-ink2':'a-acc',21.5,40.3,5,6.4,2.5),box('a-ink2',30,41.9,22,3.2,1.6),h('path',{className:startsOff?'a-caret-off':'a-caret',d:'M56.5 44.6l2.3-2.3 2.3 2.3'})]:[box('a-ghost',16,37,50,13,6.5)]),h('circle',{className:'a-acc',cx:94,cy:43.5,r:5.5})),
       // Local icon recognition: dashed boxes found around toolbar icons.
       vision:on=>drawing(box('a-desk',9,9,94,52,5),box('a-bar',9.4,9.4,93.2,13,4.6),box('a-ink2',17,13,6,6,1.5),box('a-ink2',28,13,6,6,1.5),box('a-ink2',39,13,6,6,1.5),box('a-ink',17,31,46,4,2),box('a-ink',17,40,34,4,2),...(on?[box('a-open',14.5,10.5,11,11,2),box('a-open',36,10.5,12,11,2),h('circle',{className:'a-acc',cx:49.5,cy:23.5,r:2.2})]:[])),
+      // DSH operating itself: DSH's own window and pointer on its own button;
+      // off, a lock keeps the window out of reach.
+      hostControl:on=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
+        box('a-acc',12,9.2,6.6,6.6,1.8),box('a-win',22,10,40,5,2.5),box('a-ink',18,27,48,3,1.5),box('a-ink',18,34,36,3,1.5),box(on?'a-acc':'a-ink2',18,44,26,7,3),
+        box('a-frame',8,7,96,56,5),
+        ...(on?[dshArrow(50,45)]:[box('a-win',69,35,24,21,4),box('a-frame',69,35,24,21,4),h('path',{className:'a-lock-open',d:'M76 45v-2.2a3 3 0 0 1 6 0V45M74.8 45h8.4v6.2h-8.4z'})])),
       // Test cases: saved steps ticked off one by one; the last, the expected
       // result, is still to be checked (dashed).
       cases:()=>drawing(box('a-win',8,7,96,56,5),h('path',{className:'a-bar',d:'M8 12a5 5 0 0 1 5-5h86a5 5 0 0 1 5 5v6H8z'}),h('path',{className:'a-sep',d:'M8 18h96'}),
@@ -894,7 +900,7 @@ window.__ModuleLoader__.load({
     // itself (mcp/npm-update.mjs) with DSH's own pnpm, on the day it is
     // released. DSH's plugin market is never asked: it lists a release a day
     // late. A host where the plugin cannot run pnpm gets the upgrade steps.
-    const UPDATE_PACKAGE='dsh-computer-use-win';
+    const UPDATE_PACKAGE='@kioju/dsh-computer-use-win';
     const NPM_UPDATE_ROUTE='/dsh-computer-use-win/api/npm-update';
     const UPDATE_TERMINAL=['succeeded','failed','cancelled','rolled-back'];
     const versionParts=value=>{const m=/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(String(value??'').trim());return m?{core:[+m[1],+m[2],+m[3]],pre:m[4]?m[4].split('.'):[]}:null;};
@@ -1438,7 +1444,7 @@ window.__ModuleLoader__.load({
     // DSH browser. The page says so when it saves one of them.
     const BROWSER_KEYS=['browserEnabled','browserFirst','browserVisible','browserApp','browserPath','browserSignIn','browserSignInMode','browserSignInMatch','browserSignInSites','browserAttachUser','browserAttachApp','browserExtension'];
     const RESET_SKIP=['resumeToken','previewToken','progressPreviewToken'];
-    const RESTART_KEYS=['computerUseEnabled','toolPreset','enabledTools','mode','desktopTarget','vmBackend','hypervVm','virtualboxVm','remoteHost','visualControlsEnabled','visualFallbackMode','visualPython'];
+    const RESTART_KEYS=['computerUseEnabled','hostControlEnabled','toolPreset','enabledTools','mode','desktopTarget','vmBackend','hypervVm','virtualboxVm','remoteHost','visualControlsEnabled','visualFallbackMode','visualPython'];
     // A virtual machine needs its name (Hyper-V) or address (Remote Windows)
     // before DSH can work in it; Windows Sandbox needs neither.
     const vmReady=c=>c.desktopTarget!=='hyperv'||c.vmBackend==='wsb'||(c.vmBackend==='virtualbox'?/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(c.virtualboxVm):c.vmBackend==='winrm'?isValidRemoteHost(c.remoteHost):Boolean(String(c.hypervVm??'').trim())&&!String(c.hypervVm).trim().startsWith('-'));
@@ -2579,7 +2585,8 @@ window.__ModuleLoader__.load({
                 select('learningMode',[['off','learning_off'],['explicit','learning_explicit'],['auto','learning_auto']],{disabled:disabled||!supportsSetting('learningMode')}))),
             item(h('label',{className:'wcu-art',htmlFor:idPrefix+'-learningFrequency','aria-hidden':true},arts.frequency(view.learningMode==='auto')),
               h('div',{className:'wcu-item-head'},title(t('learningFrequency'),'learningFrequencyInfo',{htmlFor:idPrefix+'-learningFrequency'}),
-                select('learningFrequency',[['daily','frequency_daily'],['weekly','frequency_weekly'],['tasks20','frequency_tasks20']],{disabled:disabled||view.learningMode!=='auto'||!supportsSetting('learningFrequency')})))),
+                select('learningFrequency',[['daily','frequency_daily'],['weekly','frequency_weekly'],['tasks20','frequency_tasks20']],{disabled:disabled||view.learningMode!=='auto'||!supportsSetting('learningFrequency')}))),
+            switchItem('hostControlEnabled','hostControl','hostControlHint',arts.hostControl(view.hostControlEnabled&&view.computerUseEnabled),!view.computerUseEnabled)),
           supportsSetting('learningMode')&&h(Learned,{t,mode:view.learningMode}),
           h('div',{'data-wincu-vision':true},
             view.visualControlsEnabled&&h('div',{className:'wcu-vision-tools'},
@@ -2639,7 +2646,7 @@ window.__ModuleLoader__.load({
     function seriesText(calls,t){
       const textCall=calls.find(c=>c.status==='completed'&&shortTool(c.name)==='type_text'&&typeof objectArgs(c.args).text==='string');
       const query=textCall?objectArgs(textCall.args).text.trim():'';
-      const searchWindow=calls.find(c=>c.status==='completed'&&/搜索|search|bing|google|百度/i.test(String(objectArgs(c.args).windowTitle||receipt(c.message).window?.title||'')));
+      const searchWindow=calls.find(c=>c.status==='completed'&&/検索|搜索|search|bing|google|yahoo|百度/i.test(String(objectArgs(c.args).windowTitle||receipt(c.message).window?.title||'')));
       const submitted=textCall&&calls.find(c=>c.seq>textCall.seq&&shortTool(c.name)==='keypress'&&(objectArgs(c.args).keys||[]).some(key=>/^enter$/i.test(key))&&c.status==='completed');
       if(searchWindow&&submitted&&query&&query.length<=100&&!/[\r\n]/.test(query)){
         const observed=calls.some(c=>c.seq>submitted.seq&&['screenshot','snapshot','ocr','wait_for'].includes(shortTool(c.name))&&c.status==='completed'&&(String(receipt(c.message).window?.title||'').includes(query)||(shortTool(c.name)==='wait_for'&&receipt(c.message).verification==='observed'&&objectArgs(c.args).query===query)));
@@ -2902,7 +2909,10 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       const globalCapsStore=createGlobalCapsStore();
       ctx.effect(()=>ctx.locale.register(NS,dictionaries));
-      ctx.effect(()=>watchNavIcon([dictionaries.zh.nav,dictionaries.en.nav]));
+      // Japanese is a shipped language pack; a host without addLanguage keeps
+      // zh/en and the page still works.
+      ctx.effect(()=>{try{return ctx.locale.addLanguage?.({id:'ja',label:'日本語',fallback:'en'});}catch(error){console.warn('dsh-computer-use-win: the Japanese language pack could not be registered',error);return ()=>{};}});
+      ctx.effect(()=>watchNavIcon([dictionaries.zh.nav,dictionaries.en.nav,dictionaries.ja.nav]));
       // One update check per DSH start, a few seconds in, so it never competes
       // with the start itself; with Auto-update on, the install of
       // what it found. A second apply in the same page does not repeat it.

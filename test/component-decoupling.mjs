@@ -88,6 +88,16 @@ assert.notEqual(
   toolSelectionKey({ computerUseEnabled: true, browserEnabled: true }),
   toolSelectionKey({ computerUseEnabled: true, browserEnabled: false }),
 );
+assert.notEqual(
+  toolSelectionKey({ computerUseEnabled: true, hostControlEnabled: true }),
+  toolSelectionKey({ computerUseEnabled: true, hostControlEnabled: false }),
+  'Host control must restart the bridge so the backend reads the new env',
+);
+assert.equal(
+  toolSelectionKey({ computerUseEnabled: false, hostControlEnabled: true }),
+  toolSelectionKey({ computerUseEnabled: false, hostControlEnabled: false }),
+  'Host control has no effect while Computer Use is off',
+);
 
 assert.equal(browserRoutingInstructions({ computerUseEnabled: true, browserEnabled: false }), '');
 const browserOnlyInst = browserRoutingInstructions({ computerUseEnabled: false, browserEnabled: true });
@@ -97,11 +107,15 @@ assert.match(browserOnlyInst, /Desktop Computer Use is disabled/i);
 const cfgCuOffVm = bridgeConfig({ computerUseEnabled: false, browserEnabled: true, desktopTarget: 'hyperv', vmBackend: 'wsb' });
 assert.equal(cfgCuOffVm.env.WCU_COMPUTER_USE_ENABLED, '0');
 assert.equal(cfgCuOffVm.env.WCU_BROWSER_ENABLED, '1');
+assert.equal(cfgCuOffVm.env.WCU_HOST_CONTROL, '0', 'Host control is off with Computer Use');
 assert.ok(cfgCuOffVm.args[0].endsWith('server.mjs'), 'Disabled Computer Use must not launch hyperv-relay.mjs');
 
 const cfgBrOff = bridgeConfig({ computerUseEnabled: true, browserEnabled: false });
 assert.equal(cfgBrOff.env.WCU_COMPUTER_USE_ENABLED, '1');
 assert.equal(cfgBrOff.env.WCU_BROWSER_ENABLED, '0');
+assert.equal(cfgBrOff.env.WCU_HOST_CONTROL, '0', 'Host control defaults to off');
+assert.equal(bridgeConfig({ computerUseEnabled: true, hostControlEnabled: true }).env.WCU_HOST_CONTROL, '1');
+assert.equal(bridgeConfig({ computerUseEnabled: false, hostControlEnabled: true }).env.WCU_HOST_CONTROL, '0', 'A disabled Computer Use never allows host input');
 
 // 3. TakeoverControl isolation + Server MCP stdio isolation across all 4 modes
 const root = await mkdtemp(path.join(os.tmpdir(), 'wcu-decouple-'));

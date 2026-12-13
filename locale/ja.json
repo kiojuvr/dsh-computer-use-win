@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-computer-use-win",
+    "description": "日本語版 Windows 向けのコンピューター操作。DSH が実際の Windows アプリと Web ページを読み取り、操作します。MCP stdio サーバー + PowerShell UIA バックエンド。"
+  }
+}

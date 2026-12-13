@@ -11,7 +11,7 @@ import { trustedRequest } from './diagnostics.mjs';
 import { PLUGIN_ROOT, probeReplaceable } from './update-guard.mjs';
 
 export const NPM_UPDATE_ROUTE = '/dsh-computer-use-win/api/npm-update';
-const name = 'dsh-computer-use-win';
+const name = '@kioju/dsh-computer-use-win';
 const officialRegistry = 'https://registry.npmjs.org';
 // Public npm mirrors in mainland China. The settings page finds the latest
 // version through them when npm itself cannot be reached; the install then

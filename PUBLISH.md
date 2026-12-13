@@ -1,5 +1,14 @@
 # 发布流程：GitHub + 插件商城（dshmarket）
 
+## このフォークの npm パッケージ
+
+- 名前: `@kioju/dsh-computer-use-win`（npm ユーザー `kioju` のスコープ）
+- バージョン: `0.6.11-ja.1`（上流 v0.6.11 に追随し、DSH 0.3.0-rc.1 に対応）
+- プレリリースは手動で公開する: `npm publish --access public --tag latest`。`publishConfig.access` は `public`。
+- 以後の自動公開は npmjs.com の `@kioju/dsh-computer-use-win` → Settings → Trusted Publisher に
+  `kiojuvr/dsh-computer-use-win` と `release.yml` を設定する。`repository.url` はこのリポジトリに合わせる。
+- `release.yml` は `vX.Y.Z`（例 `v0.6.12`）だけを公開する。`0.6.11-ja.1` のようなプレリリースは手動で publish する。
+
 ## 发版前检查清单
 
 推送 `vX.Y.Z` 标签会启动发布工作流。工作流对标签对应的提交运行完整 CI，通过后才发布到 npm。推送前先完成下面的检查，任何外部发布都由维护者确认后执行。

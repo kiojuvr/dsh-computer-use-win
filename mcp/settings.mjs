@@ -102,6 +102,7 @@ export function toolSelectionKey(input = {}) {
     // The tools take the plan and task arguments only for DeepSeek's plan.
     taskListMode:settings.taskListMode,
     computerUseEnabled:settings.computerUseEnabled,
+    hostControl:settings.computerUseEnabled && settings.hostControlEnabled,
     visualControlsEnabled:settings.computerUseEnabled && settings.visualControlsEnabled,
     visualFallbackMode:settings.computerUseEnabled && settings.visualControlsEnabled ? settings.visualFallbackMode : null,
     visualPython:settings.computerUseEnabled && settings.visualControlsEnabled ? settings.visualPython : '',

@@ -1,4 +1,4 @@
-﻿# Actual backend functions, fake window metadata and UIA objects; no desktop changes.
+# Actual backend functions, fake window metadata and UIA objects; no desktop changes.
 $ErrorActionPreference = 'Stop'
 $source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../scripts/windows-uia.ps1'), [Text.Encoding]::UTF8)
 $tokens = $null
@@ -33,7 +33,7 @@ namespace Fixture {
   }
 }
 '@
-$names = @('Get-Prop','Get-ViewMode','Invoke-Safe','Update-WindowCache','Has-WindowTarget','Test-TargetMatch','Get-NativeWindowList','Select-TargetWindow','Resolve-TargetWindow','Resolve-Element','Home-Point')
+$names = @('Get-Prop','Get-ViewMode','Invoke-Safe','Convert-MatchText','Update-WindowCache','Has-WindowTarget','Test-TargetMatch','Get-NativeWindowList','Select-TargetWindow','Resolve-TargetWindow','Resolve-Element','Home-Point')
 foreach ($name in $names) {
   $definition = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)
   if ($null -eq $definition) { throw "Missing backend function: $name" }

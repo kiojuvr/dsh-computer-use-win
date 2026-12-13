@@ -51,6 +51,16 @@ function Get-Prop {
   return $prop.Value
 }
 
+# Match Japanese/CJK labels independently of character width (NFKC), so
+# half-width katakana, full-width Latin and full-width digits match their
+# normal forms.
+function Convert-MatchText {
+  param([string]$Text)
+  if ([string]::IsNullOrEmpty($Text)) { return "" }
+  try { return $Text.Normalize([System.Text.NormalizationForm]::FormKC) }
+  catch { return $Text }
+}
+
 function Get-ViewMode {
   param([object]$InputObject, [string]$Default = "control")
   $mode = ("" + (Get-Prop $InputObject "viewMode" $Default)).Trim().ToLowerInvariant()
@@ -1878,8 +1888,8 @@ function Test-TargetMatch {
   $hwnd = Get-Prop $InputObject "nativeWindowHandle" $null
 
   if (-not [string]::IsNullOrWhiteSpace($title)) {
-    $name = "" + $Info.name
-    if ($name.IndexOf($title, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { return $false }
+    $name = Convert-MatchText ("" + $Info.name)
+    if ($name.IndexOf((Convert-MatchText $title), [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { return $false }
   }
   if ($null -ne $processId -and [int]$Info.processId -ne [int]$processId) { return $false }
   if ($null -ne $hwnd -and [int64]$Info.nativeWindowHandle -ne [int64]$hwnd) { return $false }
@@ -1962,16 +1972,22 @@ function Assert-InputProcess {
   if ($ProcessId -le 0) { throw 'INPUT_TARGET_UNAVAILABLE: the target process could not be identified.' }
   $hostProcess=0
   [void][int]::TryParse([string]$env:WCU_HOST_PID,[ref]$hostProcess)
-  if ($ProcessId -eq $PID -or ($hostProcess -gt 0 -and $ProcessId -eq $hostProcess) -or
-      ($script:TakeoverProcessId -gt 0 -and $ProcessId -eq $script:TakeoverProcessId)) {
-    throw 'HOST_INPUT_DENIED: desktop input cannot target the DSH host or computer-use helper.'
+  # This backend and the takeover helper stay protected in every mode: input to
+  # them cannot do anything useful. DSH itself is protected unless the user turns
+  # on "Operate DSH itself" (WCU_HOST_CONTROL=1), for self-testing and repair.
+  if ($ProcessId -eq $PID -or ($script:TakeoverProcessId -gt 0 -and $ProcessId -eq $script:TakeoverProcessId)) {
+    throw 'HOST_INPUT_DENIED: desktop input cannot target the computer-use helper or this backend.'
   }
-  $checkImage = [bool]$env:WCU_HOST_EXECUTABLE
+  $allowHost = $env:WCU_HOST_CONTROL -eq '1'
+  if (-not $allowHost -and $hostProcess -gt 0 -and $ProcessId -eq $hostProcess) {
+    throw 'HOST_INPUT_DENIED: desktop input cannot target the DSH host. Turn on "Operate DSH itself" in Computer Use settings to allow it.'
+  }
+  $checkImage = (-not $allowHost) -and [bool]$env:WCU_HOST_EXECUTABLE
   $target = [WindowsComputerUseNative]::ReadInputProcess([uint32]$ProcessId, $checkImage)
   if ($target.Gone) { throw 'INPUT_TARGET_UNAVAILABLE: the target process has exited. No input was sent.' }
   if ($checkImage -and $target.ImagePath -and
       [string]::Equals([IO.Path]::GetFullPath($target.ImagePath),[IO.Path]::GetFullPath($env:WCU_HOST_EXECUTABLE),[StringComparison]::OrdinalIgnoreCase)) {
-    throw 'HOST_INPUT_DENIED: desktop input cannot target a DSH host executable window.'
+    throw 'HOST_INPUT_DENIED: desktop input cannot target a DSH host executable window. Turn on "Operate DSH itself" in Computer Use settings to allow it.'
   }
   $currentIntegrity = [WindowsComputerUseNative]::ReadCurrentIntegrity()
   if ($null -ne $target.Integrity -and $null -ne $currentIntegrity -and $target.Integrity -gt $currentIntegrity) {
@@ -2882,6 +2898,12 @@ public static class WindowsComputerUseOcr {
     throw new Exception("OCR language '" + wanted + "' is not installed. " + InstalledLanguages());
   }
 
+  public static string Languages() {
+    var tags = new List<string>();
+    foreach (Language language in OcrEngine.AvailableRecognizerLanguages) tags.Add(language.LanguageTag);
+    return String.Join("\n", tags.ToArray());
+  }
+
   public static string InstalledLanguages() {
     var tags = new List<string>();
     foreach (Language language in OcrEngine.AvailableRecognizerLanguages) tags.Add(language.LanguageTag);
@@ -3148,7 +3170,7 @@ function Invoke-Ocr {
       $linesOut.Add([ordered]@{ text = $lineText; words = $words.ToArray() })
     }
   }
-  return [ordered]@{ text = ($lineTexts.ToArray() -join "`n"); lines = $linesOut.ToArray(); language = $lang; readScale = $readScale }
+  return [ordered]@{ text = ($lineTexts.ToArray() -join "`n"); lines = $linesOut.ToArray(); language = $lang; readScale = $readScale; availableLanguages = @([WindowsComputerUseOcr]::Languages() -split "`n" | Where-Object { $_ }) }
 }
 
 function Get-OcrWordBounds {
@@ -3178,9 +3200,9 @@ function Find-OcrWordRun {
   # Keep normalized offsets tied to actual words, rather than assuming that
   # OCR line text inserts exactly one separator between adjacent words.
   param([object[]]$Words, [string]$Query)
-  $normalizedQuery = [regex]::Replace($Query, '\s+', '')
+  $normalizedQuery = [regex]::Replace((Convert-MatchText $Query), '\s+', '')
   if ($normalizedQuery.Length -eq 0) { return $null }
-  $parts = @($Words | ForEach-Object { [regex]::Replace([string]$_.text, '\s+', '') })
+  $parts = @($Words | ForEach-Object { [regex]::Replace((Convert-MatchText ([string]$_.text)), '\s+', '') })
   $text = $parts -join ''
   $start = $text.IndexOf($normalizedQuery, [System.StringComparison]::OrdinalIgnoreCase)
   if ($start -lt 0) { return $null }
@@ -3549,15 +3571,15 @@ function Element-Matches {
     if (($Info.controlType + "") -notlike "*$ControlType*") { return $false }
   }
   if ([string]::IsNullOrWhiteSpace($Query)) { return $true }
-  $haystack = @(
+  $haystack = Convert-MatchText (@(
     $Info.name,
     $Info.automationId,
     $Info.className,
     $Info.controlType,
     $Info.localizedControlType,
     $Info.value
-  ) -join "`n"
-  return $haystack.IndexOf($Query, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+  ) -join "`n")
+  return $haystack.IndexOf((Convert-MatchText $Query), [System.StringComparison]::OrdinalIgnoreCase) -ge 0
 }
 
 function Search-Tree {
@@ -4566,7 +4588,8 @@ function Resolve-LaunchTarget {
     return @{ target=$file; kind='file' }
   }
   # Exact matching prevents an ambiguous display name from launching the wrong app.
-  $apps = @(Get-StartApps -ErrorAction Stop | Where-Object { $_.AppID -ieq $targetValue -or $_.Name -ieq $targetValue })
+  $wanted = Convert-MatchText $targetValue
+  $apps = @(Get-StartApps -ErrorAction Stop | Where-Object { $_.AppID -ieq $targetValue -or $_.Name -ieq $targetValue -or (Convert-MatchText ([string]$_.Name)) -ieq $wanted })
   if ($apps.Count -eq 0) { throw "LAUNCH_NOT_FOUND: '$targetValue'. Supply a full executable path or an installed AppUserModelID." }
   if ($apps.Count -ne 1) { throw "LAUNCH_AMBIGUOUS: '$targetValue' matches several installed apps; use its AppUserModelID or full executable path." }
   return @{ target=('shell:AppsFolder\' + $apps[0].AppID); kind='installed-app' }
@@ -5508,7 +5531,7 @@ function Invoke-Action {
           }
         } elseif ($condition -eq 'text') {
           # Internal observations never expose an image path to the host.
-          $observationArgs = [pscustomobject]@{scope=(Get-Prop $inputObject 'scope' 'active_window');windowTitle=(Get-Prop $inputObject 'windowTitle' $null);processId=(Get-Prop $inputObject 'processId' $null);nativeWindowHandle=(Get-Prop $inputObject 'nativeWindowHandle' $null);query=$query;resolveControl=$false;activate=$false;_wcuSeries=$script:WcuSeries}
+          $observationArgs = [pscustomobject]@{scope=(Get-Prop $inputObject 'scope' 'active_window');windowTitle=(Get-Prop $inputObject 'windowTitle' $null);processId=(Get-Prop $inputObject 'processId' $null);nativeWindowHandle=(Get-Prop $inputObject 'nativeWindowHandle' $null);query=$query;language=(Get-Prop $inputObject 'language' '');resolveControl=$false;activate=$false;_wcuSeries=$script:WcuSeries}
           $observationArgs | Add-Member NoteProperty '_wcuInternalOcr' $true
           $observation = Invoke-Action 'ocr' $observationArgs
           $found = $observation.matched.Count -gt 0
@@ -5692,6 +5715,7 @@ function Invoke-Action {
       # enlarged for it (1 = read at capture size).
       $result['language'] = $ocr.language
       $result['ocrScale'] = $ocr.readScale
+      $result['availableLanguages'] = @($ocr.availableLanguages)
       if ($region) { $result['windowObservation'] = $script:WindowCache[[string]$winEl.nativeWindowHandle] }
       $result['captureMethod'] = $shot.method
       $result['occludedPossible'] = $shot.occludedPossible

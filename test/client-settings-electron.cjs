@@ -48,10 +48,10 @@ app.whenReady().then(async()=>{
       "if(u.startsWith('/dsh-computer-use-win/api/browser-extension?openStore='))return {status:window.storeOpenStatus,body:{ok:window.storeOpenStatus===200}};"+
       "if(u==='/dsh-computer-use-win/api/browser-extension')return call.headers['x-wcu-request']==='1'?{status:200,body:JSON.parse(JSON.stringify(window.extensionState))}:{status:403,body:{}};"+
       "if(u==='/dsh-computer-use-win/api/restart')return call.method==='GET'?{status:200,body:{supported:!!o.pluginRestart}}:o.pluginRestart?{status:200,body:{ok:true}}:{status:409,body:{ok:false,error:'WCU_RESTART_UNSUPPORTED'}};"+
-      "if(u==='https://registry.npmjs.org/dsh-computer-use-win/latest'&&o.npmDown)throw new TypeError('npm unreachable');"+
-      "if(u==='https://registry.npmjs.org/dsh-computer-use-win/latest'&&o.npmStatus)return {status:o.npmStatus,body:{}};"+
-      "if(u==='https://mirrors.cloud.tencent.com/npm/dsh-computer-use-win/latest'&&o.mirror)return {status:200,body:{name:'dsh-computer-use-win',version:o.mirror}};"+
-      "if(u==='https://registry.npmjs.org/dsh-computer-use-win/latest'){const npm=o.npm===undefined?o.latest:o.npm;return npm?{status:200,body:{name:'dsh-computer-use-win',version:npm}}:{status:404,body:{error:'Not found'}};}"+
+      "if(u==='https://registry.npmjs.org/@kioju/dsh-computer-use-win/latest'&&o.npmDown)throw new TypeError('npm unreachable');"+
+      "if(u==='https://registry.npmjs.org/@kioju/dsh-computer-use-win/latest'&&o.npmStatus)return {status:o.npmStatus,body:{}};"+
+      "if(u==='https://mirrors.cloud.tencent.com/npm/@kioju/dsh-computer-use-win/latest'&&o.mirror)return {status:200,body:{name:'@kioju/dsh-computer-use-win',version:o.mirror}};"+
+      "if(u==='https://registry.npmjs.org/@kioju/dsh-computer-use-win/latest'){const npm=o.npm===undefined?o.latest:o.npm;return npm?{status:200,body:{name:'@kioju/dsh-computer-use-win',version:npm}}:{status:404,body:{error:'Not found'}};}"+
       "return {status:404,body:null};};fake.o=o;return fake;};"+
     // #112: the plugin's browser extension route; nothing installed yet.
     "window.storeOpenStatus=200;window.extensionFolder='C:\\\\Users\\\\me\\\\AppData\\\\Local\\\\dsh-computer-use-win\\\\browser-extension';"+
@@ -110,7 +110,7 @@ app.whenReady().then(async()=>{
   const rows=await evaluate("JSON.stringify([...document.querySelectorAll('[data-wincu-settings] .wcu-grid')].filter(g=>g.offsetParent!==null).map(g=>g.children.length))");
   assert.equal(await evaluate("document.querySelector('[data-wincu-shortcut]').parentElement.lastElementChild.querySelector('select').id"),'wincu-page-taskListMode','The task list shares the last row with Esc');
   assert.equal(await evaluate("document.querySelector('[data-wincu-takeover-details] [data-wincu-stop-hint] input:checked').id"),'wincu-page-indicatorStopHint','The banner switch is on inside More options');
-  assert.deepEqual(JSON.parse(rows),[4,2,2,2,6,2,4],'The DSH browser and the local browser each hold one full row; remote debugging stays folded');
+  assert.deepEqual(JSON.parse(rows),[4,2,2,2,6,2,5],'The DSH browser and the local browser each hold one full row; remote debugging stays folded');
   // 网页与浏览器: two boxes, each titled with what it brings. The program is
   // chosen on the first box's title line, at the right switch line; the
   // extension and remote debugging sit in the local browser's box.
@@ -136,6 +136,7 @@ app.whenReady().then(async()=>{
   await until("(n=>n && !n.hasAttribute('data-off') && !document.querySelector('[data-wincu-note-delete=\"1a2b3c4d\"]').disabled)(document.querySelector('[data-wincu-note=\"2b3c4d5e\"]'))");
   await evaluate("document.querySelector('[data-wincu-note-delete=\"1a2b3c4d\"]').click()");
   await until("document.querySelectorAll('[data-wincu-notes] li').length===1");
+  await until("!document.querySelector('[data-wincu-learned-review]').disabled");
   await evaluate("document.querySelector('[data-wincu-learned-review]').click()");
   await until("document.querySelector('[data-wincu-learned-status]')?.textContent==='下次任务结束时整理'");
   assert.deepEqual(JSON.parse(await evaluate("JSON.stringify(window.learnPosts)")),[{op:'switch',key:'win:wechat',id:'2b3c4d5e',off:false},{op:'delete',key:'win:wechat',id:'1a2b3c4d'},{op:'review'}]);
@@ -1240,7 +1241,7 @@ app.whenReady().then(async()=>{
   await savePicture('update-checking.png');
   await until("document.querySelector('[data-wincu-update-result=latest]')?.textContent==='已是最新版本'");
   await savePicture('update-latest.png');
-  assert.equal(await evaluate("window.fetchCalls.some(c=>c.url==='https://registry.npmjs.org/dsh-computer-use-win/latest')"),true,'A check by hand asks npm again');
+  assert.equal(await evaluate("window.fetchCalls.some(c=>c.url==='https://registry.npmjs.org/@kioju/dsh-computer-use-win/latest')"),true,'A check by hand asks npm again');
   await until("!!document.querySelector('[data-wincu-update-check]')");
   await evaluate("window.fakeFetch=window.fakeUpdate({installed:window.V,latest:window.bump(window.V),operations:[]});document.querySelector('[data-wincu-update-check]').click()");
   await until("!!document.querySelector('[data-wincu-update-now]')");
@@ -1261,7 +1262,7 @@ app.whenReady().then(async()=>{
   // npm's registry first; when it cannot be reached, a mirror answers.
   await recheck("window.fakeUpdate({installed:window.V,latest:window.bump(window.V),npmDown:true,mirror:window.bump(window.V),operations:[]})");
   await until("!!document.querySelector('[data-wincu-update-now]')");
-  assert.deepEqual(await evaluate("window.fetchCalls.filter(c=>c.url.endsWith('/dsh-computer-use-win/latest')).map(c=>c.url).slice(0,2)"),['https://registry.npmjs.org/dsh-computer-use-win/latest','https://mirrors.cloud.tencent.com/npm/dsh-computer-use-win/latest'],'npm first, then a mirror');
+  assert.deepEqual(await evaluate("window.fetchCalls.filter(c=>c.url.endsWith('/@kioju/dsh-computer-use-win/latest')).map(c=>c.url).slice(0,2)"),['https://registry.npmjs.org/@kioju/dsh-computer-use-win/latest','https://mirrors.cloud.tencent.com/npm/@kioju/dsh-computer-use-win/latest'],'npm first, then a mirror');
   await recheck("window.fakeUpdate({installed:window.V,npmStatus:429,mirror:window.bump(window.V)})");
   await until("!!document.querySelector('[data-wincu-update-now]')&&!window.__wcuUpdateTest.state().checking");
   assert.ok(await evaluate("window.fetchCalls.some(c=>c.url.includes('mirrors.cloud.tencent.com'))"));
@@ -1517,7 +1518,7 @@ app.whenReady().then(async()=>{
   // changes them. Auto-update needs Auto-check.
   const updateSwitches="[...document.querySelectorAll('[data-wincu-updates] input[role=switch]')].map(s=>s.getAttribute('aria-label')+':'+s.checked+':'+s.disabled).join(' ')";
   // Requests that belong to an update check: the plugin's route and npm (or a mirror).
-  await evaluate("window.updateAsks=()=>window.fetchCalls.filter(c=>c.url.startsWith('/dsh-computer-use-win/api/npm-update')||c.url.endsWith('/dsh-computer-use-win/latest'));void 0");
+  await evaluate("window.updateAsks=()=>window.fetchCalls.filter(c=>c.url.startsWith('/dsh-computer-use-win/api/npm-update')||c.url.endsWith('/@kioju/dsh-computer-use-win/latest'));void 0");
   const startup=fake=>evaluate("window.__wcuUpdateTest.reset();window.fetchCalls=[];window.fakeFetch="+fake+";window.startupDone=false;window.__wcuUpdateTest.startup().then(()=>{window.startupDone=true});void 0");
   assert.equal(await evaluate(updateSwitches),'自动检查:true:false 自动更新:false:false','Check on, install off by default');
   assert.equal(await evaluate("document.querySelector('[data-wincu-updates] h3').textContent"),'更新');

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 import { createNpmUpdateHandler, NPM_UPDATE_ROUTE } from '../mcp/npm-update.mjs';
 
-const name = 'dsh-computer-use-win', old = '1.0.0', target = '1.0.1';
+const name = '@kioju/dsh-computer-use-win', old = '1.0.0', target = '1.0.1';
 const put = (file, value) => writeFileSync(file, JSON.stringify(value));
 const resultFile = process.env.WCU_NPM_LINKS_RESULT;
 

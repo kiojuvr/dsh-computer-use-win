@@ -17,6 +17,67 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 namespace DshTakeover {
+  // The banner text and the Esc hint follow the interface language: Japanese
+  // on a Japanese Windows, Chinese or English elsewhere. GDI+ DrawString does
+  // no font fallback, so the font is chosen for the text's script from
+  // families this Windows actually has — drawing Japanese kana with Microsoft
+  // YaHei (or on a machine without the Chinese fonts) would show boxes instead
+  // of text. Public so the locale contract test can check the chosen text and
+  // font.
+  public static class UiText {
+    static HashSet<string> installed;
+    static readonly object gate = new object();
+    static string language;
+    static HashSet<string> Installed() {
+      lock (gate) {
+        if (installed != null) return installed;
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try { using (var fonts = new InstalledFontCollection()) foreach (var family in fonts.Families) set.Add(family.Name); }
+        catch (Exception) { }
+        installed = set;
+        return set;
+      }
+    }
+    // Two-letter UI language of this Windows ("ja" on Japanese Windows).
+    public static string Language() {
+      if (language != null) return language;
+      string name = "";
+      try { name = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; }
+      catch (Exception) { }
+      language = name;
+      return language;
+    }
+    public static string Banner() { return Words.Get("indicatorDefault"); }
+    public static string StopHint() { return Words.Get("stopHint"); }
+    // Kana and Hangul only come from their own fonts, Han characters read best
+    // in the UI language's font, and Latin text stays in Segoe UI.
+    static string[] Preferred(string text) {
+      bool kana = false, hangul = false, han = false;
+      string value = text == null ? "" : text;
+      foreach (char c in value) {
+        if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\uFF66' && c <= '\uFF9D')) kana = true;
+        else if (c >= '\uAC00' && c <= '\uD7AF') hangul = true;
+        else if ((c >= '\u4E00' && c <= '\u9FFF') || (c >= '\u3400' && c <= '\u4DBF') || (c >= '\uF900' && c <= '\uFAFF')) han = true;
+      }
+      if (kana) return new string[] { "Yu Gothic UI", "Meiryo UI", "Yu Gothic", "Meiryo", "MS UI Gothic", "Microsoft YaHei UI", "Segoe UI" };
+      if (hangul) return new string[] { "Malgun Gothic", "Segoe UI" };
+      if (han) {
+        if (Language() == "ja") return new string[] { "Yu Gothic UI", "Meiryo UI", "MS UI Gothic", "Microsoft YaHei UI", "Segoe UI" };
+        return new string[] { "Microsoft YaHei UI", "Microsoft JhengHei UI", "Yu Gothic UI", "Segoe UI" };
+      }
+      return new string[] { "Segoe UI" };
+    }
+    public static Font Pick(string text, float size, FontStyle style) { return Pick(text, size, style, GraphicsUnit.Point); }
+    public static Font Pick(string text, float size, FontStyle style, GraphicsUnit unit) {
+      foreach (var name in Preferred(text)) {
+        if (!Installed().Contains(name)) continue;
+        try { return new Font(name, size, style, unit); }
+        catch (ArgumentException) { }
+      }
+      return new Font("Segoe UI", size, style, unit);
+    }
+  }
+
   // PowerShell 7 uses modern .NET, where System.Web's serializer is unavailable.
   // Keep the command dictionary's primitive/array shapes identical on both runtimes.
   internal sealed class CommandJson {
@@ -1060,15 +1121,19 @@ namespace DshTakeover {
     }
     void SetFonts(float next){
       if(bodyFont!=null){bodyFont.Dispose();headingFont.Dispose();titleFont.Dispose();footerFont.Dispose();}
-      scale=next;bodyFont=new Font("Microsoft YaHei UI",14.667f*scale,FontStyle.Regular,GraphicsUnit.Pixel);
-      headingFont=new Font("Microsoft YaHei UI",14.667f*scale,FontStyle.Bold,GraphicsUnit.Pixel);
-      titleFont=new Font("Microsoft YaHei UI",14*scale,FontStyle.Bold,GraphicsUnit.Pixel);
-      footerFont=new Font("Microsoft YaHei UI",11.5f*scale,FontStyle.Regular,GraphicsUnit.Pixel);
+      scale=next;
+      string sample=Words.Get("waiting")+bodyText;
+      bodyFont=UiText.Pick(sample,14.667f*scale,FontStyle.Regular,GraphicsUnit.Pixel);
+      headingFont=UiText.Pick(sample,14.667f*scale,FontStyle.Bold,GraphicsUnit.Pixel);
+      titleFont=UiText.Pick(sample,14*scale,FontStyle.Bold,GraphicsUnit.Pixel);
+      footerFont=UiText.Pick(sample,11.5f*scale,FontStyle.Regular,GraphicsUnit.Pixel);
     }
+    string fontLanguage="";
     void RefreshDpi(){
+      string currentLanguage=Words.Get("waiting");
       float next=1;try{next=Native.GetDpiForWindow(Handle)/96f;}catch(EntryPointNotFoundException){}
       if(testScale>0)next=testScale;next=Math.Max(1,Math.Min(4,next));
-      if(Math.Abs(next-scale)>.01f){SetFonts(next);LayoutBody();}
+      if(Math.Abs(next-scale)>.01f||fontLanguage!=currentLanguage){fontLanguage=currentLanguage;SetFonts(next);LayoutBody();}
     }
     protected override bool ShowWithoutActivation {get{return true;}}
     protected override CreateParams CreateParams {get{var p=base.CreateParams;p.ExStyle|=0x80000|0x80|0x08000000;if(Locked)p.ExStyle|=0x20;return p;}}
@@ -1835,8 +1900,8 @@ namespace DshTakeover {
       var image = new Bitmap(width,height,PixelFormat.Format32bppPArgb);
       float scale = Scale(width, dpiScale);
       using (var g = Graphics.FromImage(image))
-      using (var font = Pill.NewFont(scale))
-      using (var hintFont = Pill.NewHintFont(scale)) {
+      using (var font = Pill.NewFont(scale, text))
+      using (var hintFont = Pill.NewHintFont(scale, hint.Text + " " + hint.Keys)) {
         g.Clear(Color.Transparent); DrawGlow(g, width, height, scale);
         g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         float pillWidth = Pill.Width(g, text, hint, font, hintFont, scale, width - 48 * scale), pillHeight = Pill.Height(font, scale);
@@ -1888,11 +1953,14 @@ namespace DshTakeover {
     // YaHei UI Bold lands two pixels above the "e" beside it. Plain
     // anti-aliasing keeps every letter on one baseline, as a browser does.
     internal const TextRenderingHint Hinting = TextRenderingHint.AntiAlias;
-    internal static Font NewFont(float scale) { return new Font("Microsoft YaHei UI", FontPx * scale, FontStyle.Bold, GraphicsUnit.Pixel); }
+    // GDI+ DrawString does no font fallback, so the family follows the text's
+    // script (UiText): kana needs a Japanese family, Han reads best in the UI
+    // language's family, and Latin stays in Segoe UI.
+    internal static Font NewFont(float scale, string text) { return UiText.Pick(text, FontPx * scale, FontStyle.Bold, GraphicsUnit.Pixel); }
     // The shortcut is drawn in a keycap, followed by the localized stop label.
     internal const float HintFontPx = 13f, SepHeight = 14f, SepWidth = 1f, SepMargin = 2f;
     const float KeyHeight = 21f, KeyPad = 6f, KeyGap = 6f, KeyRadius = 4f;
-    internal static Font NewHintFont(float scale) { return new Font("Microsoft YaHei UI", HintFontPx * scale, FontStyle.Regular, GraphicsUnit.Pixel); }
+    internal static Font NewHintFont(float scale, string text) { return UiText.Pick(text, HintFontPx * scale, FontStyle.Regular, GraphicsUnit.Pixel); }
     static float KeyWidth(Graphics g, string keys, Font font, float scale, StringFormat format) {
       return g.MeasureString(keys, font, PointF.Empty, format).Width + 2 * KeyPad * scale;
     }
@@ -2018,7 +2086,7 @@ namespace DshTakeover {
     internal PillWindow(Rectangle display, string text, StopLabel hint, string position, bool visible, float dpiScale, bool dark) {
       this.text = text; this.hint = hint; this.dark = dark; bottom = position == "bottom"; remoteVisible = visible;
       scale = Pill.ScreenScale(display.Width, dpiScale);
-      font = Pill.NewFont(scale); hintFont = Pill.NewHintFont(scale);
+      font = Pill.NewFont(scale, text); hintFont = Pill.NewHintFont(scale, hint.Text + " " + hint.Keys);
       using (var probe = new Bitmap(1, 1)) using (var g = Graphics.FromImage(probe)) pillWidth = (int)Pill.Width(g, text, this.hint, font, hintFont, scale, display.Width - 48 * scale);
       pillHeight = (int)Pill.Height(font, scale);
       // From the screen edge to the pill's far side, so the slide never

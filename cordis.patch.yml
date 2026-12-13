@@ -12,6 +12,6 @@
 
 - insert:
     - id: mcp-dsh-computer-use-win
-      name: 'dsh-computer-use-win'
+      name: '@kioju/dsh-computer-use-win'
       config:
         mode: full

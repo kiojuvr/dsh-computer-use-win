@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.11-ja.1 — 2026-12-13
+
+上流 **v0.6.11** に追随し、**DSH 0.3.0-rc.1** で動くようにした。上流 0.6.8〜0.6.11 の変更（設定ページの再設計、ブラウザ拡張 0.1.2、固定ワークフロー、自己学習の排他ロック、作業モードの拡張）を取り込み、上流の DSH 0.3 対応コミット（`engines.dsh: ">=0.1.0-0"` と peer のワイルドカード化、`tools.getAll()` への適応、`systemPrompt.assemble` と `tools.setRoot` を使うツール制限の再実装）を含む。このフォークの日本語差分（日本語辞書 655 項目、日本語フォント選択、全角・半角を区別しない照合、OCR の `availableLanguages`、`wait_for` の `language`、設定パスの日本語表示、DSH の言語設定への「日本語」登録、**DSH 自身の操作** スイッチ）は上流の新構造へ再適用した。ネイティブのバナー描画は上流の `Pill` 構造へ `UiText` のフォント選択を移植し、DLL を再生成した。ブラウザ拡張の日本語ロケール（`extension/_locales/ja`）が npm パッケージに含まれていなかった漏れも直した。
+
+Follows upstream **v0.6.11** and runs on **DSH 0.3.0-rc.1**. It takes in every upstream change from 0.6.8 to 0.6.11 (the settings redesign, Browser Connector 0.1.2, saved workflows, the experience-store lock, the extended work modes) together with upstream's DSH 0.3 compatibility commit (`engines.dsh: ">=0.1.0-0"`, wildcard peers, `tools.getAll()`, and tool restriction rebuilt on `systemPrompt.assemble` with `tools.setRoot`). The fork's Japanese delta (a 655-key settings dictionary, Japanese font selection, width-insensitive matching, OCR `availableLanguages`, `wait_for`'s `language`, the localized settings path, the Japanese language pack, and the **Operate DSH itself** switch) is re-applied to the new structure. The native banner keeps `UiText`'s font selection inside upstream's `Pill` layout, and the DLLs are rebuilt. Also fixes the browser extension's Japanese locale (`extension/_locales/ja`) missing from the npm package.
+
 ## 0.6.11 — 2026-12-12
 
 本版重点解决两个现网阻断级问题：修复 `0.6.10` 在 DSH `0.2.2-rc.5`（Session V4）下学习召回使用退役 `source.kind: "plugin"` 导致会话开局即失败的问题（[#155](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/155)）；并将宿主兼容声明升级为 `engines.dsh: ">=0.1.0-0"` 与可选 `peerDependencies: "*"`，同时完整适配 DSH `0.3.0-alpha.1` 的运行时 API 变化（[#168](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/168)）。同步补齐非标准/自定义路径 Chromium 浏览器的扩展宿主注册与设置页引导（[#159](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/159)），重构经验存储并发锁与自动学习退出落盘，加固浏览器 `batch` 页面定位（[#136](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/136)），并补充管道主机分阶段脱敏诊断（[#154](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/154)）。本版未改动 `extension/`，继续完全兼容已上架的浏览器连接扩展 `0.1.2`。感谢 [@Unknowyellowboy](https://github.com/Unknowyellowboy)、[@artbnjk](https://github.com/artbnjk)、[@Emilelu](https://github.com/Emilelu)、[@Enough1122](https://github.com/Enough1122)、[@Ai686Leo](https://github.com/Ai686Leo)、[@WanX609](https://github.com/WanX609)、[@HeHeHe-Gu](https://github.com/HeHeHe-Gu) 和 [@cleoanka](https://github.com/cleoanka) 的反馈与贡献。
@@ -141,6 +147,29 @@ Your connected browser comes first in settings and opens new tabs by default. Wi
 - Settings request, background cleanup and MCP reconnection failures are contained and logged by the plugin.
 - [#124](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/124) 动态窗口里，视觉目标及其周围像素未变时仍可用原 ID 点击。目标像素变化时仍需重新观察。感谢 [@mortvyyded](https://github.com/mortvyyded)。
 - In a dynamic window, a visual ID stays usable when the control and surrounding pixels remain identical. A change to the target pixels still requires a fresh observation.
+## 0.6.8-ja.3 — 2026-12-09
+
+- 設定ページが開かず「一部のプラグインを読み込めませんでした」と表示される不具合を直した。ブラウザ側モジュールの登録 ID がパッケージ名 `@kioju/dsh-computer-use-win` ではなく旧名 `dsh-computer-use-win` のままで、DSH が `loaded without registering "@kioju/dsh-computer-use-win"` として読み込みを中止していた。ビルド時に `package.json` の `name` を埋め込み、表示名（`meta.title`）と登録 ID を分けたまま登録 ID だけパッケージ名に追随させる。回帰テストを `test/plugin-metadata.mjs` に追加した。 / Fixed the settings page failing with "some plugins could not be loaded": the browser module registered under the old id `dsh-computer-use-win` instead of the package name `@kioju/dsh-computer-use-win`, so DSH aborted with `loaded without registering`. The client build now injects `package.json`'s `name`; the display title (`meta.title`) stays separate from the registration id. Added a regression assertion to `test/plugin-metadata.mjs`.
+
+## 0.6.8-ja.2 — 2026-12-08
+
+- プラグイン一覧の表示名を `dsh-computer-use-win` に戻した。npm パッケージ名はスコープ付き `@kioju/dsh-computer-use-win` のまま、`locale/*.json` の `meta.title` で表示名を上書きする。 / The plugin row keeps the product name `dsh-computer-use-win`: the npm package stays scoped, and `meta.title` in `locale/*.json` supplies the display name.
+
+## 0.6.8-ja.1 — 2026-12-08
+
+- npm 配布をスコープ付きの `@kioju/dsh-computer-use-win` に変更した。自己更新もこの名前を見る。 / Moved npm distribution to the scoped `@kioju/dsh-computer-use-win`; the self-update check follows it.
+- **DSH 自身の操作**を設定に追加した。上流 0.6.0 以降、デスクトップ操作は DSH 自身のウィンドウへの入力を `HOST_INPUT_DENIED` で拒否する。このフォークでは「設定 → コンピューター操作 → 詳細設定」に **DSH 自身の操作** スイッチ（既定オフ）を追加し、オンにすると DSH 自身のウィンドウもクリック・入力できる。設定ページの動作確認や自己修復に使えるが、DSH が自分のチャットやボタンを操作することがあるため、通常はオフのままにする。プラグインの補助プロセスとこのバックエンドは、オンでも常に保護される。 / Adds an **Operate DSH itself** switch (off by default) under **Settings → Computer Use → Advanced**. Upstream 0.6.0's host guard refuses desktop input to DSH's own windows with `HOST_INPUT_DENIED`; the switch lifts that guard for checking the settings page or repairing the UI, at the risk of DSH clicking its own chat and buttons. The plugin's helper processes and the backend stay protected either way.
+
+## 0.6.7-ja — 2026-12-07
+
+日本語フォークを上流 v0.6.7 に追随させ、0.6.5〜0.6.7 の変更をすべて取り込んだ。設定画面の日本語辞書を 585 項目に更新し、ブラウザ拡張の日本語ロケールを追加した。 / The Japanese fork now follows upstream v0.6.7 and takes in every change from 0.6.5 to 0.6.7. The settings dictionary covers all 585 keys of 0.6.7, and the browser extension gains a Japanese locale.
+
+- 上流 0.6.5〜0.6.7 をマージした：設定ページの再設計と「既定に戻す」、デスクトップ／ブラウザの個別スイッチと会話ごとのスイッチ（0.6.5）、Windows サンドボックスの作業モードと本機アイコン認識（0.6.5）、ブラウザ拡張・固定ワークフロー・自己学習・npm からの直接更新（0.6.6）、VirtualBox の作業モードと `.dsh` 配下のデータ保存（0.6.7）。 / Merged upstream 0.6.5–0.6.7: the settings redesign with Restore defaults, the separate Desktop/Browser switches and the per-chat switch (0.6.5), the Windows Sandbox work mode and local icon recognition (0.6.5), the browser extension, saved workflows, learning and updates straight from npm (0.6.6), the VirtualBox work mode and plugin data under `.dsh` (0.6.7).
+- 設定画面の日本語辞書を 0.6.7 の全 585 項目に更新した（252 項目を新規翻訳し、上流で廃止された 36 項目を削除）。 / The settings dictionary covers all 585 keys of 0.6.7: 252 keys newly translated and 36 keys dropped upstream removed.
+- ブラウザ拡張の UI に日本語ロケール（`extension/_locales/ja`）を追加した。 / Added a Japanese locale for the browser extension UI (`extension/_locales/ja`).
+- 日本語 Windows 向けの修正を 0.6.7 の構造に移植した：全角・半角を区別しない照合（`find`、`ocr` の `query`、`windowTitle`、アプリ名）、OCR の `availableLanguages`、`wait_for` の `language`、バナーとオーバーレイの日本語フォント、DSH の言語設定への「日本語」登録、設定パスの日本語表示。 / Ported the Japanese Windows fixes onto the 0.6.7 structure: width-insensitive matching (in `find`, the `ocr` `query`, `windowTitle` and app names), OCR `availableLanguages`, `wait_for`'s `language`, Japanese fonts in the banner and overlay, the Japanese language pack registration and the localized settings path.
+- 生成物（`mcp/client.js` とネイティブ DLL）を 0.6.7 のソースから再生成した。 / Regenerated the build artifacts (`mcp/client.js` and the native DLLs) from the 0.6.7 sources.
+- README を 0.6.7 向けに更新した（ブラウザ拡張、固定ワークフロー、自己学習、Windows サンドボックス、VirtualBox、更新の新しい流れ、`.dsh` 配下のデータ）。 / Updated the README for 0.6.7 (browser extension, saved workflows, learning, Windows Sandbox, VirtualBox, the new update flow and data under `.dsh`).
 
 ## 0.6.7 — 2026-12-02
 
@@ -212,6 +241,18 @@ This release improves Firefox startup diagnostics, adds the experimental `dsh-co
 - 新设置页遇到旧后台时会标出需要重启的选项，其他受支持的设置仍可正常保存。/ When the new settings page meets an older backend, it marks the options that need a restart; other supported settings still save normally.
 - 测试：新增五态 Chromium 页面内容基准测试（rich、long、shell、canvas、image；[PR #106](https://github.com/Yu-tao-Li/dsh-computer-use-win/pull/106)），在同一 Electron fixture 上交替测当前实现与 `WCU_BASELINE_ROOT` 基线，记录 `contentState`、提示和墙钟中位数；墙钟用相对阈值，不写死绝对毫秒，补齐 PR #85 当时没有复测的性能证据。按它的评审又修了 5 处：同一目录连跑两次时残留的退出命令、canvas 页的提示检查依赖节点数、图片页缺 `webContent` 也算通过、轮数为 0 时一项都不检查、启动失败时不写 results.json。/ Tests: a five-state Chromium page-content benchmark (rich, long, shell, canvas, image; [PR #106](https://github.com/Yu-tao-Li/dsh-computer-use-win/pull/106)) alternates the current implementation with a `WCU_BASELINE_ROOT` baseline on the same Electron fixture and records `contentState`, hints and median wall time, gated by a relative threshold rather than absolute milliseconds, which closes the performance evidence gap left by PR #85. Five fixes from its review followed: a quit command left by an earlier run in the same folder, a canvas hint check that depended on the node count, an image row that passed without `webContent`, zero rounds running no check, and no results.json when startup failed.
 - 感谢 / Thanks to [@yyyyyyyywsy](https://github.com/yyyyyyyywsy) for [#101](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/101), [@btsd321](https://github.com/btsd321) for the Windows Sandbox request in [#105](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/105), [@BlueSnail007](https://github.com/BlueSnail007) for the report and root cause in [#108](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/108), [@CoolrfulDARkness](https://github.com/CoolrfulDARkness) for the benchmark in [PR #106](https://github.com/Yu-tao-Li/dsh-computer-use-win/pull/106), [@Enough1122](https://github.com/Enough1122) for reviewing it, and to 「鼬」 and 「林不语」 in the Douyin comments for the ideas behind #104 and #107.
+
+## 0.6.4-ja — 2026-11-26
+
+日本語フォークを上流 v0.6.4 に追随させ、日本語ローカライズを 0.6.4 の構造に移植した。上流の 0.6.4 までの変更（作業モード、設定ページの更新と問題報告、ローカル背景デスクトップと Hyper-V、リモート Windows（WinRM、実験的）、ツールの「必要時」読み込みが既定、iframe 操作と承認フロー）をすべて取り込んでいる。 / The Japanese fork now follows upstream v0.6.4 and ports the Japanese localization onto the 0.6.4 structure. Everything up to 0.6.4 is merged (work modes, update and problem-report buttons, local background desktop and Hyper-V, Remote Windows over WinRM, Lazy tool loading by default, iframes and approvals).
+
+- 設定画面の日本語辞書を 0.6.4 の全 369 項目に更新した（作業モード、更新、問題報告、Hyper-V、リモート Windows を含む）。 / The settings dictionary covers all 369 keys of 0.6.4, including work modes, updates, problem reports, Hyper-V and Remote Windows.
+- オーバーレイの日本語辞書を 0.6.4 のキーに更新した（前面操作のバナー、複数形、承認プロンプト、プレビューのヒントを含む）。 / Overlay strings add the foreground banner, plurals, approval prompts and the preview hint.
+- 日本語 Windows の既定バナーと、DSH の言語設定に「日本語」を登録する処理を維持した。 / The Japanese banner default and the language-pack registration stay.
+- OCR の結果に `availableLanguages` を追加し、`wait_for` に `language` を追加した。`find`、`ocr` の `query`、`windowTitle`、アプリ名の照合は全角・半角を区別しない。 / OCR reports `availableLanguages`; `wait_for` takes `language`; matching in `find`, OCR queries, window titles and app names ignores character width.
+- バナーとオーバーレイの日本語を Yu Gothic UI / Meiryo 系フォントで描画する（中国語・ハングル・英数字は従来どおり最適なフォント）。 / The banner and overlay draw Japanese with Yu Gothic UI or Meiryo, keeping the best font for Chinese, Hangul and Latin.
+- 日本語 README を 0.6.4 向けに更新し、中国語 README を上流 0.6.4 の内容に差し替えた。 / The Japanese README is updated for 0.6.4 and the Chinese README now carries the upstream 0.6.4 text.
+
 
 ## 0.6.4 — 2026-11-25
 

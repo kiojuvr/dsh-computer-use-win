@@ -1,4 +1,4 @@
-﻿# Input lease behavior is exercised across real processes in input-mutex.mjs.
+# Input lease behavior is exercised across real processes in input-mutex.mjs.
 function Enter-DesktopInput { return $null }
 function Exit-DesktopInput { param($Lease) }
 function Test-Failsafe { return $true }
@@ -8,7 +8,7 @@ $source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../scripts/windows-ui
 $tokens=$null; $errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Backend does not parse'}
-foreach($name in @('Get-Prop','Invoke-Safe','Test-TargetMatch','Select-TargetWindow','Assert-InputProcess','Assert-NativeInputTarget','Test-InputWindow','Assert-InFront','Step-AsideHostWindow','Get-InputWindowAt','Assert-PointOnTarget','Assert-ElementFocus','Assert-ElementPoint','Confirm-ElementPoint','Register-ObservedElement','Resolve-Element','Get-SendInputEdit','Wait-SendInputEdit','Invoke-Action')) {
+foreach($name in @('Get-Prop','Invoke-Safe','Convert-MatchText','Test-TargetMatch','Select-TargetWindow','Assert-InputProcess','Assert-NativeInputTarget','Test-InputWindow','Assert-InFront','Step-AsideHostWindow','Get-InputWindowAt','Assert-PointOnTarget','Assert-ElementFocus','Assert-ElementPoint','Confirm-ElementPoint','Register-ObservedElement','Resolve-Element','Get-SendInputEdit','Wait-SendInputEdit','Invoke-Action')) {
   $f=$ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name},$true)
   $body=$f.Extent.Text.Replace('System.Windows.Automation.AutomationElement','Fixture.Element').Replace('System.Windows.Automation.TreeWalker','Fixture.Walker').Replace('System.Windows.Point','Fixture.Point').Replace('System.Windows.Forms','Fixture.Forms')
   . ([scriptblock]::Create($body))
@@ -97,7 +97,19 @@ Expect-Error {Assert-InputProcess 2} 'ELEVATED_TARGET_DENIED:.+higher Windows in
 Assert-InputProcess 2
 [WindowsComputerUseNative]::CurrentIntegrity=8192
 $identity.ImagePath='c:\fixture\DSH.exe'
-Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED:.+host executable'
+Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED:.+host executable.+Operate DSH itself'
+# "Operate DSH itself" lifts the host guard; the helper and this backend stay
+# protected, and the identity checks still run.
+$env:WCU_HOST_CONTROL='1'
+$env:WCU_HOST_PID='2'
+$identity.Integrity=8192
+Assert-InputProcess 2
+$script:TakeoverProcessId=2
+Expect-Error {Assert-InputProcess 2} 'HOST_INPUT_DENIED'
+$script:TakeoverProcessId=0
+Expect-Error {Assert-InputProcess $PID} 'HOST_INPUT_DENIED'
+$env:WCU_HOST_CONTROL=''
+$env:WCU_HOST_PID=''
 $identity.ImagePath='C:\fixture\app.exe'
 $identity.Integrity=$null
 Expect-Error {Assert-InputProcess 2} 'INPUT_TARGET_ACCESS_UNCONFIRMED:.+integrity.+No input was sent'

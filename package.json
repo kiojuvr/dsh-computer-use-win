@@ -1,7 +1,7 @@
 {
-  "name": "dsh-computer-use-win",
-  "version": "0.6.11",
-  "description": "Windows computer use for DeepSeek Harness: an MCP stdio server + PowerShell UIA backend, bridged into DSH via @deepseek-ai/dsh-mcp-client. Read/act on real Windows desktop apps (UI Automation tree, screenshots, typed input, OCR, window management).",
+  "name": "@kioju/dsh-computer-use-win",
+  "version": "0.6.11-ja.1",
+  "description": "Windows computer use for DeepSeek Harness with a Japanese interface: an MCP stdio server + PowerShell UIA backend, bridged into DSH via @deepseek-ai/dsh-mcp-client. Read/act on real Windows desktop apps (UI Automation tree, screenshots, typed input, OCR, window management).",
   "type": "module",
   "bin": {
     "wcu-mcp": "mcp/server.mjs"
@@ -49,6 +49,7 @@
     "mcp/workflow-refs.mjs",
     "mcp/settings-schema.mjs",
     "mcp/settings.mjs",
+    "mcp/system-locale.mjs",
     "mcp/takeover.mjs",
     "mcp/update-guard.mjs",
     "mcp/npm-update.mjs",
@@ -86,6 +87,7 @@
     "extension/icons/icon-128.png",
     "extension/_locales/en/messages.json",
     "extension/_locales/zh_CN/messages.json",
+    "extension/_locales/ja/messages.json",
     "extension-host/host.mjs",
     "extension-host/browser-host.cs",
     "scripts/windows-takeover.ps1",
@@ -98,6 +100,9 @@
     "scripts/native/wcu-ocr-netfx.dll",
     "scripts/native/wcu-takeover-netfx.dll",
     "scripts/native/manifest.json",
+    "locale/en.json",
+    "locale/ja.json",
+    "locale/zh.json",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -121,6 +126,7 @@
   "exports": {
     ".": "./mcp/dsh-plugin.mjs",
     "./client": "./mcp/client.js",
+    "./locale/*.json": "./locale/*.json",
     "./mcp/server.mjs": "./mcp/server.mjs",
     "./mcp/dsh-plugin.mjs": "./mcp/dsh-plugin.mjs",
     "./package.json": "./package.json"
@@ -146,17 +152,29 @@
     "computer-use",
     "windows",
     "uia",
-    "desktop-automation"
+    "desktop-automation",
+    "japanese",
+    "localization",
+    "ja"
   ],
   "author": "Yu-tao-Li",
+  "contributors": [
+    {
+      "name": "kioju",
+      "url": "https://github.com/kiojuvr"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Yu-tao-Li/dsh-computer-use-win.git"
+    "url": "git+https://github.com/kiojuvr/dsh-computer-use-win.git"
   },
   "bugs": {
-    "url": "https://github.com/Yu-tao-Li/dsh-computer-use-win/issues"
+    "url": "https://github.com/kiojuvr/dsh-computer-use-win/issues"
   },
-  "homepage": "https://github.com/Yu-tao-Li/dsh-computer-use-win#readme",
+  "homepage": "https://github.com/kiojuvr/dsh-computer-use-win#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22",
     "dsh": ">=0.1.0-0"

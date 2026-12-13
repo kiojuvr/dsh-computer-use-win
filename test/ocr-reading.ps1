@@ -117,6 +117,7 @@ $memoryRead = Invoke-Ocr -PngBytes ([IO.File]::ReadAllBytes($png))
 Assert-Equal ($memoryRead | ConvertTo-Json -Depth 20 -Compress) ($read | ConvertTo-Json -Depth 20 -Compress) 'In-memory OCR must return identical real text, language, scale and word boxes'
 $latinScale = $read.readScale
 Assert-Equal ($installed -contains $read.language) $true 'The recognizer language is reported'
+Assert-Equal (($read.availableLanguages | Sort-Object) -join ',') (($installed | Sort-Object) -join ',') 'Available recognizer languages are preserved by the Japanese fork'
 if ($read.readScale -le 1.2) { throw "12 px text must be read enlarged (scale $($read.readScale))" }
 if (($read.text -replace '\s', '') -notmatch 'Settings') { throw "Enlarged 12 px text was misread: $($read.text)" }
 if ($read.lines.Count -ge 2 -and -not $read.text.Contains("`n")) { throw 'Lines must be separated by real line breaks' }

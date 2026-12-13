@@ -1,7 +1,7 @@
 // Shared setting metadata. No host dependency: Node validation, the host schema
 // and the client build all consume these definitions.
 import {TOOL_NAMES} from './catalog.mjs';
-import {OVERLAY_STRINGS} from './overlay-strings.mjs';
+import {OVERLAY_STRINGS,overlayLocale,systemLocale} from './overlay-strings.mjs';
 import {BROWSER_SIGNIN_MODES,BROWSER_SIGNIN_MATCH_MODES,BROWSER_SIGNIN_ISOLATIONS,MAX_SIGNIN_SITES,MAX_SIGNIN_SITE_LENGTH,normalizeSignInSites} from './browser-signin-policy.mjs';
 
 // custom: the program in browserPath (#109), a Firefox- or Chromium-family one.
@@ -15,6 +15,10 @@ const command = () => integer(0, Number.MAX_SAFE_INTEGER, 0, undefined, {draft:f
 
 export const SETTINGS_SCHEMA = Object.freeze(Object.fromEntries(Object.entries({
   computerUseEnabled: toggle(true, '启用桌面操控 / Enable Computer Use'),
+  // Fork: the desktop backend refuses input to DSH's own windows so the agent
+  // cannot drive the app it runs in (0.6.0's HOST_INPUT_DENIED). This switch
+  // lifts that guard for self-testing and self-repair; it stays off by default.
+  hostControlEnabled: toggle(false, '允许操控 DSH 自身 / Operate DSH itself'),
   showChatControls: toggle(false, '对话操控按钮 / Chat control button'),
   // #116: with the chat switch shown, whether a new chat starts with control
   // on. 'off' applies to chats created from chatDefaultSince on, which the
@@ -68,7 +72,7 @@ export const SETTINGS_SCHEMA = Object.freeze(Object.fromEntries(Object.entries({
   cursorIndicatorEnabled: toggle(true,'鼠标指示 / Pointer indicator'),
   remoteIndicatorVisible: toggle(true,'远程与录屏可见 / Visible in remote sessions and recordings'),
   indicatorStopHint: toggle(true,'在提示条上显示停止键 / Show the stop key on the banner'),
-  indicatorText: {type:'text',default:OVERLAY_STRINGS.zh.indicatorDefault,maxLength:120,description:'提示文字 / Banner text'},
+  indicatorText: {type:'text',default:OVERLAY_STRINGS[overlayLocale(systemLocale())].indicatorDefault,maxLength:120,description:'提示文字 / Banner text'},
   indicatorPosition: choice(['top','bottom'],'top','提示位置 / Banner position'),
   indicatorIdleMs: integer(200,3000,800,'结束后隐藏延时（毫秒） / Hide delay (ms)'),
   stopShortcut: shortcut('自定义停止快捷键 / Custom stop shortcut'),

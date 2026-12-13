@@ -21,7 +21,7 @@ These gates identify operations from tool arguments. They do not determine wheth
 
 Do not automate DSH's own approval interface, authentication, Windows UAC, secret-reveal dialogs or controls that bypass the user's decision.
 
-Desktop input checks the target process identity and Windows integrity level. A higher-integrity target returns `ELEVATED_TARGET_DENIED`. An identity or integrity check that Windows does not allow returns `INPUT_TARGET_ACCESS_UNCONFIRMED`. DSH's own host executable and helper windows are also blocked. OCR can still attempt a read-only capture when Windows refuses activation for integrity or an unconfirmed identity, and warns that the window was not activated and could be covered.
+Desktop input checks the target process identity and Windows integrity level. A higher-integrity target returns `ELEVATED_TARGET_DENIED`. An identity or integrity check that Windows does not allow returns `INPUT_TARGET_ACCESS_UNCONFIRMED`. DSH's own host executable and helper windows are blocked by default; the Advanced **Operate DSH itself** switch lifts the host guard only, never the helper guard. OCR can still attempt a read-only capture when Windows refuses activation for integrity or an unconfirmed identity, and warns that the window was not activated and could be covered.
 
 ## Stop and clipboard behavior
 

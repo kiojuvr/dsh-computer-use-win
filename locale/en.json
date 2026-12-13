@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-computer-use-win",
+    "description": "Windows computer use for DeepSeek Harness with a Japanese interface: an MCP stdio server + PowerShell UIA backend, bridged into DSH via @deepseek-ai/dsh-mcp-client."
+  }
+}
